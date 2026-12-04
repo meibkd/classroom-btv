@@ -15,6 +15,7 @@
       --bg-header: #234736;
       --text-main: #2B241D;
       --border-soft: #E8DEC8;
+      --diorama-bg: url('./classroom-bg.jpg');
     }
     body {
       font-family: 'Noto Sans TC', 'Zen Maru Gothic', 'Inter', sans-serif;
@@ -102,7 +103,15 @@
       box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.75);
     }
 
-    /* 5 款教室佈景主題（已修復：合併紋理與底層漸層避免覆蓋） */
+    /* 6 款教室佈景主題（含 3D 實景教室圖片佈景） */
+    .seat-bg-diorama {
+      background-color: #e8e0d2;
+      background-image: var(--diorama-bg), linear-gradient(180deg, #efe8da 0%, #dfd5c3 100%);
+      background-size: cover, 100% 100%;
+      background-position: center center, center center;
+      background-repeat: no-repeat;
+      color: #2b241d;
+    }
     .seat-bg-classroom {
       background-color: #f5ebd6;
       background-image:
@@ -144,6 +153,23 @@
       color: #0f172a;
     }
 
+    /* 3D 實景教室：黑板覆蓋層與浮動課桌名牌 */
+    .diorama-mode #seat-mini-chalkboard {
+      background: rgba(31, 67, 49, 0.94);
+      border-width: 5px;
+      border-color: #8b5a34;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .diorama-seat-pill {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .diorama-seat-pill:hover {
+      transform: translateY(-3px) scale(1.04);
+    }
+    .diorama-selected-ring {
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.95), 0 0 22px rgba(250, 204, 21, 0.85);
+    }
+
     /* 3D 立體教室空間 */
     .classroom-3d-viewport {
       perspective: 1150px;
@@ -172,7 +198,7 @@
     }
     .seat-spotlight {
       box-shadow: 0 0 0 5px #facc15, 0 0 28px rgba(250, 204, 21, 0.95) !important;
-      transform: scale(1.07) translateZ(24px) !important;
+      transform: scale(1.09) translateZ(24px) !important;
       z-index: 20;
     }
 
@@ -422,8 +448,8 @@
         </div>
       </div>
     </section>
-
-    <!-- 模組 4：聯絡簿與黑板區 -->
+<!-- ==================== 第 1 段結束，請接著貼第 2 段 ==================== -->
+<!-- 模組 4：聯絡簿與黑板區 -->
     <section id="view-contact" class="stage-pad hidden w-full h-full flex-col px-3 md:px-6 pt-3 pb-24 overflow-hidden">
       <div class="w-full h-full bg-white border border-[#E8DEC8] rounded-3xl shadow-sm flex flex-col overflow-hidden">
         <div class="px-4 md:px-6 py-3 bg-[#FBF7F0] border-b border-[#E8DEC8] flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -558,7 +584,7 @@
       </div>
     </section>
 
-    <!-- 模組 6：座位加分（投影大字版 ＋ 2D/3D 立體空間 ＋ 5 主題 ＋ 多選反選加分） -->
+    <!-- 模組 6：座位加分（3D 實景教室圖片佈景 ＋ 2D/3D ＋ 投影大字版 ＋ 多選反選加分） -->
     <section id="view-seats" class="stage-pad hidden w-full h-full flex-col px-3 md:px-5 pt-2.5 pb-24 overflow-hidden">
       <div class="bg-white border border-[#E8DEC8] rounded-2xl px-3 py-2 mb-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm shrink-0">
         <div class="flex flex-wrap items-center gap-2">
@@ -582,12 +608,19 @@
           </div>
 
           <select id="seat-theme-select" class="bg-slate-100 text-slate-800 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+            <option value="diorama">🖼️ 3D 實景教室</option>
             <option value="classroom">🏫 一般教室</option>
             <option value="moon">🌙 月球表面</option>
             <option value="ocean">🌊 海底世界</option>
             <option value="courtyard">🏮 傳統三合院</option>
             <option value="airport">✈️ 航空機場</option>
           </select>
+
+          <label class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs cursor-pointer transition" title="上傳自訂 3D 教室圖片（若已在 GitHub 放 classroom-bg.jpg 則免上傳）">
+            🖼️ 換佈景圖
+            <input id="input-diorama-bg" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btn-reset-diorama-bg" class="hidden px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs" title="還原預設 classroom-bg.jpg">↺</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -606,7 +639,7 @@
       </div>
 
       <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
-        <div id="seat-classroom-bg" class="lg:col-span-9 rounded-3xl border-2 border-[#E8DEC8] p-3 md:p-4 flex flex-col overflow-hidden relative shadow-inner seat-bg-classroom">
+        <div id="seat-classroom-bg" class="lg:col-span-9 rounded-3xl border-2 border-[#E8DEC8] p-3 md:p-4 flex flex-col overflow-hidden relative shadow-inner seat-bg-diorama diorama-mode">
           <div id="seat-bulletin-bar" class="mb-2 bg-amber-100/95 text-amber-950 border-2 border-amber-400 rounded-2xl px-4 py-1.5 text-xs md:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-100 shadow-sm shrink-0 z-10">
             <div class="truncate">📌 <span id="seat-bulletin-text"></span></div>
             <span class="text-[11px] bg-amber-300/80 px-2 py-0.5 rounded-lg shrink-0 font-black">編輯</span>
@@ -616,7 +649,7 @@
             <div id="seat-3d-stage" class="classroom-3d-stage w-full max-w-4xl flex flex-col gap-3">
               <div id="seat-front-wall" class="flex flex-col items-center gap-1.5">
                 <div id="seat-mini-chalkboard" class="chalkboard-frame w-full max-w-xl rounded-xl px-4 py-2 text-xs text-emerald-100"></div>
-                <div class="w-36 h-7 rounded-lg bg-[#d4a373] border-2 border-[#8c5a2b] shadow-md flex items-center justify-center text-xs font-black text-[#432818]">講台</div>
+                <div id="seat-podium-box" class="w-36 h-7 rounded-lg bg-[#d4a373] border-2 border-[#8c5a2b] shadow-md flex items-center justify-center text-xs font-black text-[#432818]">講台</div>
               </div>
               <div id="seat-grid" class="grid gap-2.5 w-full"></div>
             </div>
@@ -677,6 +710,11 @@
               <button data-delta="-1" data-reason="忘記帶東西" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">忘記帶東西</button>
               <button data-delta="-1" data-reason="不守秩序" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">不守秩序</button>
             </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-slate-500 mb-1">已選的同學（點一下取消）</div>
+            <div id="seat-selected-chips" class="flex flex-wrap gap-1 min-h-[26px]"></div>
           </div>
 
           <button id="seat-btn-undo" class="mt-auto w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">↺ 復原上筆加減分</button>
@@ -1012,6 +1050,7 @@
       </div>
     </div>
   </div>
+
   <!-- 班級設定彈窗 -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 md:p-5">
     <div class="bg-white text-slate-800 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
@@ -1031,7 +1070,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto custom-scroll flex-1">
-        <!-- 分頁 1：班級與名單 -->
         <div id="stab-classes" class="space-y-5">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1067,7 +1105,6 @@
           </div>
         </div>
 
-        <!-- 分頁 2：作息時間表 -->
         <div id="stab-schedule" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-slate-500">設定各節次名稱與起訖時間，大時鐘與頂部進度列會自動依目前時間顯示。</div>
@@ -1082,7 +1119,6 @@
           </div>
         </div>
 
-        <!-- 分頁 3：段考須知 -->
         <div id="stab-exam" class="hidden space-y-3">
           <div class="font-black text-sm text-[#234736]">月考／段考考場規則文字（顯示於月考表右下角）</div>
           <textarea id="set-exam-rules-textarea" rows="6" class="w-full p-3.5 rounded-2xl border border-slate-300 font-bold text-sm leading-relaxed"></textarea>
@@ -1091,7 +1127,6 @@
           </div>
         </div>
 
-        <!-- 分頁 4：備份與還原 -->
         <div id="stab-backup" class="hidden space-y-4">
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
             <div class="font-black text-sm text-emerald-900">📤 匯出完整設定與紀錄（JSON）</div>
@@ -1259,8 +1294,8 @@
 
   <!-- Toast 通知容器 -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
-
-  <script>
+<!-- ==================== 第 2 段結束，請接著貼第 3 段 ==================== -->
+<script>
   (() => {
     'use strict';
 
@@ -1499,7 +1534,7 @@
           mode3d: false,
           tiltDeg: 26,
           view: 'student',
-          theme: 'classroom',
+          theme: 'diorama',
           hideEmpty: false,
           hideBulletin: false
         },
@@ -1534,6 +1569,7 @@
         activeTab: 'clock',
         locked: false,
         soundOn: true,
+        customDioramaBg: '',
         schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
         ui: {
           taskShowName: false,
@@ -1566,6 +1602,7 @@
         }
         const def = createDefaultState();
         parsed.ui = Object.assign({}, def.ui, parsed.ui || {});
+        if (typeof parsed.customDioramaBg !== 'string') parsed.customDioramaBg = '';
         if (!Array.isArray(parsed.schedule) || parsed.schedule.length === 0) {
           parsed.schedule = def.schedule;
         }
@@ -1584,8 +1621,15 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('儲存空間已滿，建議減少照片上傳', 'danger');
+        showToast('儲存空間已滿，建議壓縮佈景或減少照片上傳', 'danger');
       }
+    }
+
+    function applyDioramaBg() {
+      const val = state.customDioramaBg ? `url("${state.customDioramaBg}")` : `url('./classroom-bg.jpg')`;
+      document.documentElement.style.setProperty('--diorama-bg', val);
+      const resetBtn = $('btn-reset-diorama-bg');
+      if (resetBtn) resetBtn.classList.toggle('hidden', !state.customDioramaBg);
     }
 
     function getCls() {
@@ -1608,7 +1652,7 @@
 
     // ==================== 執行期暫存狀態 ====================
     const runtime = {
-      clockMode: 'clock', // 'clock' | 'timer'
+      clockMode: 'clock',
       timerTotalSec: 300,
       timerLeftSec: 300,
       timerRunning: false,
@@ -1629,7 +1673,7 @@
       editingExamSlotId: null,
 
       selectedSeatNos: new Set(),
-      scoreTarget: 'selected', // 'selected' | 'unselected'
+      scoreTarget: 'selected',
       seatSwapMode: false,
       seatSwapFirstIdx: null,
       scoreUndoStack: [],
@@ -2354,8 +2398,8 @@
       $('exam-live-countdown').textContent = '00:00';
       $('exam-live-note').textContent = '';
     }
-
-    // ==================== 模組 6：座位加分與投影 ====================
+    // ==================== 第 3 段結束，請接著貼第 4 段 ====================
+	// ==================== 模組 6：座位加分與 3D 實景佈景 ====================
     function ensureSeatGridSize(cls) {
       const total = cls.seats.cols * cls.seats.rows;
       const validNos = new Set(cls.students.map(s => s.no));
@@ -2363,7 +2407,6 @@
       if (g.length > total) g = g.slice(0, total);
       while (g.length < total) g.push(null);
 
-      // Place any unseated students into empty slots automatically
       const seated = new Set(g.filter(x => x != null));
       cls.students.forEach(s => {
         if (!seated.has(s.no)) {
@@ -2388,7 +2431,10 @@
       const cls = getCls();
       ensureSeatGridSize(cls);
 
+      const theme = cls.seats.theme || 'diorama';
+      const isDiorama = theme === 'diorama';
       const is3d = !!cls.seats.mode3d;
+
       $('seat-mode-2d').className = !is3d ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
       $('seat-mode-3d').className = is3d ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
       $('seat-3d-tilt-wrap').classList.toggle('hidden', !is3d);
@@ -2401,10 +2447,11 @@
       $('seat-view-student').className = isStu ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
       $('seat-view-teacher').className = !isStu ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
 
-      $('seat-theme-select').value = cls.seats.theme || 'classroom';
+      $('seat-theme-select').value = theme;
       const bg = $('seat-classroom-bg');
-      bg.classList.remove('seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
-      bg.classList.add('seat-bg-' + (cls.seats.theme || 'classroom'));
+      bg.classList.remove('seat-bg-diorama', 'diorama-mode', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
+      bg.classList.add('seat-bg-' + theme);
+      if (isDiorama) bg.classList.add('diorama-mode');
 
       $('seat-cols-input').value = cls.seats.cols;
       $('seat-rows-input').value = cls.seats.rows;
@@ -2418,22 +2465,35 @@
       $('btn-seat-swap-mode').classList.toggle('text-slate-900', runtime.seatSwapMode);
       $('btn-seat-swap-mode').textContent = runtime.seatSwapMode ? '✅ 完成調座' : '🔀 調整座位';
 
-      // Mini chalkboard synced with today's contact book / reminder
-      const todayEntry = cls.contactBooks[dateToKey(new Date())];
-      const previewLine = (todayEntry && todayEntry.items && todayEntry.items.length)
-        ? todayEntry.items.slice(0, 2).map((x, i) => `${i + 1}. ${esc(x.text)}`).join('　|　')
-        : esc(cls.reminder || '專心上課，加油！');
-      $('seat-mini-chalkboard').innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-black text-amber-300 shrink-0">${esc(cls.name)} 黑板</span><span class="truncate opacity-90">${previewLine}</span></div>`;
+      // 3D 實景教室圖片本身已有講台，隱藏重疊的平面講台方塊
+      const podiumBox = $('seat-podium-box');
+      if (podiumBox) podiumBox.classList.toggle('hidden', isDiorama);
 
-      // Move front wall to top (student view) or bottom (teacher view)
+      // 黑板即時顯示今日聯絡簿摘要
+      const todayKey = dateToKey(new Date());
+      const todayEntry = cls.contactBooks[todayKey];
+      if (isDiorama) {
+        const lines = (todayEntry && todayEntry.items && todayEntry.items.length)
+          ? todayEntry.items.slice(0, 4).map((x, i) => `<div class="truncate">${i + 1}. ${esc(x.text)}</div>`).join('')
+          : `<div class="truncate opacity-90">${esc(cls.reminder || '專心上課，加油！')}</div>`;
+        $('seat-mini-chalkboard').innerHTML = `
+          <div class="flex items-baseline justify-between gap-2 border-b border-white/15 pb-1 mb-1">
+            <span class="font-black text-amber-300 text-xs md:text-sm">聯絡簿 ${formatDateLabel(todayKey)}</span>
+            <span class="text-[11px] text-emerald-200 font-bold">${esc(cls.name)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] md:text-xs font-bold leading-snug">${lines}</div>`;
+      } else {
+        const previewLine = (todayEntry && todayEntry.items && todayEntry.items.length)
+          ? todayEntry.items.slice(0, 2).map((x, i) => `${i + 1}. ${esc(x.text)}`).join(' | ')
+          : esc(cls.reminder || '專心上課，加油！');
+        $('seat-mini-chalkboard').innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-black text-amber-300 shrink-0">${esc(cls.name)} 黑板</span><span class="truncate opacity-90">${previewLine}</span></div>`;
+      }
+
       const stage = $('seat-3d-stage');
       const frontWall = $('seat-front-wall');
       const seatGrid = $('seat-grid');
-      if (isStu) {
-        stage.insertBefore(frontWall, seatGrid);
-      } else {
-        stage.appendChild(frontWall);
-      }
+      if (isStu) stage.insertBefore(frontWall, seatGrid);
+      else stage.appendChild(frontWall);
 
       const stuMap = new Map(cls.students.map(s => [s.no, s]));
       const absentSet = new Set(cls.absentNos);
@@ -2447,15 +2507,43 @@
 
         if (!s) {
           if (cls.seats.hideEmpty && !runtime.seatSwapMode) {
-            return `<div class="h-20"></div>`;
+            return `<div class="${isDiorama ? 'h-20' : 'h-20'}"></div>`;
           }
-          return `<button data-seat-idx="${idx}" class="seat-cell-btn desk-3d-card h-20 rounded-2xl border-2 border-dashed ${isSwapSrc ? 'border-amber-400 bg-amber-100/60' : 'border-slate-400/50 bg-white/30 hover:bg-white/50'} flex items-center justify-center text-xs font-bold text-slate-500 transition">
+          return `<button data-seat-idx="${idx}" class="seat-cell-btn desk-3d-card h-20 rounded-2xl border-2 border-dashed ${isSwapSrc ? 'border-amber-400 bg-amber-100/70' : 'border-slate-400/50 bg-white/40 hover:bg-white/60'} flex items-center justify-center text-xs font-bold text-slate-600 transition">
             ${runtime.seatSwapMode ? '＋ 移至此位' : '空位'}
           </button>`;
         }
 
         const isSel = runtime.selectedSeatNos.has(s.no);
         const isAbs = absentSet.has(s.no);
+
+        // 3D 實景教室：浮動分數膠囊 + 白色座號名牌 + 選取金色發光環
+        if (isDiorama) {
+          const scoreCls = s.score > 0
+            ? 'bg-emerald-600/95 text-white'
+            : s.score < 0
+              ? 'bg-rose-600/95 text-white'
+              : 'bg-slate-600/90 text-white';
+          const scoreTxt = s.score > 0 ? `+${s.score}` : `${s.score}`;
+          return `
+          <button data-seat-idx="${idx}" data-seat-no="${s.no}"
+            class="seat-cell-btn diorama-seat-pill relative h-20 rounded-2xl flex flex-col items-center justify-center gap-1 px-1 transition ${
+              isSwapSrc ? 'bg-amber-300/60 ring-4 ring-amber-400' :
+              isSel ? 'diorama-selected-ring bg-amber-300/30' :
+              'hover:bg-white/20'
+            } ${isAbs ? 'opacity-60 grayscale' : ''}">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-black shadow-sm tabular-nums leading-none ${scoreCls}">${scoreTxt}</span>
+            <div class="max-w-full flex items-center gap-1 px-2 py-1 rounded-full shadow-md border-2 ${
+              isSel ? 'bg-amber-100 border-amber-400 text-slate-900' : 'bg-white/95 border-white text-slate-800'
+            }">
+              <span class="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 tabular-nums ${
+                isSel ? 'bg-amber-500 text-slate-950' : 'bg-[#234736] text-white'
+              }">${pad2(s.no)}</span>
+              <span class="font-black text-xs md:text-sm truncate">${esc(s.name)}</span>
+            </div>
+          </button>`;
+        }
+
         const avatarEl = s.photo
           ? `<img src="${s.photo}" class="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0" />`
           : `<span class="text-lg leading-none">${s.avatar || '🌟'}</span>`;
@@ -2501,6 +2589,16 @@
       const isSelTarget = runtime.scoreTarget === 'selected';
       $('score-target-selected').className = isSelTarget ? 'py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm' : 'py-1.5 rounded-lg transition text-slate-600';
       $('score-target-unselected').className = !isSelTarget ? 'py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm' : 'py-1.5 rounded-lg transition text-slate-600';
+
+      const chipsBox = $('seat-selected-chips');
+      if (chipsBox) {
+        const selectedList = cls.students.filter(s => runtime.selectedSeatNos.has(s.no));
+        chipsBox.innerHTML = selectedList.length === 0
+          ? `<span class="text-[11px] text-slate-400 font-bold">尚未選取同學</span>`
+          : selectedList.map(s =>
+              `<button data-desel-no="${s.no}" class="seat-desel-chip px-2 py-0.5 rounded-full bg-amber-100 hover:bg-rose-100 text-amber-950 hover:text-rose-800 border border-amber-300 text-[11px] font-black transition">${pad2(s.no)} ${esc(s.name)} ✕</button>`
+            ).join('');
+      }
     }
 
     function applySeatScore(delta, reason = '') {
@@ -2577,10 +2675,10 @@
       ensureSeatGridSize(cls);
       const ov = $('seats-proj-overlay');
       const pal = state.ui.spPalette || 'chalk';
-      ov.classList.remove('bg-[#1e3a2f]', 'bg-[#FDF8F0]', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
+      ov.classList.remove('bg-[#1e3a2f]', 'bg-[#FDF8F0]', 'seat-bg-diorama', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
       if (pal === 'chalk') ov.classList.add('bg-[#1e3a2f]');
       else if (pal === 'light') ov.classList.add('bg-[#FDF8F0]');
-      else ov.classList.add('seat-bg-' + (cls.seats.theme || 'classroom'));
+      else ov.classList.add('seat-bg-' + (cls.seats.theme || 'diorama'));
 
       $('sp-palette-select').value = pal;
       $('sp-toggle-no').textContent = state.ui.spShowNo ? '🏷️ 座號+姓名' : '🏷️ 僅顯示姓名';
@@ -2603,7 +2701,7 @@
 
       const cardStyle = pal === 'chalk'
         ? 'bg-[#264b3a] border-2 border-emerald-300/40 text-white'
-        : 'bg-white border-2 border-slate-300 text-slate-900 shadow';
+        : 'bg-white/95 border-2 border-slate-300 text-slate-900 shadow';
 
       grid.innerHTML = order.map(idx => {
         const no = cls.seats.grid[idx];
@@ -2611,7 +2709,7 @@
         if (!s) {
           return state.ui.spHideEmpty
             ? `<div class="min-h-[88px]"></div>`
-            : `<div class="min-h-[88px] rounded-2xl border-2 border-dashed border-white/20 opacity-40 flex items-center justify-center text-sm font-bold text-slate-400">空位</div>`;
+            : `<div class="min-h-[88px] rounded-2xl border-2 border-dashed border-white/30 bg-white/15 opacity-55 flex items-center justify-center text-sm font-bold text-slate-400">空位</div>`;
         }
         return `
         <div data-seat-no="${s.no}" class="rounded-2xl p-3 flex flex-col items-center justify-center gap-1 text-center transition ${cardStyle}" style="min-height:${Math.round(92 * scale)}px;">
@@ -2752,7 +2850,6 @@
         }).join('');
       }
 
-      // Right panel: prizes vs history
       const showPrizes = state.ui.gachaRightTab !== 'history';
       $('gacha-rpanel-prizes').className = showPrizes ? 'px-3 py-1.5 rounded-lg transition bg-rose-500 text-white' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
       $('gacha-rpanel-history').className = !showPrizes ? 'px-3 py-1.5 rounded-lg transition bg-rose-500 text-white' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
@@ -2835,7 +2932,6 @@
       ball.classList.remove('ball-dropping');
       ball.classList.add('opacity-0');
 
-      // Weighted pick
       const totalW = pool.reduce((sum, p) => sum + Math.max(1, Number(p.weight) || 1), 0);
       let r = Math.random() * totalW;
       let picked = pool[0];
@@ -3079,7 +3175,6 @@
             task.doneNos.splice(idx, 1);
             playTone('pop');
           }
-          // Check full class completion reward
           const absentSet = new Set(cls.absentNos);
           const activeNos = cls.students.filter(s => !absentSet.has(s.no)).map(s => s.no);
           if (activeNos.length > 0 && activeNos.every(n => task.doneNos.includes(n)) && !task.rewarded) {
@@ -3175,7 +3270,6 @@
       $('btn-zoom-back-top').addEventListener('click', exitHwZoom);
       $('btn-zoom-back-bottom').addEventListener('click', exitHwZoom);
 
-      // 放大模式點擊標完成 + 長按 1 秒復原
       let lpTimer = null;
       let lpChip = null;
       const cancelLongPress = () => {
@@ -3227,7 +3321,6 @@
         hwZoomContainer.addEventListener(ev, cancelLongPress);
       });
 
-      // 名單檢查彈窗
       $('btn-close-checklist').addEventListener('click', () => { $('hw-checklist-modal').classList.add('hidden'); renderHomeworksView(); });
       $('cl-btn-done-close').addEventListener('click', () => { $('hw-checklist-modal').classList.add('hidden'); renderHomeworksView(); });
       $('cl-hw-dropdown').addEventListener('change', (e) => { runtime.clHwId = e.target.value; renderHwChecklistModal(); });
@@ -3391,7 +3484,6 @@
         renderContactView();
       }));
 
-      // 聯絡簿投影覆蓋層
       $('btn-cb-project').addEventListener('click', () => {
         $('contact-proj-overlay').classList.remove('hidden');
         renderContactProjOverlay();
@@ -3465,7 +3557,7 @@
         }
       });
 
-      // 模組 6：座位加分
+      // 模組 6：座位加分與 3D 實景佈景圖上傳
       $('seat-mode-2d').addEventListener('click', () => { getCls().seats.mode3d = false; saveState(); renderSeatsView(); });
       $('seat-mode-3d').addEventListener('click', () => { getCls().seats.mode3d = true; saveState(); renderSeatsView(); });
       $('seat-3d-tilt-slider').addEventListener('input', (e) => {
@@ -3476,6 +3568,45 @@
       $('seat-view-student').addEventListener('click', () => { getCls().seats.view = 'student'; saveState(); renderSeatsView(); });
       $('seat-view-teacher').addEventListener('click', () => { getCls().seats.view = 'teacher'; saveState(); renderSeatsView(); });
       $('seat-theme-select').addEventListener('change', (e) => { getCls().seats.theme = e.target.value; saveState(); renderSeatsView(); });
+
+      // 上傳自訂 3D 實景教室圖片（自動壓縮）
+      $('input-diorama-bg').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1600;
+            const ratio = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * ratio);
+            canvas.height = Math.round(img.height * ratio);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            state.customDioramaBg = canvas.toDataURL('image/jpeg', 0.82);
+            getCls().seats.theme = 'diorama';
+            applyDioramaBg();
+            saveState();
+            playTone('plus');
+            showToast('🖼️ 已套用 3D 實景教室佈景圖！', 'success');
+            renderSeatsView();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      $('btn-reset-diorama-bg').addEventListener('click', () => {
+        if (checkLock()) return;
+        state.customDioramaBg = '';
+        applyDioramaBg();
+        saveState();
+        showToast('已還原預設 classroom-bg.jpg 佈景');
+        renderSeatsView();
+      });
+
       $('seat-cols-input').addEventListener('change', (e) => {
         getCls().seats.cols = Math.max(3, Math.min(8, Number(e.target.value) || 6));
         saveState(); renderSeatsView();
@@ -3536,6 +3667,14 @@
         if (!no) return;
         if (runtime.selectedSeatNos.has(no)) runtime.selectedSeatNos.delete(no);
         else runtime.selectedSeatNos.add(no);
+        playTone('pop');
+        renderSeatsView();
+      });
+
+      $('seat-selected-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.seat-desel-chip');
+        if (!chip) return;
+        runtime.selectedSeatNos.delete(Number(chip.dataset.deselNo));
         playTone('pop');
         renderSeatsView();
       });
@@ -3874,7 +4013,6 @@
         });
         nextStudents.sort((a, b) => a.no - b.no);
         cls.students = nextStudents;
-        // Adjust seat grid rows if needed so everyone fits
         if (cls.seats.cols * cls.seats.rows < nextStudents.length) {
           cls.seats.rows = Math.min(8, Math.ceil(nextStudents.length / cls.seats.cols));
         }
@@ -3943,6 +4081,8 @@
               throw new Error('格式錯誤');
             }
             state = parsed;
+            if (typeof state.customDioramaBg !== 'string') state.customDioramaBg = '';
+            applyDioramaBg();
             saveState();
             showToast('還原成功！', 'success');
             renderSettingsModal();
@@ -3958,6 +4098,7 @@
         if (!confirm('確定要清除全部資料並恢復系統預設值嗎？此動作無法復原。')) return;
         localStorage.removeItem(STORAGE_KEY);
         state = createDefaultState();
+        applyDioramaBg();
         saveState();
         $('settings-modal').classList.add('hidden');
         switchTab('clock');
@@ -3975,6 +4116,7 @@
     }
 
     // ==================== 啟動初始化 ====================
+    applyDioramaBg();
     bindAllEvents();
     switchTab(state.activeTab || 'clock');
     tickClock();
