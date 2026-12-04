@@ -15,7 +15,6 @@
       --bg-header: #234736;
       --text-main: #2B241D;
       --border-soft: #E8DEC8;
-      --diorama-bg: url('./classroom-bg.jpg');
     }
     body {
       font-family: 'Noto Sans TC', 'Zen Maru Gothic', 'Inter', sans-serif;
@@ -103,15 +102,82 @@
       box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.75);
     }
 
-    /* 6 款教室佈景主題（含 3D 實景教室圖片佈景） */
+    /* ==================== 3D 立體模型教室佈景（純程式碼繪製） ==================== */
     .seat-bg-diorama {
-      background-color: #e8e0d2;
-      background-image: var(--diorama-bg), linear-gradient(180deg, #efe8da 0%, #dfd5c3 100%);
-      background-size: cover, 100% 100%;
-      background-position: center center, center center;
-      background-repeat: no-repeat;
+      background: linear-gradient(180deg, #f3ebdc 0%, #ebe1cf 100%);
       color: #2b241d;
     }
+    /* 磨石子地板質感 */
+    .terrazzo-floor {
+      background-color: #dfd6c7;
+      background-image:
+        radial-gradient(circle at 15% 22%, rgba(120, 108, 92, 0.34) 1.5px, transparent 2px),
+        radial-gradient(circle at 48% 68%, rgba(164, 146, 122, 0.38) 2px, transparent 2.5px),
+        radial-gradient(circle at 76% 32%, rgba(92, 85, 76, 0.28) 1.3px, transparent 1.8px),
+        radial-gradient(circle at 86% 80%, rgba(255, 252, 245, 0.65) 1.6px, transparent 2.2px),
+        radial-gradient(circle at 30% 85%, rgba(138, 122, 102, 0.30) 1.8px, transparent 2.4px),
+        linear-gradient(to right, rgba(168, 152, 130, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 152, 130, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 250, 232, 0.42) 0%, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0) 76%, rgba(255, 250, 232, 0.38) 100%);
+      background-size: 38px 38px, 46px 46px, 32px 32px, 42px 42px, 54px 54px, 68px 68px, 68px 68px, 100% 100%;
+    }
+    /* 教室後牆與青綠護牆板 */
+    .diorama-back-wall {
+      background: linear-gradient(180deg, #ede4d3 0%, #e7ddc9 74%, #9ab4a0 74.5%, #8ca793 100%);
+      box-shadow: inset 0 -6px 12px rgba(60, 50, 35, 0.12);
+    }
+    /* 教室立體外框切面（仿模型屋邊框） */
+    .diorama-shell {
+      border: 8px solid #faf5ec;
+      border-bottom: 14px solid #96b39d;
+      box-shadow: inset 0 10px 22px rgba(90, 75, 55, 0.14), 0 10px 24px rgba(60, 48, 32, 0.14);
+    }
+    /* 教室內迷你綠黑板 */
+    .diorama-chalkboard {
+      background: radial-gradient(circle at 35% 30%, #2f5b46 0%, #224736 60%, #1a372a 100%);
+      border: 5px solid #9b6b43;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), 0 4px 10px rgba(0, 0, 0, 0.22);
+      color: #f4f7f2;
+    }
+    /* 學生座位互動卡片（3D 公仔模式） */
+    .diorama-desk-btn {
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+    }
+    .diorama-desk-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      z-index: 10;
+    }
+    .diorama-desk-btn.is-selected {
+      z-index: 15;
+    }
+    .diorama-desk-btn.is-selected .diorama-halo {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .diorama-halo {
+      position: absolute;
+      inset: -3px;
+      border-radius: 18px;
+      border: 3px solid #facc15;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(250, 204, 21, 0.06) 70%);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85), inset 0 0 12px rgba(250, 204, 21, 0.45);
+      opacity: 0;
+      transform: scale(0.92);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .diorama-desk-btn.seat-spotlight {
+      transform: scale(1.1) !important;
+      z-index: 30;
+    }
+    .diorama-desk-btn.seat-spotlight .diorama-halo {
+      opacity: 1;
+      border-color: #f59e0b;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 1), 0 0 0 4px #facc15;
+    }
+
+    /* 其他 5 款教室佈景主題 */
     .seat-bg-classroom {
       background-color: #f5ebd6;
       background-image:
@@ -153,24 +219,7 @@
       color: #0f172a;
     }
 
-    /* 3D 實景教室：黑板覆蓋層與浮動課桌名牌 */
-    .diorama-mode #seat-mini-chalkboard {
-      background: rgba(31, 67, 49, 0.94);
-      border-width: 5px;
-      border-color: #8b5a34;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-    }
-    .diorama-seat-pill {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .diorama-seat-pill:hover {
-      transform: translateY(-3px) scale(1.04);
-    }
-    .diorama-selected-ring {
-      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.95), 0 0 22px rgba(250, 204, 21, 0.85);
-    }
-
-    /* 3D 立體教室空間 */
+    /* 3D 俯角透視空間 */
     .classroom-3d-viewport {
       perspective: 1150px;
       perspective-origin: 50% 42%;
@@ -180,7 +229,7 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .classroom-3d-stage.is-3d {
-      transform: rotateX(var(--tilt-deg, 26deg)) scale(0.95);
+      transform: rotateX(var(--tilt-deg, 22deg)) scale(0.95);
     }
     .desk-3d-card {
       position: relative;
@@ -196,9 +245,9 @@
     .is-3d .desk-3d-card.seat-selected {
       box-shadow: 0 7px 0 #a16207, 0 0 0 4px rgba(250, 204, 21, 0.7), 0 15px 22px rgba(0, 0, 0, 0.32);
     }
-    .seat-spotlight {
+    .desk-3d-card.seat-spotlight {
       box-shadow: 0 0 0 5px #facc15, 0 0 28px rgba(250, 204, 21, 0.95) !important;
-      transform: scale(1.09) translateZ(24px) !important;
+      transform: scale(1.07) translateZ(24px) !important;
       z-index: 20;
     }
 
@@ -584,7 +633,7 @@
       </div>
     </section>
 
-    <!-- 模組 6：座位加分（3D 實景教室圖片佈景 ＋ 2D/3D ＋ 投影大字版 ＋ 多選反選加分） -->
+    <!-- 模組 6：座位加分（純程式碼 3D 模型屋教室 ＋ 6 款主題 ＋ 多選反選加分） -->
     <section id="view-seats" class="stage-pad hidden w-full h-full flex-col px-3 md:px-5 pt-2.5 pb-24 overflow-hidden">
       <div class="bg-white border border-[#E8DEC8] rounded-2xl px-3 py-2 mb-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm shrink-0">
         <div class="flex flex-wrap items-center gap-2">
@@ -593,13 +642,13 @@
           </button>
 
           <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-black">
-            <button id="seat-mode-2d" class="px-2.5 py-1 rounded-lg transition">2D 平面</button>
-            <button id="seat-mode-3d" class="px-2.5 py-1 rounded-lg transition">🧊 3D 立體空間</button>
+            <button id="seat-mode-2d" class="px-2.5 py-1 rounded-lg transition">平面</button>
+            <button id="seat-mode-3d" class="px-2.5 py-1 rounded-lg transition">🧊 3D 俯角</button>
           </div>
 
           <div id="seat-3d-tilt-wrap" class="hidden items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600">
             <span>俯角</span>
-            <input id="seat-3d-tilt-slider" type="range" min="12" max="42" value="26" class="w-16 accent-emerald-700 cursor-pointer" />
+            <input id="seat-3d-tilt-slider" type="range" min="10" max="38" value="22" class="w-16 accent-emerald-700 cursor-pointer" />
           </div>
 
           <div class="bg-slate-100 p-1 rounded-xl inline-flex text-xs font-bold">
@@ -608,19 +657,13 @@
           </div>
 
           <select id="seat-theme-select" class="bg-slate-100 text-slate-800 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
-            <option value="diorama">🖼️ 3D 實景教室</option>
-            <option value="classroom">🏫 一般教室</option>
+            <option value="diorama">🏠 3D 溫馨教室</option>
+            <option value="classroom">🏫 經典格子教室</option>
             <option value="moon">🌙 月球表面</option>
             <option value="ocean">🌊 海底世界</option>
             <option value="courtyard">🏮 傳統三合院</option>
             <option value="airport">✈️ 航空機場</option>
           </select>
-
-          <label class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs cursor-pointer transition" title="上傳自訂 3D 教室圖片（若已在 GitHub 放 classroom-bg.jpg 則免上傳）">
-            🖼️ 換佈景圖
-            <input id="input-diorama-bg" type="file" accept="image/*" class="hidden" />
-          </label>
-          <button id="btn-reset-diorama-bg" class="hidden px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs" title="還原預設 classroom-bg.jpg">↺</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -634,28 +677,209 @@
           <label class="flex items-center gap-1 cursor-pointer bg-slate-100 px-2 py-1 rounded-xl">
             <input id="seat-hide-bulletin" type="checkbox" class="accent-emerald-700" /><span>藏公佈欄</span>
           </label>
+          <label class="flex items-center gap-1 cursor-pointer bg-slate-100 px-2 py-1 rounded-xl">
+            <input id="seat-hide-scores" type="checkbox" class="accent-emerald-700" /><span>藏分數</span>
+          </label>
           <button id="btn-seat-swap-mode" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black transition">🔀 調整座位</button>
         </div>
       </div>
 
       <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
-        <div id="seat-classroom-bg" class="lg:col-span-9 rounded-3xl border-2 border-[#E8DEC8] p-3 md:p-4 flex flex-col overflow-hidden relative shadow-inner seat-bg-diorama diorama-mode">
-          <div id="seat-bulletin-bar" class="mb-2 bg-amber-100/95 text-amber-950 border-2 border-amber-400 rounded-2xl px-4 py-1.5 text-xs md:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-100 shadow-sm shrink-0 z-10">
+        <!-- 左側：教室主場景 -->
+        <div id="seat-classroom-bg" class="lg:col-span-9 rounded-3xl border-2 border-[#E8DEC8] p-2.5 md:p-3.5 flex flex-col overflow-hidden relative shadow-inner seat-bg-diorama">
+          <!-- 經典主題用的上方公佈欄條（3D 溫馨教室模式改顯示在黑板左側軟木板） -->
+          <div id="seat-bulletin-bar" class="hidden mb-2 bg-amber-100/95 text-amber-950 border-2 border-amber-400 rounded-2xl px-4 py-1.5 text-xs md:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-100 shadow-sm shrink-0 z-10">
             <div class="truncate">📌 <span id="seat-bulletin-text"></span></div>
             <span class="text-[11px] bg-amber-300/80 px-2 py-0.5 rounded-lg shrink-0 font-black">編輯</span>
           </div>
 
           <div class="classroom-3d-viewport flex-1 overflow-y-auto custom-scroll flex flex-col items-center justify-start py-1">
-            <div id="seat-3d-stage" class="classroom-3d-stage w-full max-w-4xl flex flex-col gap-3">
-              <div id="seat-front-wall" class="flex flex-col items-center gap-1.5">
-                <div id="seat-mini-chalkboard" class="chalkboard-frame w-full max-w-xl rounded-xl px-4 py-2 text-xs text-emerald-100"></div>
-                <div id="seat-podium-box" class="w-36 h-7 rounded-lg bg-[#d4a373] border-2 border-[#8c5a2b] shadow-md flex items-center justify-center text-xs font-black text-[#432818]">講台</div>
+            <div id="seat-3d-stage" class="classroom-3d-stage diorama-shell w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col">
+
+              <!-- ===== 3D 溫馨教室：前方牆面（時鐘＋公佈欄＋綠黑板＋作品牆＋講台與老師） ===== -->
+              <div id="diorama-front-scene" class="diorama-back-wall relative px-3 md:px-5 pt-2.5 pb-3 border-b-4 border-[#c9bba3]">
+                <!-- 上方中央即時指針掛鐘 -->
+                <div class="flex justify-center mb-1.5">
+                  <div class="w-9 h-9 rounded-full bg-white border-[3px] border-[#6b5a49] shadow-md flex items-center justify-center relative" title="教室即時時鐘">
+                    <svg viewBox="0 0 40 40" class="w-full h-full">
+                      <circle cx="20" cy="20" r="18" fill="#fffdf8" />
+                      <circle cx="20" cy="5" r="1.2" fill="#475569" />
+                      <circle cx="35" cy="20" r="1.2" fill="#475569" />
+                      <circle cx="20" cy="35" r="1.2" fill="#475569" />
+                      <circle cx="5" cy="20" r="1.2" fill="#475569" />
+                      <line id="diorama-clock-hour" x1="20" y1="20" x2="20" y2="10" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
+                      <line id="diorama-clock-min" x1="20" y1="20" x2="28" y2="20" stroke="#334155" stroke-width="1.6" stroke-linecap="round" />
+                      <circle cx="20" cy="20" r="2" fill="#234736" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- 牆面三欄：公佈欄 | 大黑板（聯絡簿） | 學生作品與掛勾 -->
+                <div class="grid grid-cols-12 gap-2.5 items-stretch">
+                  <!-- 左：軟木公佈欄（點擊可直接編輯公告） -->
+                  <div id="diorama-corkboard" class="col-span-3 hidden sm:flex flex-col bg-[#d7ad7c] border-[4px] border-[#9c6f44] rounded-lg p-1.5 shadow-inner cursor-pointer hover:brightness-105 transition relative" title="點擊編輯教室公佈欄">
+                    <div class="mx-auto px-2 py-0.5 bg-[#fff8e7] text-[#6d4521] text-[10px] font-black rounded shadow-sm mb-1">📌 公佈欄</div>
+                    <div class="grid grid-cols-2 gap-1 flex-1">
+                      <div class="bg-[#fef08a] text-[#573d14] rounded p-1 text-[9px] font-bold leading-tight shadow-sm overflow-hidden">
+                        <span id="diorama-bulletin-preview" class="line-clamp-3">歡迎來到教室！</span>
+                      </div>
+                      <div class="flex flex-col gap-1">
+                        <div class="bg-white/95 rounded flex-1 shadow-sm border-t-2 border-rose-400"></div>
+                        <div class="bg-sky-100 rounded flex-1 shadow-sm border-t-2 border-sky-400"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 中：寬版木框綠黑板（自動連動聯絡簿） -->
+                  <div id="diorama-chalkboard-wrap" class="col-span-12 sm:col-span-6 diorama-chalkboard rounded-lg px-3 py-2 flex flex-col justify-between min-h-[96px] relative cursor-pointer" title="點擊前往編輯聯絡簿">
+                    <div id="diorama-chalkboard-content" class="space-y-0.5 text-left"></div>
+                    <!-- 粉筆槽與板擦 -->
+                    <div class="flex items-center justify-between pt-1 mt-1 border-t border-white/10">
+                      <span class="text-[9px] text-emerald-200/75 font-bold">點擊黑板可編輯聯絡簿</span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-4 h-1 rounded-full bg-white/90 inline-block"></span>
+                        <span class="w-3 h-1 rounded-full bg-amber-200 inline-block"></span>
+                        <span class="w-6 h-2 rounded-sm bg-[#d4a373] border border-[#7c4d2b] inline-block" title="板擦"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 右：作品展示板 ＋ 書包掛勾 -->
+                  <div class="col-span-3 hidden sm:flex flex-col justify-between gap-1.5">
+                    <div class="bg-[#e8f0e4] border-[3px] border-[#96b39d] rounded-lg p-1.5 shadow-sm flex-1 flex flex-col">
+                      <div class="flex justify-center gap-1 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                      </div>
+                      <div class="grid grid-cols-3 gap-1 flex-1">
+                        <div class="bg-amber-100 border border-amber-300 rounded-sm"></div>
+                        <div class="bg-sky-100 border border-sky-300 rounded-sm"></div>
+                        <div class="bg-rose-100 border border-rose-300 rounded-sm"></div>
+                        <div class="bg-emerald-100 border border-emerald-300 rounded-sm"></div>
+                        <div class="bg-violet-100 border border-violet-300 rounded-sm"></div>
+                        <div class="bg-orange-100 border border-orange-300 rounded-sm"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-around px-2">
+                      <span class="w-3.5 h-4 rounded-b-lg bg-sky-500 border-t-2 border-slate-600 shadow-sm"></span>
+                      <span class="w-3.5 h-4 rounded-b-lg bg-rose-400 border-t-2 border-slate-600 shadow-sm"></span>
+                      <span class="w-3.5 h-4 rounded-b-lg bg-emerald-500 border-t-2 border-slate-600 shadow-sm"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 前方講台與老師區域 -->
+                <div class="mt-2.5 flex items-end justify-between gap-2 px-1">
+                  <!-- 左側老師辦公桌 + 可愛老師立牌 SVG -->
+                  <div class="hidden sm:flex items-end gap-1.5">
+                    <div class="w-20 h-9 rounded-md bg-[#c99663] border-2 border-[#8c5a2b] shadow-md relative flex items-center justify-center">
+                      <div class="w-6 h-4 bg-slate-700 rounded-sm border border-slate-400 -mt-5 shadow"></div>
+                      <span class="absolute -top-3 right-1.5 w-3 h-3 rounded-sm bg-amber-200 border border-amber-500"></span>
+                    </div>
+                    <!-- 可愛老師插畫 -->
+                    <svg viewBox="0 0 60 88" class="w-11 h-16 -mb-1 drop-shadow-md shrink-0" aria-label="老師">
+                      <!-- 頭髮後方 -->
+                      <ellipse cx="30" cy="24" rx="16" ry="15" fill="#6b4423" />
+                      <!-- 臉部 -->
+                      <circle cx="30" cy="26" r="12" fill="#fde2c8" />
+                      <!-- 瀏海 -->
+                      <path d="M18 22 Q24 13 30 16 Q36 13 42 22 Q36 18 30 20 Q24 18 18 22 Z" fill="#6b4423" />
+                      <!-- 眼睛與微笑 -->
+                      <circle cx="25.5" cy="26" r="1.5" fill="#2b241d" />
+                      <circle cx="34.5" cy="26" r="1.5" fill="#2b241d" />
+                      <ellipse cx="22.5" cy="29" rx="2" ry="1.2" fill="#fda4af" opacity="0.7" />
+                      <ellipse cx="37.5" cy="29" rx="2" ry="1.2" fill="#fda4af" opacity="0.7" />
+                      <path d="M27.5 31 Q30 33.5 32.5 31" fill="none" stroke="#9f1239" stroke-width="1.3" stroke-linecap="round" />
+                      <!-- 粉色外套上衣 -->
+                      <path d="M18 42 Q30 38 42 42 L45 62 L15 62 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width="1.2" />
+                      <rect x="26" y="42" width="8" height="19" fill="#ffffff" />
+                      <!-- 手拿課本 -->
+                      <rect x="33" y="47" width="13" height="10" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" transform="rotate(-12 39 52)" />
+                      <!-- 裙子與鞋 -->
+                      <path d="M18 62 L42 62 L44 76 L16 76 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1" />
+                      <rect x="23" y="76" width="4" height="7" rx="2" fill="#fde2c8" />
+                      <rect x="33" y="76" width="4" height="7" rx="2" fill="#fde2c8" />
+                      <ellipse cx="25" cy="84" rx="4" ry="2.2" fill="#7c4d2b" />
+                      <ellipse cx="35" cy="84" rx="4" ry="2.2" fill="#7c4d2b" />
+                    </svg>
+                  </div>
+
+                  <!-- 中央加寬木頭講台與講桌 -->
+                  <div class="flex-1 max-w-md mx-auto flex flex-col items-center">
+                    <div class="w-24 h-7 rounded-t-md bg-[#b6804d] border-2 border-[#7c4d2b] shadow flex items-center justify-center text-[11px] font-black text-[#fff7e6] relative z-10 -mb-1">
+                      講桌
+                    </div>
+                    <div class="w-full h-5 rounded-md bg-gradient-to-b from-[#d9ad7c] to-[#be8b57] border-2 border-[#8c5a2b] shadow-md"></div>
+                  </div>
+
+                  <!-- 右側裝飾小盆栽與矮櫃 -->
+                  <div class="hidden sm:flex items-end gap-1.5">
+                    <div class="flex flex-col items-center">
+                      <span class="text-lg leading-none -mb-1">🪴</span>
+                      <div class="w-16 h-8 rounded-md bg-[#d4a373] border-2 border-[#8c5a2b] shadow-sm"></div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div id="seat-grid" class="grid gap-2.5 w-full"></div>
+
+              <!-- ===== 其他 5 款主題用的精簡黑板與講台 ===== -->
+              <div id="seat-front-wall" class="hidden flex-col items-center gap-1.5 px-3 pt-2">
+                <div id="seat-mini-chalkboard" class="chalkboard-frame w-full max-w-xl rounded-xl px-4 py-2 text-xs text-emerald-100"></div>
+                <div class="w-36 h-7 rounded-lg bg-[#d4a373] border-2 border-[#8c5a2b] shadow-md flex items-center justify-center text-xs font-black text-[#432818]">講台</div>
+              </div>
+
+              <!-- ===== 中央地板區（左窗牆 ＋ 磨石子地板座位區 ＋ 右窗書櫃牆） ===== -->
+              <div id="seat-floor-wrapper" class="flex-1 flex items-stretch terrazzo-floor relative">
+                <!-- 左側走廊窗戶與教室門 -->
+                <div id="diorama-left-wall" class="hidden md:flex w-9 shrink-0 bg-[#ede4d3] border-r-[3px] border-[#c8baa2] flex-col justify-between py-3 px-1 shadow-inner">
+                  <div class="space-y-2.5">
+                    <div class="h-14 rounded-sm bg-gradient-to-b from-[#e0f2fe] to-[#fef9c3] border-2 border-white shadow-sm"></div>
+                    <div class="h-14 rounded-sm bg-gradient-to-b from-[#e0f2fe] to-[#fef9c3] border-2 border-white shadow-sm"></div>
+                    <div class="h-14 rounded-sm bg-gradient-to-b from-[#e0f2fe] to-[#fef9c3] border-2 border-white shadow-sm"></div>
+                  </div>
+                  <div class="h-16 rounded-sm bg-[#d8cbb8] border-2 border-[#a89880] flex items-center justify-end pr-0.5" title="教室後門">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                  </div>
+                </div>
+
+                <!-- 學生座位網格 -->
+                <div class="flex-1 p-2.5 md:p-3.5 flex flex-col justify-center">
+                  <div id="seat-grid" class="grid gap-2 md:gap-2.5 w-full"></div>
+                </div>
+
+                <!-- 右側窗戶、盆栽、木頭書櫃與回收桶 -->
+                <div id="diorama-right-wall" class="hidden md:flex w-10 shrink-0 bg-[#ede4d3] border-l-[3px] border-[#c8baa2] flex-col justify-between py-2.5 px-1 shadow-inner">
+                  <div class="space-y-2">
+                    <div class="h-12 rounded-sm bg-gradient-to-b from-[#bae6fd] to-[#ecfccb] border-2 border-white shadow-sm flex items-end justify-center text-[10px]">🌿</div>
+                    <div class="h-12 rounded-sm bg-gradient-to-b from-[#bae6fd] to-[#ecfccb] border-2 border-white shadow-sm"></div>
+                    <div class="h-12 rounded-sm bg-gradient-to-b from-[#bae6fd] to-[#ecfccb] border-2 border-white shadow-sm flex items-end justify-center text-[10px]">🪴</div>
+                  </div>
+                  <!-- 彩色書櫃 -->
+                  <div class="bg-[#b6804d] border-2 border-[#7c4d2b] rounded p-0.5 space-y-1 shadow-sm" title="班級書櫃">
+                    <div class="flex gap-0.5 h-3">
+                      <span class="flex-1 bg-rose-400 rounded-t-xs"></span>
+                      <span class="flex-1 bg-amber-300 rounded-t-xs"></span>
+                      <span class="flex-1 bg-sky-400 rounded-t-xs"></span>
+                      <span class="flex-1 bg-emerald-400 rounded-t-xs"></span>
+                    </div>
+                    <div class="flex gap-0.5 h-3">
+                      <span class="flex-1 bg-violet-400 rounded-t-xs"></span>
+                      <span class="flex-1 bg-orange-400 rounded-t-xs"></span>
+                      <span class="flex-1 bg-teal-400 rounded-t-xs"></span>
+                    </div>
+                  </div>
+                  <!-- 垃圾桶 -->
+                  <div class="h-7 rounded-md bg-slate-300 border-2 border-slate-400 shadow-sm flex items-center justify-center text-[10px] font-black text-slate-600" title="資源回收">♻️</div>
+                </div>
+              </div>
+
             </div>
           </div>
 
-          <div class="mt-2 pt-2 flex flex-wrap items-center justify-center gap-1.5 shrink-0 z-10">
+          <!-- 底部浮動選取與抽籤工具條 -->
+          <div class="mt-2 pt-1 flex flex-wrap items-center justify-center gap-1.5 shrink-0 z-10">
             <div class="bg-slate-900/90 text-white px-3 py-1.5 rounded-2xl flex flex-wrap items-center gap-1.5 text-xs font-bold shadow-lg">
               <span id="seat-float-count" class="text-amber-300 font-black px-1">已選 0 人</span>
               <button id="seat-btn-select-all" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25">全選</button>
@@ -667,57 +891,60 @@
           </div>
         </div>
 
-        <div class="lg:col-span-3 bg-white border border-[#E8DEC8] rounded-3xl p-3.5 flex flex-col gap-3 overflow-y-auto custom-scroll shadow-sm">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <!-- 右側：多選加分控制面板 -->
+        <div class="lg:col-span-3 bg-white border border-[#E8DEC8] rounded-3xl overflow-hidden flex flex-col shadow-sm">
+          <div class="bg-[#234736] text-white px-4 py-3 flex items-center justify-between shrink-0">
             <div>
-              <div class="text-xs font-bold text-slate-500">多選加分面板</div>
-              <div id="score-panel-heading" class="text-lg font-black text-[#234736]">已選 0 位</div>
+              <div class="text-[11px] font-bold text-emerald-200">多選加分</div>
+              <div id="score-panel-heading" class="text-xl font-black">已選 0 位</div>
             </div>
-            <button id="seat-btn-leaderboard" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs">🏆 分數榜</button>
+            <button id="seat-btn-leaderboard" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs shadow-sm">🏆 分數榜</button>
           </div>
 
-          <div>
-            <div class="text-[11px] font-bold text-slate-500 mb-1">分數加給：</div>
-            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-black">
-              <button id="score-target-selected" class="py-1.5 rounded-lg transition">選取的 0 位</button>
-              <button id="score-target-unselected" class="py-1.5 rounded-lg transition">沒選的 24 位</button>
+          <div class="p-3.5 flex flex-col gap-3 overflow-y-auto custom-scroll flex-1">
+            <div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1">分數加給：</div>
+              <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-black">
+                <button id="score-target-selected" class="py-1.5 rounded-lg transition">選取的 0 位</button>
+                <button id="score-target-unselected" class="py-1.5 rounded-lg transition">沒選的 24 位</button>
+              </div>
             </div>
-          </div>
 
-          <div class="grid grid-cols-4 gap-1.5">
-            <button data-delta="1" class="quick-score-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-sm active:scale-95">+1</button>
-            <button data-delta="2" class="quick-score-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-sm active:scale-95">+2</button>
-            <button data-delta="3" class="quick-score-btn py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-base shadow-sm active:scale-95">+3</button>
-            <button data-delta="-1" class="quick-score-btn py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-base shadow-sm active:scale-95">-1</button>
-          </div>
-
-          <div>
-            <div class="text-[11px] font-bold text-emerald-700 mb-1.5">加分理由（+1）</div>
-            <div class="flex flex-wrap gap-1.5">
-              <button data-delta="1" data-reason="專心上課" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">專心上課</button>
-              <button data-delta="1" data-reason="勇於發表" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">勇於發表</button>
-              <button data-delta="1" data-reason="熱心助人" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">熱心助人</button>
-              <button data-delta="1" data-reason="作業完成" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">作業完成</button>
-              <button data-delta="1" data-reason="整潔有禮" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">整潔有禮</button>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-delta="1" class="quick-score-btn py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-base shadow-sm active:scale-95">+1</button>
+              <button data-delta="2" class="quick-score-btn py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-base shadow-sm active:scale-95">+2</button>
+              <button data-delta="3" class="quick-score-btn py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-base shadow-sm active:scale-95">+3</button>
+              <button data-delta="-1" class="quick-score-btn py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-base shadow-sm active:scale-95">-1</button>
             </div>
-          </div>
 
-          <div>
-            <div class="text-[11px] font-bold text-rose-700 mb-1.5">扣分理由（-1）</div>
-            <div class="flex flex-wrap gap-1.5">
-              <button data-delta="-1" data-reason="上課講話" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">上課講話</button>
-              <button data-delta="-1" data-reason="作業遲交" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">作業遲交</button>
-              <button data-delta="-1" data-reason="忘記帶東西" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">忘記帶東西</button>
-              <button data-delta="-1" data-reason="不守秩序" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">不守秩序</button>
+            <div>
+              <div class="text-[11px] font-bold text-emerald-700 mb-1.5">每人加分理由（+1）</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-delta="1" data-reason="專心上課" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">專心上課</button>
+                <button data-delta="1" data-reason="勇於發表" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">勇於發表</button>
+                <button data-delta="1" data-reason="熱心助人" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">熱心助人</button>
+                <button data-delta="1" data-reason="作業完成" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">作業完成</button>
+                <button data-delta="1" data-reason="整潔有禮" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">整潔有禮</button>
+              </div>
             </div>
-          </div>
 
-          <div>
-            <div class="text-[11px] font-bold text-slate-500 mb-1">已選的同學（點一下取消）</div>
-            <div id="seat-selected-chips" class="flex flex-wrap gap-1 min-h-[26px]"></div>
-          </div>
+            <div>
+              <div class="text-[11px] font-bold text-rose-700 mb-1.5">每人扣分理由（-1）</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-delta="-1" data-reason="上課講話" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">上課講話</button>
+                <button data-delta="-1" data-reason="作業遲交" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">作業遲交</button>
+                <button data-delta="-1" data-reason="忘記帶東西" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">忘記帶東西</button>
+                <button data-delta="-1" data-reason="不守秩序" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">不守秩序</button>
+              </div>
+            </div>
 
-          <button id="seat-btn-undo" class="mt-auto w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">↺ 復原上筆加減分</button>
+            <div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1">已選的同學（點一下取消）</div>
+              <div id="seat-selected-chips" class="flex flex-wrap gap-1 min-h-[26px]"></div>
+            </div>
+
+            <button id="seat-btn-undo" class="mt-auto w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">↺ 復原上筆加減分</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1161,7 +1388,7 @@
       <div class="bg-[#234736] text-white px-6 py-4 flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-lg font-black">👥 點選今日缺席／缺考座號</h3>
-          <p class="text-xs text-emerald-200 mt-0.5">點擊學生即可切換「出席／缺席」，會同步更新頂部人數、聯絡簿與月考表。</p>
+          <p class="text-xs text-emerald-200 mt-0.5">點擊學生即可切換「出席／缺席」，會同步更新頂部人數、聯絡簿、座位與月考表。</p>
         </div>
         <button id="btn-close-attendance" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
       </div>
@@ -1299,7 +1526,7 @@
   (() => {
     'use strict';
 
-    const STORAGE_KEY = 'classroom_tv_system_v1';
+    const STORAGE_KEY = 'classroom_tv_system_v2';
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
     const CUTE_STICKERS = [
       '🐶','🐱','🐭','🐹','🐰','🦊',
@@ -1317,21 +1544,21 @@
     const MASCOT_MAP = { rabbit: '🐰', chick: '🐥', cat: '🐱', bear: '🐻', frog: '🐸' };
     const DEFAULT_SCHEDULE = [
       { name: '早自習',   start: '07:30', end: '08:15' },
-      { name: '第一節課', start: '08:25', end: '09:10' },
-      { name: '下課休息', start: '09:10', end: '09:20' },
-      { name: '第二節課', start: '09:20', end: '10:05' },
-      { name: '下課休息', start: '10:05', end: '10:15' },
-      { name: '第三節課', start: '10:15', end: '11:00' },
-      { name: '下課休息', start: '11:00', end: '11:10' },
-      { name: '第四節課', start: '11:10', end: '11:55' },
-      { name: '午餐時間', start: '11:55', end: '12:30' },
+      { name: '第一節課', start: '08:15', end: '09:00' },
+      { name: '下課休息', start: '09:00', end: '09:10' },
+      { name: '第二節課', start: '09:10', end: '09:55' },
+      { name: '下課休息', start: '09:55', end: '10:05' },
+      { name: '第三節課', start: '10:05', end: '10:50' },
+      { name: '下課休息', start: '10:50', end: '11:00' },
+      { name: '第四節課', start: '11:00', end: '11:45' },
+      { name: '午餐時間', start: '11:45', end: '12:30' },
       { name: '午休時間', start: '12:30', end: '13:15' },
-      { name: '第五節課', start: '13:20', end: '14:05' },
-      { name: '下課休息', start: '14:05', end: '14:15' },
-      { name: '第六節課', start: '14:15', end: '15:00' },
-      { name: '打掃時間', start: '15:00', end: '15:15' },
-      { name: '第七節課', start: '15:20', end: '16:05' },
-      { name: '第八節輔導', start: '16:15', end: '17:00' }
+      { name: '第五節課', start: '13:15', end: '14:00' },
+      { name: '下課休息', start: '14:00', end: '14:10' },
+      { name: '第六節課', start: '14:10', end: '14:55' },
+      { name: '打掃時間', start: '14:55', end: '15:15' },
+      { name: '第七節課', start: '15:15', end: '16:00' },
+      { name: '第八節輔導', start: '16:10', end: '16:55' }
     ];
     const DEFAULT_EXAM_RULES =
       '1. 桌面淨空，書包統一放走廊或講台前。\n2. 考試期間禁止交談、傳遞物品或使用電子產品。\n3. 交卷前請仔細檢查班級、座號、姓名與畫卡。';
@@ -1475,7 +1702,8 @@
     function makeDefaultClass(name, studentCount = 24) {
       const todayKey = dateToKey(new Date());
       const students = makeDefaultStudents(studentCount);
-      const cols = 6, rows = 4;
+      const cols = 6;
+      const rows = Math.max(4, Math.ceil(studentCount / cols));
       const seatGrid = Array(cols * rows).fill(null);
       students.forEach((s, idx) => {
         if (idx < seatGrid.length) seatGrid[idx] = s.no;
@@ -1501,7 +1729,8 @@
             items: [
               { id: uid('cb'), text: '數學習作 p.12-15', highlight: false },
               { id: uid('cb'), text: '帶直尺、圓規', highlight: true },
-              { id: uid('cb'), text: '週五考第一單元小考', highlight: false }
+              { id: uid('cb'), text: '週五考第一單元小考', highlight: false },
+              { id: uid('cb'), text: '明天穿運動服', highlight: false }
             ],
             showDuty: true,
             dutyText: '1號、2號',
@@ -1532,11 +1761,12 @@
           rows,
           grid: seatGrid,
           mode3d: false,
-          tiltDeg: 26,
+          tiltDeg: 22,
           view: 'student',
           theme: 'diorama',
           hideEmpty: false,
-          hideBulletin: false
+          hideBulletin: false,
+          hideScores: false
         },
         gacha: {
           classCoins: 3,
@@ -1566,10 +1796,9 @@
       const c4 = makeDefaultClass('908班', 25);
       return {
         currentClassId: c1.id,
-        activeTab: 'clock',
+        activeTab: 'seats',
         locked: false,
         soundOn: true,
-        customDioramaBg: '',
         schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
         ui: {
           taskShowName: false,
@@ -1602,10 +1831,13 @@
         }
         const def = createDefaultState();
         parsed.ui = Object.assign({}, def.ui, parsed.ui || {});
-        if (typeof parsed.customDioramaBg !== 'string') parsed.customDioramaBg = '';
         if (!Array.isArray(parsed.schedule) || parsed.schedule.length === 0) {
           parsed.schedule = def.schedule;
         }
+        parsed.classes.forEach(c => {
+          if (!c.seats) c.seats = { cols: 6, rows: 4, grid: [], mode3d: false, tiltDeg: 22, view: 'student', theme: 'diorama', hideEmpty: false, hideBulletin: false, hideScores: false };
+          if (typeof c.seats.hideScores !== 'boolean') c.seats.hideScores = false;
+        });
         if (!parsed.classes.some(c => c.id === parsed.currentClassId)) {
           parsed.currentClassId = parsed.classes[0].id;
         }
@@ -1621,15 +1853,8 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('儲存空間已滿，建議壓縮佈景或減少照片上傳', 'danger');
+        showToast('儲存空間已滿，建議減少照片上傳', 'danger');
       }
-    }
-
-    function applyDioramaBg() {
-      const val = state.customDioramaBg ? `url("${state.customDioramaBg}")` : `url('./classroom-bg.jpg')`;
-      document.documentElement.style.setProperty('--diorama-bg', val);
-      const resetBtn = $('btn-reset-diorama-bg');
-      if (resetBtn) resetBtn.classList.toggle('hidden', !state.customDioramaBg);
     }
 
     function getCls() {
@@ -1757,7 +1982,7 @@
       else if (t === 'gacha') renderGachaView();
     }
 
-    // ==================== 模組 1：大時鐘與倒數計時 ====================
+    // ==================== 模組 1：大時鐘、教室掛鐘與倒數計時 ====================
     function getCurrentScheduleInfo(now) {
       const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const list = [...state.schedule].sort((a, b) => timeStrToSecs(a.start) - timeStrToSecs(b.start));
@@ -1796,6 +2021,18 @@
       };
     }
 
+    function updateDioramaAnalogClock(now) {
+      const hEl = $('diorama-clock-hour');
+      const mEl = $('diorama-clock-min');
+      if (!hEl || !mEl) return;
+      const hrs = now.getHours() % 12;
+      const mins = now.getMinutes();
+      const hDeg = hrs * 30 + mins * 0.5;
+      const mDeg = mins * 6;
+      hEl.setAttribute('transform', `rotate(${hDeg.toFixed(1)} 20 20)`);
+      mEl.setAttribute('transform', `rotate(${mDeg.toFixed(1)} 20 20)`);
+    }
+
     function tickClock() {
       const now = new Date();
       const m = now.getMonth() + 1;
@@ -1818,6 +2055,7 @@
       $('progress-right-label').textContent = info.rightLabel;
       $('period-progress-bar').style.width = `${info.pct.toFixed(1)}%`;
 
+      updateDioramaAnalogClock(now);
       if (state.activeTab === 'exam') updateExamLiveClock();
     }
 
@@ -2399,7 +2637,89 @@
       $('exam-live-note').textContent = '';
     }
     // ==================== 第 3 段結束，請接著貼第 4 段 ====================
-	// ==================== 模組 6：座位加分與 3D 實景佈景 ====================
+	// ==================== 模組 6：純程式碼 3D 溫馨教室與座位加分 ====================
+    const HAIR_COLORS = ['#3b2a20', '#5a3d2b', '#262120', '#6d4730', '#4a3222', '#2f241f'];
+    const SHIRT_COLORS = ['#60a5fa', '#f472b6', '#fbbf24', '#34d399', '#a78bfa', '#fb923c', '#38bdf8', '#f87171'];
+    const BAG_COLORS = ['#3b82f6', '#ec4899', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#0ea5e9', '#14b8a6'];
+
+    function buildDioramaDeskSVG(student, isAbsent) {
+      // 空位或請假：只畫木頭課桌與椅子（無公仔）
+      if (!student || isAbsent) {
+        return `
+        <svg viewBox="0 0 110 88" class="w-full h-auto max-w-[96px] drop-shadow-sm select-none">
+          <!-- 地板陰影 -->
+          <ellipse cx="55" cy="79" rx="34" ry="6" fill="rgba(70,55,40,0.16)" />
+          <!-- 課桌桌腳 -->
+          <rect x="20" y="34" width="5" height="32" rx="1.5" fill="#9c6b3b" />
+          <rect x="85" y="34" width="5" height="32" rx="1.5" fill="#9c6b3b" />
+          <!-- 課桌抽屜側板 -->
+          <rect x="18" y="31" width="74" height="10" rx="2" fill="#ba8550" stroke="#85582e" stroke-width="1.3" />
+          <!-- 桌面 -->
+          <path d="M13 24 L97 24 L92 34 L18 34 Z" fill="#e2b98a" stroke="#8c5a2b" stroke-width="1.4" />
+          <!-- 木頭椅子 -->
+          <rect x="37" y="54" width="4" height="24" rx="1.2" fill="#8f5f34" />
+          <rect x="69" y="54" width="4" height="24" rx="1.2" fill="#8f5f34" />
+          <rect x="35" y="50" width="40" height="8" rx="2.5" fill="#cfa06d" stroke="#85582e" stroke-width="1.2" />
+          <rect x="36" y="61" width="38" height="10" rx="2" fill="#d9ad7c" stroke="#85582e" stroke-width="1.2" />
+        </svg>`;
+      }
+
+      const idx = Math.max(0, (student.no || 1) - 1);
+      const hair = HAIR_COLORS[idx % HAIR_COLORS.length];
+      const shirt = SHIRT_COLORS[idx % SHIRT_COLORS.length];
+      const bag = BAG_COLORS[(idx * 3 + 1) % BAG_COLORS.length];
+      const styleType = idx % 4; // 0: 短髮, 1: 妹妹頭, 2: 馬尾, 3: 雙丸子
+
+      let hairBack = '';
+      if (styleType === 1) {
+        hairBack = `<path d="M40 31 Q38 45 43 49 L67 49 Q72 45 70 31 Z" fill="${hair}" />`;
+      } else if (styleType === 2) {
+        hairBack = `<circle cx="55" cy="42" r="5" fill="#facc15" /><path d="M51 43 Q55 56 59 43 Z" fill="${hair}" />`;
+      } else if (styleType === 3) {
+        hairBack = `<circle cx="40" cy="28" r="5.5" fill="${hair}" /><circle cx="70" cy="28" r="5.5" fill="${hair}" />`;
+      }
+
+      return `
+      <svg viewBox="0 0 110 92" class="w-full h-auto max-w-[96px] drop-shadow-sm select-none">
+        <!-- 地板陰影 -->
+        <ellipse cx="55" cy="83" rx="35" ry="6.5" fill="rgba(65,52,38,0.22)" />
+        <!-- 課桌桌腳 -->
+        <rect x="19" y="34" width="5" height="34" rx="1.5" fill="#9c6b3b" />
+        <rect x="86" y="34" width="5" height="34" rx="1.5" fill="#9c6b3b" />
+        <!-- 課桌側面與掛書包 -->
+        <rect x="17" y="31" width="76" height="10" rx="2" fill="#ba8550" stroke="#85582e" stroke-width="1.3" />
+        <!-- 桌面 -->
+        <path d="M12 22 L98 22 L93 33 L17 33 Z" fill="#e5be90" stroke="#8c5a2b" stroke-width="1.4" />
+        <!-- 桌上白色課本與鉛筆 -->
+        <rect x="37" y="24" width="28" height="7" rx="1.2" fill="#fffdf8" stroke="#cbd5e1" stroke-width="0.9" />
+        <line x1="51" y1="24" x2="51" y2="31" stroke="#cbd5e1" stroke-width="0.8" />
+        <line x1="69" y1="25.5" x2="77" y2="28.5" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" />
+
+        <!-- 學生身體與衣服（背影） -->
+        <path d="M39 46 Q55 41 71 46 L73 66 L37 66 Z" fill="${shirt}" stroke="rgba(0,0,0,0.14)" stroke-width="1" />
+        <!-- 兩側小手臂放在桌上 -->
+        <ellipse cx="37" cy="47" rx="4.5" ry="6" fill="${shirt}" transform="rotate(20 37 47)" />
+        <ellipse cx="73" cy="47" rx="4.5" ry="6" fill="${shirt}" transform="rotate(-20 73 47)" />
+
+        <!-- 學生頭部（背影圓頭＋頭髮造型） -->
+        <circle cx="55" cy="31" r="14.5" fill="${hair}" />
+        <ellipse cx="40.5" cy="33" rx="2.3" ry="3.2" fill="#fbd7b9" />
+        <ellipse cx="69.5" cy="33" rx="2.3" ry="3.2" fill="#fbd7b9" />
+        <!-- 頭頂淡淡高光 -->
+        <path d="M47 22 Q55 18 63 22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" stroke-linecap="round" />
+        ${hairBack}
+
+        <!-- 掛在椅背上的小書包 -->
+        <rect x="42" y="53" width="26" height="19" rx="5.5" fill="${bag}" stroke="rgba(0,0,0,0.18)" stroke-width="1.2" />
+        <rect x="46" y="61" width="18" height="7.5" rx="2.5" fill="rgba(255,255,255,0.26)" />
+
+        <!-- 木頭椅腳與椅背框 -->
+        <rect x="36" y="57" width="4.5" height="25" rx="1.2" fill="#8f5f34" />
+        <rect x="69.5" y="57" width="4.5" height="25" rx="1.2" fill="#8f5f34" />
+        <rect x="38" y="73" width="34" height="3.5" rx="1" fill="#a87544" />
+      </svg>`;
+    }
+
     function ensureSeatGridSize(cls) {
       const total = cls.seats.cols * cls.seats.rows;
       const validNos = new Set(cls.students.map(s => s.no));
@@ -2434,70 +2754,102 @@
       const theme = cls.seats.theme || 'diorama';
       const isDiorama = theme === 'diorama';
       const is3d = !!cls.seats.mode3d;
+      const isStu = cls.seats.view !== 'teacher';
+      const hideScores = !!cls.seats.hideScores;
 
       $('seat-mode-2d').className = !is3d ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
       $('seat-mode-3d').className = is3d ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
       $('seat-3d-tilt-wrap').classList.toggle('hidden', !is3d);
       $('seat-3d-tilt-wrap').classList.toggle('flex', is3d);
-      $('seat-3d-tilt-slider').value = cls.seats.tiltDeg || 26;
+      $('seat-3d-tilt-slider').value = cls.seats.tiltDeg || 22;
       $('seat-3d-stage').classList.toggle('is-3d', is3d);
-      $('seat-3d-stage').style.setProperty('--tilt-deg', `${cls.seats.tiltDeg || 26}deg`);
+      $('seat-3d-stage').style.setProperty('--tilt-deg', `${cls.seats.tiltDeg || 22}deg`);
 
-      const isStu = cls.seats.view !== 'teacher';
       $('seat-view-student').className = isStu ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
       $('seat-view-teacher').className = !isStu ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
 
       $('seat-theme-select').value = theme;
       const bg = $('seat-classroom-bg');
-      bg.classList.remove('seat-bg-diorama', 'diorama-mode', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
+      bg.classList.remove('seat-bg-diorama', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
       bg.classList.add('seat-bg-' + theme);
-      if (isDiorama) bg.classList.add('diorama-mode');
 
       $('seat-cols-input').value = cls.seats.cols;
       $('seat-rows-input').value = cls.seats.rows;
       $('seat-hide-empty').checked = !!cls.seats.hideEmpty;
       $('seat-hide-bulletin').checked = !!cls.seats.hideBulletin;
-
-      $('seat-bulletin-bar').classList.toggle('hidden', !!cls.seats.hideBulletin);
-      $('seat-bulletin-text').textContent = cls.bulletin || '點擊此處編輯公佈欄內容...';
+      $('seat-hide-scores').checked = hideScores;
 
       $('btn-seat-swap-mode').classList.toggle('bg-amber-400', runtime.seatSwapMode);
       $('btn-seat-swap-mode').classList.toggle('text-slate-900', runtime.seatSwapMode);
       $('btn-seat-swap-mode').textContent = runtime.seatSwapMode ? '✅ 完成調座' : '🔀 調整座位';
 
-      // 3D 實景教室圖片本身已有講台，隱藏重疊的平面講台方塊
-      const podiumBox = $('seat-podium-box');
-      if (podiumBox) podiumBox.classList.toggle('hidden', isDiorama);
+      // 切換 3D 溫馨教室模型屋 vs 其他 5 款佈景外觀
+      const stage = $('seat-3d-stage');
+      const dioramaFront = $('diorama-front-scene');
+      const classicFront = $('seat-front-wall');
+      const floorWrap = $('seat-floor-wrapper');
+      const leftWall = $('diorama-left-wall');
+      const rightWall = $('diorama-right-wall');
+      const cork = $('diorama-corkboard');
 
-      // 黑板即時顯示今日聯絡簿摘要
+      stage.classList.toggle('diorama-shell', isDiorama);
+      floorWrap.classList.toggle('terrazzo-floor', isDiorama);
+      dioramaFront.classList.toggle('hidden', !isDiorama);
+      classicFront.classList.toggle('hidden', isDiorama);
+      classicFront.classList.toggle('flex', !isDiorama);
+      leftWall.classList.toggle('md:flex', isDiorama);
+      rightWall.classList.toggle('md:flex', isDiorama);
+
+      // 公佈欄顯示位置
+      $('seat-bulletin-bar').classList.toggle('hidden', isDiorama || !!cls.seats.hideBulletin);
+      $('seat-bulletin-text').textContent = cls.bulletin || '點擊此處編輯公佈欄內容...';
+      $('diorama-bulletin-preview').textContent = cls.bulletin || '點擊編輯公告';
+      if (cork) {
+        cork.classList.toggle('opacity-0', !!cls.seats.hideBulletin);
+        cork.classList.toggle('pointer-events-none', !!cls.seats.hideBulletin);
+      }
+
+      // 依學生視角 / 老師視角調整黑板在上方或下方
+      const activeFront = isDiorama ? dioramaFront : classicFront;
+      if (isStu) stage.insertBefore(activeFront, floorWrap);
+      else stage.appendChild(activeFront);
+
+      // 黑板內容同步今日聯絡簿
       const todayKey = dateToKey(new Date());
       const todayEntry = cls.contactBooks[todayKey];
+      const cbItems = (todayEntry && todayEntry.items) ? todayEntry.items : [];
       if (isDiorama) {
-        const lines = (todayEntry && todayEntry.items && todayEntry.items.length)
-          ? todayEntry.items.slice(0, 4).map((x, i) => `<div class="truncate">${i + 1}. ${esc(x.text)}</div>`).join('')
-          : `<div class="truncate opacity-90">${esc(cls.reminder || '專心上課，加油！')}</div>`;
-        $('seat-mini-chalkboard').innerHTML = `
-          <div class="flex items-baseline justify-between gap-2 border-b border-white/15 pb-1 mb-1">
-            <span class="font-black text-amber-300 text-xs md:text-sm">聯絡簿 ${formatDateLabel(todayKey)}</span>
-            <span class="text-[11px] text-emerald-200 font-bold">${esc(cls.name)}</span>
+        const tagColors = ['bg-sky-500', 'bg-rose-400', 'bg-amber-400 text-slate-900', 'bg-emerald-500', 'bg-violet-400'];
+        const rowsHtml = cbItems.length > 0
+          ? cbItems.slice(0, 5).map((x, i) => `
+              <div class="flex items-center gap-1.5 text-[11px] leading-tight">
+                <span class="text-emerald-200/90 font-bold w-3 shrink-0">${i + 1}.</span>
+                <span class="px-1 rounded text-[9px] font-black text-white shrink-0 ${tagColors[i % tagColors.length]}">事項</span>
+                <span class="truncate font-bold ${x.highlight ? 'text-amber-300' : 'text-white/95'}">${esc(x.text)}</span>
+              </div>`).join('')
+          : `<div class="text-xs font-bold text-emerald-100/90 pt-1">${esc(cls.reminder || '尚未填寫今日聯絡簿')}</div>`;
+
+        $('diorama-chalkboard-content').innerHTML = `
+          <div class="flex items-baseline justify-between gap-2 pb-1 mb-0.5 border-b border-white/15">
+            <div class="flex items-baseline gap-2">
+              <span class="font-black text-xs md:text-sm text-white tracking-wider">聯絡簿</span>
+              <span class="text-[11px] font-bold text-emerald-200">${formatDateLabel(todayKey)}</span>
+            </div>
+            <span class="text-[11px] font-black text-amber-300">${esc(cls.name)}</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] md:text-xs font-bold leading-snug">${lines}</div>`;
+          <div class="space-y-0.5">${rowsHtml}</div>`;
       } else {
-        const previewLine = (todayEntry && todayEntry.items && todayEntry.items.length)
-          ? todayEntry.items.slice(0, 2).map((x, i) => `${i + 1}. ${esc(x.text)}`).join(' | ')
+        const previewLine = cbItems.length > 0
+          ? cbItems.slice(0, 2).map((x, i) => `${i + 1}. ${esc(x.text)}`).join(' | ')
           : esc(cls.reminder || '專心上課，加油！');
         $('seat-mini-chalkboard').innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-black text-amber-300 shrink-0">${esc(cls.name)} 黑板</span><span class="truncate opacity-90">${previewLine}</span></div>`;
       }
 
-      const stage = $('seat-3d-stage');
-      const frontWall = $('seat-front-wall');
-      const seatGrid = $('seat-grid');
-      if (isStu) stage.insertBefore(frontWall, seatGrid);
-      else stage.appendChild(frontWall);
-
+      // 渲染座位網格
       const stuMap = new Map(cls.students.map(s => [s.no, s]));
       const absentSet = new Set(cls.absentNos);
       const order = getDisplaySeatOrder(cls);
+      const seatGrid = $('seat-grid');
       seatGrid.style.gridTemplateColumns = `repeat(${cls.seats.cols}, minmax(0, 1fr))`;
 
       seatGrid.innerHTML = order.map(idx => {
@@ -2505,45 +2857,64 @@
         const s = no != null ? stuMap.get(no) : null;
         const isSwapSrc = runtime.seatSwapMode && runtime.seatSwapFirstIdx === idx;
 
+        if (isDiorama) {
+          if (!s) {
+            if (cls.seats.hideEmpty && !runtime.seatSwapMode) {
+              return `<div class="min-h-[86px]"></div>`;
+            }
+            return `
+            <button data-seat-idx="${idx}" class="seat-cell-btn diorama-desk-btn flex flex-col items-center justify-end pt-3 pb-1 px-1 rounded-2xl ${isSwapSrc ? 'bg-amber-200/70 ring-4 ring-amber-400' : 'opacity-65 hover:opacity-100'}">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/80 text-slate-500 mb-0.5 shadow-sm">${runtime.seatSwapMode ? '＋ 移至此位' : '空位'}</span>
+              ${buildDioramaDeskSVG(null, true)}
+            </button>`;
+          }
+
+          const isSel = runtime.selectedSeatNos.has(s.no);
+          const isAbs = absentSet.has(s.no);
+          const scoreCls = s.score > 0
+            ? 'bg-[#e6f6ec] text-[#166534] border-[#86efac]'
+            : s.score < 0
+              ? 'bg-rose-100 text-rose-700 border-rose-300'
+              : 'bg-white/95 text-slate-600 border-slate-300';
+          const scoreTxt = s.score > 0 ? `+${s.score}` : `${s.score}`;
+
+          return `
+          <button data-seat-idx="${idx}" data-seat-no="${s.no}"
+            class="seat-cell-btn diorama-desk-btn flex flex-col items-center justify-end pt-0.5 pb-0.5 px-0.5 rounded-2xl ${isSel ? 'is-selected' : ''} ${isSwapSrc ? 'bg-amber-200/70 ring-4 ring-amber-400' : ''}">
+            <span class="diorama-halo"></span>
+            <!-- 上方浮動標籤：分數膠囊 ＋ 白色座號姓名牌 -->
+            <div class="relative z-10 flex flex-col items-center -mb-2.5 w-full">
+              ${!hideScores ? `<span class="px-2 py-[1px] rounded-full text-[10px] font-black border shadow-sm tabular-nums leading-tight mb-0.5 ${scoreCls}">${scoreTxt}</span>` : '<span class="h-3.5"></span>'}
+              <div class="max-w-full flex items-center gap-1 px-1.5 py-0.5 rounded-full shadow-md border ${
+                isSel ? 'bg-amber-300 border-amber-500 text-slate-950' :
+                isAbs ? 'bg-slate-200/90 border-slate-300 text-slate-500 line-through' :
+                'bg-white/95 border-slate-200/90 text-slate-800'
+              }">
+                <span class="px-1 py-[1px] rounded-full text-[9px] font-black leading-none shrink-0 tabular-nums ${
+                  isSel ? 'bg-slate-900 text-amber-300' : 'bg-[#2b5241] text-white'
+                }">${pad2(s.no)}</span>
+                <span class="font-black text-[11px] md:text-xs leading-tight truncate">${esc(s.name)}</span>
+              </div>
+            </div>
+            <!-- 下方立體木桌椅與學生背影公仔 -->
+            <div class="w-full flex justify-center ${isAbs ? 'opacity-65' : ''}">
+              ${buildDioramaDeskSVG(s, isAbs)}
+            </div>
+          </button>`;
+        }
+
+        // 其他 5 款主題：卡片式桌椅
         if (!s) {
           if (cls.seats.hideEmpty && !runtime.seatSwapMode) {
-            return `<div class="${isDiorama ? 'h-20' : 'h-20'}"></div>`;
+            return `<div class="h-20"></div>`;
           }
-          return `<button data-seat-idx="${idx}" class="seat-cell-btn desk-3d-card h-20 rounded-2xl border-2 border-dashed ${isSwapSrc ? 'border-amber-400 bg-amber-100/70' : 'border-slate-400/50 bg-white/40 hover:bg-white/60'} flex items-center justify-center text-xs font-bold text-slate-600 transition">
+          return `<button data-seat-idx="${idx}" class="seat-cell-btn desk-3d-card h-20 rounded-2xl border-2 border-dashed ${isSwapSrc ? 'border-amber-400 bg-amber-100/60' : 'border-slate-400/50 bg-white/30 hover:bg-white/50'} flex items-center justify-center text-xs font-bold text-slate-500 transition">
             ${runtime.seatSwapMode ? '＋ 移至此位' : '空位'}
           </button>`;
         }
 
         const isSel = runtime.selectedSeatNos.has(s.no);
         const isAbs = absentSet.has(s.no);
-
-        // 3D 實景教室：浮動分數膠囊 + 白色座號名牌 + 選取金色發光環
-        if (isDiorama) {
-          const scoreCls = s.score > 0
-            ? 'bg-emerald-600/95 text-white'
-            : s.score < 0
-              ? 'bg-rose-600/95 text-white'
-              : 'bg-slate-600/90 text-white';
-          const scoreTxt = s.score > 0 ? `+${s.score}` : `${s.score}`;
-          return `
-          <button data-seat-idx="${idx}" data-seat-no="${s.no}"
-            class="seat-cell-btn diorama-seat-pill relative h-20 rounded-2xl flex flex-col items-center justify-center gap-1 px-1 transition ${
-              isSwapSrc ? 'bg-amber-300/60 ring-4 ring-amber-400' :
-              isSel ? 'diorama-selected-ring bg-amber-300/30' :
-              'hover:bg-white/20'
-            } ${isAbs ? 'opacity-60 grayscale' : ''}">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-black shadow-sm tabular-nums leading-none ${scoreCls}">${scoreTxt}</span>
-            <div class="max-w-full flex items-center gap-1 px-2 py-1 rounded-full shadow-md border-2 ${
-              isSel ? 'bg-amber-100 border-amber-400 text-slate-900' : 'bg-white/95 border-white text-slate-800'
-            }">
-              <span class="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 tabular-nums ${
-                isSel ? 'bg-amber-500 text-slate-950' : 'bg-[#234736] text-white'
-              }">${pad2(s.no)}</span>
-              <span class="font-black text-xs md:text-sm truncate">${esc(s.name)}</span>
-            </div>
-          </button>`;
-        }
-
         const avatarEl = s.photo
           ? `<img src="${s.photo}" class="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0" />`
           : `<span class="text-lg leading-none">${s.avatar || '🌟'}</span>`;
@@ -2557,7 +2928,7 @@
           }">
           <div class="w-full flex items-center justify-between gap-1">
             <span class="text-xs font-black px-1.5 py-0.5 rounded-md ${isSel ? 'bg-amber-400 text-slate-900' : 'bg-[#234736] text-white'} tabular-nums">${s.no}</span>
-            <span class="text-xs font-black px-1.5 py-0.5 rounded-md ${s.score >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} tabular-nums">${s.score >= 0 ? '+' : ''}${s.score}</span>
+            ${!hideScores ? `<span class="text-xs font-black px-1.5 py-0.5 rounded-md ${s.score >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} tabular-nums">${s.score >= 0 ? '+' : ''}${s.score}</span>` : ''}
           </div>
           <div class="w-full flex items-center gap-1.5 truncate">
             ${avatarEl}
@@ -2594,7 +2965,7 @@
       if (chipsBox) {
         const selectedList = cls.students.filter(s => runtime.selectedSeatNos.has(s.no));
         chipsBox.innerHTML = selectedList.length === 0
-          ? `<span class="text-[11px] text-slate-400 font-bold">尚未選取同學</span>`
+          ? `<span class="text-[11px] text-slate-400 font-bold">點擊左側座位即可多選同學</span>`
           : selectedList.map(s =>
               `<button data-desel-no="${s.no}" class="seat-desel-chip px-2 py-0.5 rounded-full bg-amber-100 hover:bg-rose-100 text-amber-950 hover:text-rose-800 border border-amber-300 text-[11px] font-black transition">${pad2(s.no)} ${esc(s.name)} ✕</button>`
             ).join('');
@@ -2675,10 +3046,11 @@
       ensureSeatGridSize(cls);
       const ov = $('seats-proj-overlay');
       const pal = state.ui.spPalette || 'chalk';
-      ov.classList.remove('bg-[#1e3a2f]', 'bg-[#FDF8F0]', 'seat-bg-diorama', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
+      ov.classList.remove('bg-[#1e3a2f]', 'bg-[#FDF8F0]', 'terrazzo-floor', 'seat-bg-diorama', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
       if (pal === 'chalk') ov.classList.add('bg-[#1e3a2f]');
       else if (pal === 'light') ov.classList.add('bg-[#FDF8F0]');
-      else ov.classList.add('seat-bg-' + (cls.seats.theme || 'diorama'));
+      else if (cls.seats.theme === 'diorama') ov.classList.add('terrazzo-floor');
+      else ov.classList.add('seat-bg-' + (cls.seats.theme || 'classroom'));
 
       $('sp-palette-select').value = pal;
       $('sp-toggle-no').textContent = state.ui.spShowNo ? '🏷️ 座號+姓名' : '🏷️ 僅顯示姓名';
@@ -2709,7 +3081,7 @@
         if (!s) {
           return state.ui.spHideEmpty
             ? `<div class="min-h-[88px]"></div>`
-            : `<div class="min-h-[88px] rounded-2xl border-2 border-dashed border-white/30 bg-white/15 opacity-55 flex items-center justify-center text-sm font-bold text-slate-400">空位</div>`;
+            : `<div class="min-h-[88px] rounded-2xl border-2 border-dashed border-slate-400/40 bg-white/15 opacity-55 flex items-center justify-center text-sm font-bold text-slate-400">空位</div>`;
         }
         return `
         <div data-seat-no="${s.no}" class="rounded-2xl p-3 flex flex-col items-center justify-center gap-1 text-center transition ${cardStyle}" style="min-height:${Math.round(92 * scale)}px;">
@@ -3557,7 +3929,7 @@
         }
       });
 
-      // 模組 6：座位加分與 3D 實景佈景圖上傳
+      // 模組 6：3D 溫馨教室與座位加分
       $('seat-mode-2d').addEventListener('click', () => { getCls().seats.mode3d = false; saveState(); renderSeatsView(); });
       $('seat-mode-3d').addEventListener('click', () => { getCls().seats.mode3d = true; saveState(); renderSeatsView(); });
       $('seat-3d-tilt-slider').addEventListener('input', (e) => {
@@ -3569,44 +3941,6 @@
       $('seat-view-teacher').addEventListener('click', () => { getCls().seats.view = 'teacher'; saveState(); renderSeatsView(); });
       $('seat-theme-select').addEventListener('change', (e) => { getCls().seats.theme = e.target.value; saveState(); renderSeatsView(); });
 
-      // 上傳自訂 3D 實景教室圖片（自動壓縮）
-      $('input-diorama-bg').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxW = 1600;
-            const ratio = Math.min(1, maxW / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * ratio);
-            canvas.height = Math.round(img.height * ratio);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            state.customDioramaBg = canvas.toDataURL('image/jpeg', 0.82);
-            getCls().seats.theme = 'diorama';
-            applyDioramaBg();
-            saveState();
-            playTone('plus');
-            showToast('🖼️ 已套用 3D 實景教室佈景圖！', 'success');
-            renderSeatsView();
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-      });
-
-      $('btn-reset-diorama-bg').addEventListener('click', () => {
-        if (checkLock()) return;
-        state.customDioramaBg = '';
-        applyDioramaBg();
-        saveState();
-        showToast('已還原預設 classroom-bg.jpg 佈景');
-        renderSeatsView();
-      });
-
       $('seat-cols-input').addEventListener('change', (e) => {
         getCls().seats.cols = Math.max(3, Math.min(8, Number(e.target.value) || 6));
         saveState(); renderSeatsView();
@@ -3617,6 +3951,7 @@
       });
       $('seat-hide-empty').addEventListener('change', (e) => { getCls().seats.hideEmpty = e.target.checked; saveState(); renderSeatsView(); });
       $('seat-hide-bulletin').addEventListener('change', (e) => { getCls().seats.hideBulletin = e.target.checked; saveState(); renderSeatsView(); });
+      $('seat-hide-scores').addEventListener('change', (e) => { getCls().seats.hideScores = e.target.checked; saveState(); renderSeatsView(); });
 
       $('btn-seat-swap-mode').addEventListener('click', () => {
         if (!runtime.seatSwapMode && checkLock()) return;
@@ -3626,11 +3961,19 @@
         renderSeatsView();
       });
 
-      $('seat-bulletin-bar').addEventListener('click', () => {
+      // 點擊教室內公佈欄或聯絡簿黑板
+      const openBulletinEditor = () => {
         if (checkLock()) return;
         $('input-bulletin-text').value = getCls().bulletin || '';
         $('bulletin-modal').classList.remove('hidden');
+      };
+      $('seat-bulletin-bar').addEventListener('click', openBulletinEditor);
+      $('diorama-corkboard').addEventListener('click', openBulletinEditor);
+      $('diorama-chalkboard-wrap').addEventListener('click', () => {
+        playTone('pop');
+        switchTab('contact');
       });
+
       $('btn-close-bulletin').addEventListener('click', () => $('bulletin-modal').classList.add('hidden'));
       $('btn-cancel-bulletin').addEventListener('click', () => $('bulletin-modal').classList.add('hidden'));
       $('btn-save-bulletin').addEventListener('click', () => {
@@ -4081,12 +4424,10 @@
               throw new Error('格式錯誤');
             }
             state = parsed;
-            if (typeof state.customDioramaBg !== 'string') state.customDioramaBg = '';
-            applyDioramaBg();
             saveState();
             showToast('還原成功！', 'success');
             renderSettingsModal();
-            switchTab(state.activeTab || 'clock');
+            switchTab(state.activeTab || 'seats');
           } catch (_) {
             showToast('匯入失敗：不是有效的備份檔', 'danger');
           }
@@ -4098,10 +4439,9 @@
         if (!confirm('確定要清除全部資料並恢復系統預設值嗎？此動作無法復原。')) return;
         localStorage.removeItem(STORAGE_KEY);
         state = createDefaultState();
-        applyDioramaBg();
         saveState();
         $('settings-modal').classList.add('hidden');
-        switchTab('clock');
+        switchTab('seats');
         showToast('已恢復出廠預設值');
       });
 
@@ -4116,9 +4456,8 @@
     }
 
     // ==================== 啟動初始化 ====================
-    applyDioramaBg();
     bindAllEvents();
-    switchTab(state.activeTab || 'clock');
+    switchTab(state.activeTab || 'seats');
     tickClock();
     setInterval(tickClock, 1000);
   })();
