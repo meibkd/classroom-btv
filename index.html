@@ -1012,3 +1012,2974 @@
       </div>
     </div>
   </div>
+  <!-- 班級設定彈窗 -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 md:p-5">
+    <div class="bg-white text-slate-800 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[#234736] text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <h3 class="text-lg md:text-xl font-black">⚙️ 班級與系統設定</h3>
+          <span id="settings-current-class-tag" class="px-2.5 py-0.5 rounded-lg bg-white/15 text-amber-300 text-xs font-black"></span>
+        </div>
+        <button id="btn-close-settings" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+
+      <div class="px-5 pt-3 bg-slate-50 border-b flex flex-wrap gap-2 shrink-0">
+        <button data-stab="classes" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm border-b-2 transition">🏫 班級與名單</button>
+        <button data-stab="schedule" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm border-b-2 transition">🔔 作息時間表</button>
+        <button data-stab="exam" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm border-b-2 transition">📝 段考須知</button>
+        <button data-stab="backup" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm border-b-2 transition">💾 備份與還原</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll flex-1">
+        <!-- 分頁 1：班級與名單 -->
+        <div id="stab-classes" class="space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-black text-sm text-[#234736]">班級管理</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="set-new-class-name" type="text" placeholder="輸入新班級名稱（如 801班）" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold w-48" />
+                <button id="set-btn-add-class" class="px-3.5 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-bold text-xs">＋ 新增班級</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">目前班級名稱：</span>
+              <input id="set-rename-class-input" type="text" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-black w-36" />
+              <button id="set-btn-rename-class" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs">更名</button>
+              <button id="set-btn-delete-class" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs ml-auto">🗑️ 刪除此班級</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-sm text-[#234736]">學生名單（一行一位，格式：「座號 姓名」或僅輸入「姓名」）</div>
+                <div class="text-xs text-slate-500">修改後會保留原有座號的分數與貼圖；留空座號可跳號（例如：1 王小明 / 3 李小華）。</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="set-quick-count" type="number" min="1" max="50" value="24" class="w-16 px-2 py-1 rounded-lg border text-center font-bold text-xs" />
+                <button id="set-btn-gen-students" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs">快速產生座號</button>
+              </div>
+            </div>
+            <textarea id="set-roster-textarea" rows="10" class="w-full p-3.5 rounded-2xl border border-slate-300 font-mono text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/30"></textarea>
+            <div class="flex justify-end">
+              <button id="set-btn-save-roster" class="px-5 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-sm">💾 套用名單變更</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分頁 2：作息時間表 -->
+        <div id="stab-schedule" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-500">設定各節次名稱與起訖時間，大時鐘與頂部進度列會自動依目前時間顯示。</div>
+            <div class="flex gap-2">
+              <button id="set-btn-reset-schedule" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs">↺ 還原國中預設作息</button>
+              <button id="set-btn-add-period" class="px-3 py-1.5 rounded-xl bg-[#234736] text-white font-bold text-xs">＋ 新增時段</button>
+            </div>
+          </div>
+          <div id="set-schedule-list" class="space-y-2"></div>
+          <div class="flex justify-end pt-2">
+            <button id="set-btn-save-schedule" class="px-5 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-sm">💾 儲存作息表</button>
+          </div>
+        </div>
+
+        <!-- 分頁 3：段考須知 -->
+        <div id="stab-exam" class="hidden space-y-3">
+          <div class="font-black text-sm text-[#234736]">月考／段考考場規則文字（顯示於月考表右下角）</div>
+          <textarea id="set-exam-rules-textarea" rows="6" class="w-full p-3.5 rounded-2xl border border-slate-300 font-bold text-sm leading-relaxed"></textarea>
+          <div class="flex justify-end">
+            <button id="set-btn-save-exam-rules" class="px-5 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-sm">💾 儲存考場規則</button>
+          </div>
+        </div>
+
+        <!-- 分頁 4：備份與還原 -->
+        <div id="stab-backup" class="hidden space-y-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+            <div class="font-black text-sm text-emerald-900">📤 匯出完整設定與紀錄（JSON）</div>
+            <div class="text-xs text-emerald-800">包含所有班級名單、座位配置、加分、作業紀錄、聯絡簿、月考表與扭蛋獎池，可跨電腦或換瀏覽器還原。</div>
+            <button id="set-btn-export-json" class="px-4 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-bold text-xs">⬇️ 下載備份檔 (.json)</button>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+            <div class="font-black text-sm text-amber-900">📥 從備份檔還原</div>
+            <div class="text-xs text-amber-800">選擇先前匯出的 .json 檔案即可覆蓋還原。</div>
+            <label class="inline-block px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs cursor-pointer">
+              📂 選擇 JSON 備份檔
+              <input id="set-input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <div class="font-black text-sm text-rose-900">⚠️ 重設系統資料</div>
+            <div class="text-xs text-rose-800">清除此瀏覽器中的所有紀錄並恢復出廠預設值。</div>
+            <button id="set-btn-factory-reset" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">🗑️ 清除並還原預設</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-t flex justify-end shrink-0">
+        <button id="btn-done-settings" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 缺席點名彈窗 -->
+  <div id="attendance-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[#234736] text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-black">👥 點選今日缺席／缺考座號</h3>
+          <p class="text-xs text-emerald-200 mt-0.5">點擊學生即可切換「出席／缺席」，會同步更新頂部人數、聯絡簿與月考表。</p>
+        </div>
+        <button id="btn-close-attendance" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll flex-1">
+        <div id="attendance-student-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div id="attendance-modal-summary" class="text-sm font-black text-[#234736]"></div>
+        <div class="flex gap-2">
+          <button id="btn-attendance-all-present" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs">✅ 全體出席</button>
+          <button id="btn-done-attendance" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分數排行榜彈窗 -->
+  <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-xl max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <h3 class="text-xl font-black">🏆 班級加分排行榜</h3>
+        <button id="btn-close-leaderboard" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
+      </div>
+      <div id="leaderboard-content" class="p-5 overflow-y-auto custom-scroll flex-1 space-y-3"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t flex items-center justify-between shrink-0">
+        <button id="btn-reset-all-scores" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">↺ 全班分數歸零</button>
+        <button id="btn-done-leaderboard" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 扭蛋中獎慶祝彈窗 -->
+  <div id="gacha-result-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-center border-4 border-amber-300">
+      <div class="bg-gradient-to-r from-rose-500 via-amber-400 to-rose-500 text-white py-4 px-6">
+        <div id="gacha-res-subtitle" class="text-xs font-black tracking-widest uppercase opacity-90">CONGRATULATIONS</div>
+        <h3 id="gacha-res-title" class="text-2xl font-black mt-0.5">🎉 恭喜中獎！</h3>
+      </div>
+      <div class="p-7 space-y-3">
+        <div id="gacha-res-emoji" class="text-7xl leading-none">🎁</div>
+        <div id="gacha-res-prize" class="text-3xl font-black text-[#234736]"></div>
+        <div id="gacha-res-who" class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-sm"></div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t">
+        <button id="btn-close-gacha-result" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-base shadow">太棒了！收下獎勵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 公佈欄編輯彈窗 -->
+  <div id="bulletin-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-[#234736] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-lg font-black">📌 編輯教室公佈欄</h3>
+        <button id="btn-close-bulletin" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <textarea id="input-bulletin-text" rows="3" placeholder="輸入教室公告事項..." class="w-full p-3 rounded-xl border border-slate-300 font-bold text-sm"></textarea>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t flex justify-end gap-2">
+        <button id="btn-cancel-bulletin" class="px-4 py-2 rounded-xl bg-slate-200 font-bold text-sm">取消</button>
+        <button id="btn-save-bulletin" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增／編輯月考節次彈窗 -->
+  <div id="exam-slot-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-[#234736] text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="exam-slot-modal-title" class="text-lg font-black">新增考程節次</h3>
+        <button id="btn-close-exam-slot" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-500">考科名稱</label>
+          <input id="input-exam-subject" type="text" placeholder="例如：數學、英文、自然" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-500">開始時間</label>
+            <input id="input-exam-start" type="time" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-500">結束時間</label>
+            <input id="input-exam-end" type="time" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">備註提醒（選填）</label>
+          <input id="input-exam-note" type="text" placeholder="例如：請用 2B 鉛筆畫卡" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t flex justify-end gap-2">
+        <button id="btn-cancel-exam-slot" class="px-4 py-2 rounded-xl bg-slate-200 font-bold text-sm">取消</button>
+        <button id="btn-save-exam-slot" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增／編輯扭蛋獎品彈窗 -->
+  <div id="gacha-prize-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-rose-500 text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="gacha-prize-modal-title" class="text-lg font-black">🎁 新增扭蛋獎品</h3>
+        <button id="btn-close-gacha-prize" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label class="text-xs font-bold text-slate-500">圖示</label>
+            <input id="input-prize-emoji" type="text" value="🎁" class="w-full mt-1 px-2 py-2 rounded-xl border border-slate-300 text-center text-xl" />
+          </div>
+          <div class="col-span-3">
+            <label class="text-xs font-bold text-slate-500">獎品名稱</label>
+            <input id="input-prize-name" type="text" placeholder="例如：免寫作業一次券、飲料一杯" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">抽中權重（數字越大越容易抽中，建議 1～50）</label>
+          <input id="input-prize-weight" type="number" min="1" max="100" value="20" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t flex justify-end gap-2">
+        <button id="btn-cancel-gacha-prize" class="px-4 py-2 rounded-xl bg-slate-200 font-bold text-sm">取消</button>
+        <button id="btn-save-gacha-prize" class="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'classroom_tv_system_v1';
+    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+    const CUTE_STICKERS = [
+      '🐶','🐱','🐭','🐹','🐰','🦊',
+      '🐻','🐼','🐨','🐯','🦁','🐮',
+      '🐷','🐸','🐵','🐥','🐧','🦉',
+      '🦄','🐝','🐢','🐙','🦖','🌟'
+    ];
+    const TASK_COLORS = {
+      rose:   { bg: 'bg-rose-50',   border: 'border-rose-300',   header: 'bg-rose-500',   bar: 'bg-rose-500',   done: 'bg-rose-500 text-white border-rose-500' },
+      teal:   { bg: 'bg-teal-50',   border: 'border-teal-300',   header: 'bg-teal-600',   bar: 'bg-teal-600',   done: 'bg-teal-600 text-white border-teal-600' },
+      sky:    { bg: 'bg-sky-50',    border: 'border-sky-300',    header: 'bg-sky-500',    bar: 'bg-sky-500',    done: 'bg-sky-500 text-white border-sky-500' },
+      amber:  { bg: 'bg-amber-50',  border: 'border-amber-300',  header: 'bg-amber-500',  bar: 'bg-amber-500',  done: 'bg-amber-500 text-white border-amber-500' },
+      violet: { bg: 'bg-violet-50', border: 'border-violet-300', header: 'bg-violet-500', bar: 'bg-violet-500', done: 'bg-violet-500 text-white border-violet-500' }
+    };
+    const MASCOT_MAP = { rabbit: '🐰', chick: '🐥', cat: '🐱', bear: '🐻', frog: '🐸' };
+    const DEFAULT_SCHEDULE = [
+      { name: '早自習',   start: '07:30', end: '08:15' },
+      { name: '第一節課', start: '08:25', end: '09:10' },
+      { name: '下課休息', start: '09:10', end: '09:20' },
+      { name: '第二節課', start: '09:20', end: '10:05' },
+      { name: '下課休息', start: '10:05', end: '10:15' },
+      { name: '第三節課', start: '10:15', end: '11:00' },
+      { name: '下課休息', start: '11:00', end: '11:10' },
+      { name: '第四節課', start: '11:10', end: '11:55' },
+      { name: '午餐時間', start: '11:55', end: '12:30' },
+      { name: '午休時間', start: '12:30', end: '13:15' },
+      { name: '第五節課', start: '13:20', end: '14:05' },
+      { name: '下課休息', start: '14:05', end: '14:15' },
+      { name: '第六節課', start: '14:15', end: '15:00' },
+      { name: '打掃時間', start: '15:00', end: '15:15' },
+      { name: '第七節課', start: '15:20', end: '16:05' },
+      { name: '第八節輔導', start: '16:15', end: '17:00' }
+    ];
+    const DEFAULT_EXAM_RULES =
+      '1. 桌面淨空，書包統一放走廊或講台前。\n2. 考試期間禁止交談、傳遞物品或使用電子產品。\n3. 交卷前請仔細檢查班級、座號、姓名與畫卡。';
+
+    const $ = (id) => document.getElementById(id);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function dateToKey(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function shiftDateKey(key, days) {
+      const d = parseDateKey(key);
+      d.setDate(d.getDate() + days);
+      return dateToKey(d);
+    }
+
+    function formatDateLabel(key) {
+      const d = parseDateKey(key);
+      return `${d.getMonth() + 1}月${d.getDate()}日 星期${WEEKDAYS[d.getDay()]}`;
+    }
+
+    function timeStrToSecs(str) {
+      if (!str || !str.includes(':')) return 0;
+      const [h, m] = str.split(':').map(Number);
+      return (h || 0) * 3600 + (m || 0) * 60;
+    }
+
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${pad2(mins)}:${pad2(secs)}`;
+    }
+
+    // ==================== Web Audio 合成音效 ====================
+    let audioCtx = null;
+    function playTone(type = 'pop') {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        const playNote = (freq, start, dur, wave = 'sine', vol = 0.14) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.001, now + start);
+          gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.02);
+        };
+
+        if (type === 'pop') {
+          playNote(660, 0, 0.09, 'sine', 0.12);
+        } else if (type === 'minus') {
+          playNote(320, 0, 0.12, 'triangle', 0.12);
+          playNote(240, 0.08, 0.14, 'triangle', 0.1);
+        } else if (type === 'plus') {
+          playNote(523.25, 0, 0.1, 'sine', 0.13);
+          playNote(783.99, 0.07, 0.14, 'sine', 0.14);
+        } else if (type === 'coin') {
+          playNote(987.77, 0, 0.09, 'square', 0.08);
+          playNote(1318.51, 0.08, 0.25, 'square', 0.09);
+        } else if (type === 'alarm') {
+          [0, 0.25, 0.5, 0.85, 1.1].forEach((t, idx) => {
+            playNote(idx % 2 === 0 ? 880 : 659.25, t, 0.22, 'triangle', 0.18);
+          });
+        } else if (type === 'spin') {
+          for (let i = 0; i < 8; i++) {
+            playNote(300 + i * 55, i * 0.08, 0.07, 'triangle', 0.1);
+          }
+        } else if (type === 'fanfare') {
+          playNote(523.25, 0, 0.12, 'triangle', 0.16);
+          playNote(659.25, 0.11, 0.12, 'triangle', 0.16);
+          playNote(783.99, 0.22, 0.14, 'triangle', 0.16);
+          playNote(1046.5, 0.35, 0.45, 'triangle', 0.18);
+        }
+      } catch (_) {}
+    }
+
+    // ==================== Toast 通知 ====================
+    function showToast(msg, tone = 'dark') {
+      const box = $('toast-container');
+      const el = document.createElement('div');
+      const cls =
+        tone === 'success' ? 'bg-emerald-700 text-white' :
+        tone === 'warn'    ? 'bg-amber-500 text-slate-950' :
+        tone === 'danger'  ? 'bg-rose-600 text-white' :
+                             'bg-slate-900/95 text-white';
+      el.className = `${cls} px-4 py-2 rounded-2xl shadow-xl font-black text-sm tracking-wide transition-all duration-300 opacity-0 -translate-y-2`;
+      el.textContent = msg;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 320);
+      }, 2400);
+    }
+
+    // ==================== 預設資料建構 ====================
+    function makeDefaultStudents(count = 24) {
+      const list = [];
+      for (let i = 1; i <= count; i++) {
+        list.push({
+          no: i,
+          name: `${i}號同學`,
+          score: 0,
+          avatar: CUTE_STICKERS[(i - 1) % CUTE_STICKERS.length],
+          photo: ''
+        });
+      }
+      return list;
+    }
+
+    function makeDefaultClass(name, studentCount = 24) {
+      const todayKey = dateToKey(new Date());
+      const students = makeDefaultStudents(studentCount);
+      const cols = 6, rows = 4;
+      const seatGrid = Array(cols * rows).fill(null);
+      students.forEach((s, idx) => {
+        if (idx < seatGrid.length) seatGrid[idx] = s.no;
+      });
+      return {
+        id: uid('cls'),
+        name,
+        students,
+        absentNos: [],
+        reminder: '☀️ 早自習，請安靜閱讀',
+        bulletin: `歡迎來到 ${name}！請保持桌面整潔、上課專心聽講。`,
+        tasks: [
+          { id: uid('task'), title: '聯絡簿繳交', color: 'rose', mascot: 'rabbit', doneNos: [], rewarded: false },
+          { id: uid('task'), title: '數學作業', color: 'teal', mascot: 'chick', doneNos: [], rewarded: false },
+          { id: uid('task'), title: '打掃工作完成', color: 'sky', mascot: 'cat', doneNos: [], rewarded: false }
+        ],
+        homeworks: [
+          { id: uid('hw'), title: '數學習作', statusMap: { '3': 'missing', '8': 'missing', '12': 'correction', '15': 'correction' } },
+          { id: uid('hw'), title: '國文甲本', statusMap: { '5': 'missing', '19': 'correction' } }
+        ],
+        contactBooks: {
+          [todayKey]: {
+            items: [
+              { id: uid('cb'), text: '數學習作 p.12-15', highlight: false },
+              { id: uid('cb'), text: '帶直尺、圓規', highlight: true },
+              { id: uid('cb'), text: '週五考第一單元小考', highlight: false }
+            ],
+            showDuty: true,
+            dutyText: '1號、2號',
+            showCountdown: true,
+            countdownTitle: '段考',
+            countdownDate: shiftDateKey(todayKey, 14),
+            showAttendance: true
+          }
+        },
+        freeBoard: {
+          title: '📢 重要事項公告',
+          content: '下課請多喝水、注意走廊安全。\n放學前請確認抽屜淨空與椅子靠攏！',
+          color: 'white'
+        },
+        exam: {
+          title: `${name} 定期評量考試時間表`,
+          offsetMin: 0,
+          rules: DEFAULT_EXAM_RULES,
+          slots: [
+            { id: uid('ex'), subject: '國文', start: '08:15', end: '09:05', note: '請用黑色原子筆作答作文' },
+            { id: uid('ex'), subject: '數學', start: '09:20', end: '10:10', note: '可攜帶直尺、圓規，禁止使用計算機' },
+            { id: uid('ex'), subject: '英語', start: '10:25', end: '11:15', note: '前 15 分鐘播放英聽測驗' },
+            { id: uid('ex'), subject: '自然', start: '13:20', end: '14:10', note: '答案卡請用 2B 鉛筆畫記' }
+          ]
+        },
+        seats: {
+          cols,
+          rows,
+          grid: seatGrid,
+          mode3d: false,
+          tiltDeg: 26,
+          view: 'student',
+          theme: 'classroom',
+          hideEmpty: false,
+          hideBulletin: false
+        },
+        gacha: {
+          classCoins: 3,
+          classPrizes: [
+            { id: uid('gp'), emoji: '🎬', name: '全班看影片半節課', weight: 15 },
+            { id: uid('gp'), emoji: '🎵', name: '午休前點歌 2 首', weight: 30 },
+            { id: uid('gp'), emoji: '🍬', name: '全班一人一顆糖果', weight: 30 },
+            { id: uid('gp'), emoji: '🏓', name: '多下課 5 分鐘', weight: 15 },
+            { id: uid('gp'), emoji: '👑', name: '免小考一次（老師決定）', weight: 10 }
+          ],
+          personalPrizes: [
+            { id: uid('pp'), emoji: '🎟️', name: '作業減半券', weight: 20 },
+            { id: uid('pp'), emoji: '🪑', name: '優先選位券', weight: 15 },
+            { id: uid('pp'), emoji: '🍬', name: '點心小禮包', weight: 30 },
+            { id: uid('pp'), emoji: '✏️', name: '精美文具一份', weight: 25 },
+            { id: uid('pp'), emoji: '🌟', name: '嘉獎貼紙 2 張', weight: 10 }
+          ],
+          history: []
+        }
+      };
+    }
+
+    function createDefaultState() {
+      const c1 = makeDefaultClass('702班', 24);
+      const c2 = makeDefaultClass('706班', 26);
+      const c3 = makeDefaultClass('907班', 26);
+      const c4 = makeDefaultClass('908班', 25);
+      return {
+        currentClassId: c1.id,
+        activeTab: 'clock',
+        locked: false,
+        soundOn: true,
+        schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+        ui: {
+          taskShowName: false,
+          hwShowName: false,
+          hwClickDone: true,
+          cbSubtab: 'book',
+          cbVertical: false,
+          cbProjFont: 38,
+          psFilter: 'all',
+          psSort: 'no',
+          gachaMode: 'class',
+          gachaRightTab: 'prizes',
+          spFontScale: 1,
+          spShowNo: true,
+          spShowScore: true,
+          spHideEmpty: false,
+          spPalette: 'chalk'
+        },
+        classes: [c1, c2, c3, c4]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.classes) || parsed.classes.length === 0) {
+          return createDefaultState();
+        }
+        const def = createDefaultState();
+        parsed.ui = Object.assign({}, def.ui, parsed.ui || {});
+        if (!Array.isArray(parsed.schedule) || parsed.schedule.length === 0) {
+          parsed.schedule = def.schedule;
+        }
+        if (!parsed.classes.some(c => c.id === parsed.currentClassId)) {
+          parsed.currentClassId = parsed.classes[0].id;
+        }
+        return parsed;
+      } catch (e) {
+        console.warn('載入設定失敗，使用預設值', e);
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('儲存空間已滿，建議減少照片上傳', 'danger');
+      }
+    }
+
+    function getCls() {
+      let c = state.classes.find(x => x.id === state.currentClassId);
+      if (!c) {
+        c = state.classes[0];
+        state.currentClassId = c.id;
+      }
+      return c;
+    }
+
+    function checkLock() {
+      if (state.locked) {
+        playTone('minus');
+        showToast('🔒 目前為鎖定狀態，請先點擊右上角解除鎖定', 'warn');
+        return true;
+      }
+      return false;
+    }
+
+    // ==================== 執行期暫存狀態 ====================
+    const runtime = {
+      clockMode: 'clock', // 'clock' | 'timer'
+      timerTotalSec: 300,
+      timerLeftSec: 300,
+      timerRunning: false,
+      timerInterval: null,
+
+      editingTaskId: null,
+      taskModalColor: 'rose',
+      taskModalMascot: 'rabbit',
+
+      hwZoomId: null,
+      clHwId: null,
+      clBrush: 'cycle',
+
+      cbDateKey: dateToKey(new Date()),
+
+      examSimSlotId: null,
+      examSimStartMs: null,
+      editingExamSlotId: null,
+
+      selectedSeatNos: new Set(),
+      scoreTarget: 'selected', // 'selected' | 'unselected'
+      seatSwapMode: false,
+      seatSwapFirstIdx: null,
+      scoreUndoStack: [],
+      drawAnimating: false,
+
+      avatarStudentNo: null,
+
+      gachaSpinning: false,
+      gachaSelectedStudentNo: null,
+      editingPrizeId: null,
+
+      settingsTab: 'classes'
+    };
+
+    // ==================== 頂部列與全域導覽 ====================
+    function renderClassSelector() {
+      const sel = $('class-selector');
+      sel.innerHTML = state.classes.map(c =>
+        `<option value="${esc(c.id)}" class="text-slate-900 bg-white"${c.id === state.currentClassId ? ' selected' : ''}>${esc(c.name)}</option>`
+      ).join('');
+      const cls = getCls();
+      $('display-class-info').textContent = cls.name;
+      $('hw-overview-class').textContent = cls.name;
+      $('seats-proj-class-badge').textContent = cls.name;
+    }
+
+    function renderHeaderControls() {
+      $('lock-icon').textContent = state.locked ? '🔒' : '🔓';
+      $('lock-label').textContent = state.locked ? '已鎖定' : '未鎖定';
+      $('btn-toggle-lock').classList.toggle('bg-amber-400', state.locked);
+      $('btn-toggle-lock').classList.toggle('text-slate-900', state.locked);
+
+      $('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+      $('sound-label').textContent = state.soundOn ? '音效開' : '靜音';
+
+      const cls = getCls();
+      const total = cls.students.length;
+      const absentSet = new Set(cls.absentNos.filter(no => cls.students.some(s => s.no === no)));
+      const present = total - absentSet.size;
+      $('header-attendance-text').textContent = `${present}/${total}`;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      const views = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'personal', 'gacha'];
+      views.forEach(v => {
+        const sec = $('view-' + v);
+        if (!sec) return;
+        if (v === tab) {
+          sec.classList.remove('hidden');
+          sec.classList.add('flex');
+        } else {
+          sec.classList.add('hidden');
+          sec.classList.remove('flex');
+        }
+      });
+
+      $$('.dock-item').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-[#234736]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-md', active);
+        btn.classList.toggle('hover:bg-slate-100', !active);
+      });
+
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      renderClassSelector();
+      renderHeaderControls();
+      const t = state.activeTab;
+      if (t === 'clock') renderClockView();
+      else if (t === 'tasks') renderTasksView();
+      else if (t === 'homeworks') renderHomeworksView();
+      else if (t === 'contact') renderContactView();
+      else if (t === 'exam') renderExamView();
+      else if (t === 'seats') renderSeatsView();
+      else if (t === 'personal') renderPersonalView();
+      else if (t === 'gacha') renderGachaView();
+    }
+
+    // ==================== 模組 1：大時鐘與倒數計時 ====================
+    function getCurrentScheduleInfo(now) {
+      const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const list = [...state.schedule].sort((a, b) => timeStrToSecs(a.start) - timeStrToSecs(b.start));
+      for (const item of list) {
+        const st = timeStrToSecs(item.start);
+        const en = timeStrToSecs(item.end);
+        if (secs >= st && secs < en) {
+          const pct = Math.min(100, Math.max(0, ((secs - st) / Math.max(1, en - st)) * 100));
+          const leftMin = Math.ceil((en - secs) / 60);
+          return {
+            badge: item.name,
+            sub: `${item.name} (${item.start}–${item.end})`,
+            leftLabel: `${item.name} 進行中`,
+            rightLabel: `剩餘約 ${leftMin} 分鐘`,
+            pct
+          };
+        }
+      }
+      const next = list.find(item => timeStrToSecs(item.start) > secs);
+      if (next) {
+        const waitMin = Math.ceil((timeStrToSecs(next.start) - secs) / 60);
+        return {
+          badge: '課間空檔',
+          sub: `下一節：${next.name} (${next.start})`,
+          leftLabel: `距離 ${next.name}`,
+          rightLabel: `還有 ${waitMin} 分鐘`,
+          pct: 0
+        };
+      }
+      return {
+        badge: '放學時段',
+        sub: '今日課程已結束',
+        leftLabel: '今日作息完成',
+        rightLabel: '100%',
+        pct: 100
+      };
+    }
+
+    function tickClock() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const wd = WEEKDAYS[now.getDay()];
+      const hh = pad2(now.getHours());
+      const mm = pad2(now.getMinutes());
+      const ss = pad2(now.getSeconds());
+
+      $('header-date-time').textContent = `${pad2(m)}/${pad2(d)} ${hh}:${mm}`;
+      $('display-date').textContent = `${m}月${d}日 星期${wd}`;
+      $('hw-overview-date').textContent = `${m}月${d}日 (${wd})`;
+      $('clock-hm').textContent = `${hh}:${mm}`;
+      $('clock-s').textContent = `:${ss}`;
+
+      const info = getCurrentScheduleInfo(now);
+      $('header-period-badge').textContent = info.badge;
+      $('display-period-sub').textContent = info.sub;
+      $('progress-left-label').textContent = info.leftLabel;
+      $('progress-right-label').textContent = info.rightLabel;
+      $('period-progress-bar').style.width = `${info.pct.toFixed(1)}%`;
+
+      if (state.activeTab === 'exam') updateExamLiveClock();
+    }
+
+    function renderClockView() {
+      const cls = getCls();
+      $('reminder-input').value = cls.reminder || '';
+      const isClock = runtime.clockMode === 'clock';
+      $('panel-digital-clock').classList.toggle('hidden', !isClock);
+      $('panel-digital-clock').classList.toggle('flex', isClock);
+      $('panel-countdown-timer').classList.toggle('hidden', isClock);
+      $('panel-countdown-timer').classList.toggle('flex', !isClock);
+
+      $('mode-btn-clock').className = isClock
+        ? 'px-5 py-2 rounded-xl text-sm md:text-base font-black transition shadow-sm bg-[#234736] text-white'
+        : 'px-5 py-2 rounded-xl text-sm md:text-base font-black transition text-slate-600 hover:text-slate-900';
+      $('mode-btn-timer').className = !isClock
+        ? 'px-5 py-2 rounded-xl text-sm md:text-base font-black transition shadow-sm bg-[#234736] text-white'
+        : 'px-5 py-2 rounded-xl text-sm md:text-base font-black transition text-slate-600 hover:text-slate-900';
+      renderTimerDisplay();
+    }
+
+    function renderTimerDisplay() {
+      $('timer-display').textContent = formatMMSS(runtime.timerLeftSec);
+      $('btn-timer-start').textContent = runtime.timerRunning ? '⏸ 暫停倒數' : '▶ 開始倒數';
+      $('timer-display-card').classList.toggle('timer-finished-pulse', runtime.timerLeftSec === 0 && !runtime.timerRunning);
+      $('timer-display').classList.toggle('text-orange-600', runtime.timerLeftSec <= 10 && runtime.timerLeftSec > 0);
+      $('timer-display').classList.toggle('text-rose-600', runtime.timerLeftSec === 0);
+    }
+
+    function setTimerMinutes(mins) {
+      const m = Math.max(1, Math.min(180, Number(mins) || 5));
+      stopTimer();
+      runtime.timerTotalSec = m * 60;
+      runtime.timerLeftSec = m * 60;
+      playTone('pop');
+      renderTimerDisplay();
+    }
+
+    function stopTimer() {
+      runtime.timerRunning = false;
+      if (runtime.timerInterval) {
+        clearInterval(runtime.timerInterval);
+        runtime.timerInterval = null;
+      }
+    }
+
+    function toggleTimer() {
+      if (runtime.timerRunning) {
+        stopTimer();
+        playTone('pop');
+      } else {
+        if (runtime.timerLeftSec <= 0) runtime.timerLeftSec = runtime.timerTotalSec;
+        runtime.timerRunning = true;
+        playTone('plus');
+        runtime.timerInterval = setInterval(() => {
+          runtime.timerLeftSec = Math.max(0, runtime.timerLeftSec - 1);
+          renderTimerDisplay();
+          if (runtime.timerLeftSec === 0) {
+            stopTimer();
+            playTone('alarm');
+            showToast('⏰ 倒數計時時間到！', 'warn');
+            renderTimerDisplay();
+          }
+        }, 1000);
+      }
+      renderTimerDisplay();
+    }
+
+    // ==================== 模組 2：任務完成區 ====================
+    function renderTasksView() {
+      const cls = getCls();
+      $('tasks-gacha-coin-badge').textContent = `${cls.gacha.classCoins} / 5`;
+
+      const showName = !!state.ui.taskShowName;
+      $('task-mode-no').className = !showName
+        ? 'px-3 py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm'
+        : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+      $('task-mode-name').className = showName
+        ? 'px-3 py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm'
+        : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+
+      const grid = $('tasks-grid');
+      if (cls.tasks.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 text-slate-500 font-bold bg-white/80 rounded-3xl border-2 border-dashed border-slate-300">目前還沒有任務，點擊右上角「＋ 新增任務」開始吧！</div>`;
+        return;
+      }
+
+      const absentSet = new Set(cls.absentNos);
+      const activeStudents = cls.students.filter(s => !absentSet.has(s.no));
+
+      grid.innerHTML = cls.tasks.map(task => {
+        const theme = TASK_COLORS[task.color] || TASK_COLORS.rose;
+        const mascot = MASCOT_MAP[task.mascot] || '🐰';
+        const doneSet = new Set(task.doneNos);
+        const doneCount = activeStudents.filter(s => doneSet.has(s.no)).length;
+        const totalActive = Math.max(1, activeStudents.length);
+        const pct = Math.round((doneCount / totalActive) * 100);
+        const allDone = activeStudents.length > 0 && doneCount >= activeStudents.length;
+
+        const studentBtns = cls.students.map(s => {
+          const isAbsent = absentSet.has(s.no);
+          const isDone = doneSet.has(s.no);
+          const label = showName ? `${s.no} ${esc(s.name)}` : `${s.no}`;
+          if (isAbsent) {
+            return `<button disabled class="px-2 py-2 rounded-xl text-xs font-bold bg-slate-200/70 text-slate-400 line-through cursor-not-allowed">${label}</button>`;
+          }
+          return `<button data-task-id="${esc(task.id)}" data-stu-no="${s.no}"
+            class="task-stu-btn px-2 py-2 rounded-xl border-2 font-black transition active:scale-95 ${showName ? 'text-xs' : 'text-base md:text-lg'} ${isDone ? theme.done + ' shadow-inner' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-400'}">
+            ${isDone ? '✓ ' : ''}${label}
+          </button>`;
+        }).join('');
+
+        return `
+        <div class="${theme.bg} border-2 ${theme.border} rounded-3xl shadow-sm flex flex-col overflow-hidden">
+          <div class="${theme.header} text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div class="font-black text-lg md:text-xl truncate flex items-center gap-2">
+              <span>${mascot}</span><span>${esc(task.title)}</span>
+              ${allDone ? '<span class="text-xs bg-amber-300 text-slate-900 px-2 py-0.5 rounded-full">全班達標!</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-xs font-black bg-black/20 px-2.5 py-1 rounded-full tabular-nums">${doneCount}/${activeStudents.length}</span>
+              <button data-edit-task="${esc(task.id)}" class="task-edit-btn w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold" title="編輯任務">✏️</button>
+              <button data-reset-task="${esc(task.id)}" class="task-reset-one-btn w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold" title="重置此任務">↺</button>
+            </div>
+          </div>
+
+          <div class="px-4 pt-3 pb-2">
+            <div class="relative h-5 bg-white rounded-full border border-slate-200 overflow-visible flex items-center">
+              <div class="${theme.bar} h-full rounded-full transition-all duration-500" style="width:${pct}%"></div>
+              <span class="absolute -top-2.5 text-xl transition-all duration-500 select-none" style="left:calc(${Math.min(94, Math.max(0, pct))}% - 10px)">${mascot}</span>
+            </div>
+            <div class="flex justify-between text-[11px] font-bold text-slate-500 mt-1">
+              <span>進度 ${pct}%</span>
+              <span>${task.rewarded ? '🪙 已獲得扭蛋幣 +1' : '全班完成自動 +1 扭蛋幣'}</span>
+            </div>
+          </div>
+
+          <div class="p-3 pt-1 grid ${showName ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-6'} gap-1.5">
+            ${studentBtns}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openTaskModal(taskId = null) {
+      if (checkLock()) return;
+      runtime.editingTaskId = taskId;
+      const cls = getCls();
+      const existing = taskId ? cls.tasks.find(t => t.id === taskId) : null;
+      $('task-modal-title').textContent = existing ? '編輯任務' : '新增任務';
+      $('input-task-title').value = existing ? existing.title : '';
+      runtime.taskModalColor = existing ? existing.color : 'rose';
+      runtime.taskModalMascot = existing ? existing.mascot : 'rabbit';
+      $('btn-task-delete-one').classList.toggle('hidden', !existing);
+      syncTaskModalSelections();
+      $('task-modal').classList.remove('hidden');
+      setTimeout(() => $('input-task-title').focus(), 50);
+    }
+
+    function syncTaskModalSelections() {
+      $$('.task-color-opt').forEach(b => {
+        const active = b.dataset.color === runtime.taskModalColor;
+        b.classList.toggle('ring-4', active);
+        b.classList.toggle('scale-110', active);
+      });
+      $$('.task-mascot-opt').forEach(b => {
+        const active = b.dataset.mascot === runtime.taskModalMascot;
+        b.classList.toggle('border-[#234736]', active);
+        b.classList.toggle('bg-emerald-50', active);
+        b.classList.toggle('border-slate-200', !active);
+      });
+    }
+
+    // ==================== 模組 3：缺交與訂正作業區 ====================
+    function syncHwToggleUI() {
+      const showName = !!state.ui.hwShowName;
+      $$('.hw-display-no').forEach(b => {
+        b.className = 'hw-display-no px-3 py-1.5 rounded-lg transition ' + (!showName ? 'bg-amber-400 text-slate-900 font-black' : 'text-emerald-100 hover:text-white');
+      });
+      $$('.hw-display-name').forEach(b => {
+        b.className = 'hw-display-name px-3 py-1.5 rounded-lg transition ' + (showName ? 'bg-amber-400 text-slate-900 font-black' : 'text-emerald-100 hover:text-white');
+      });
+      const on = !!state.ui.hwClickDone;
+      $$('.hw-click-pill').forEach(p => {
+        p.classList.toggle('bg-emerald-600', on);
+        p.classList.toggle('bg-slate-400', !on);
+      });
+      $$('.hw-click-knob').forEach(k => {
+        k.classList.toggle('translate-x-4', on);
+        k.classList.toggle('translate-x-0.5', !on);
+      });
+    }
+
+    function renderHomeworksView() {
+      syncHwToggleUI();
+      const cls = getCls();
+      const inZoom = runtime.hwZoomId && cls.homeworks.some(h => h.id === runtime.hwZoomId);
+      $('hw-overview-mode').classList.toggle('hidden', inZoom);
+      $('hw-zoom-mode').classList.toggle('hidden', !inZoom);
+      $('hw-zoom-mode').classList.toggle('flex', inZoom);
+
+      if (!inZoom) {
+        runtime.hwZoomId = null;
+        renderHwOverview();
+      } else {
+        renderHwZoom();
+      }
+    }
+
+    function getHwLists(hw) {
+      const cls = getCls();
+      const missing = [], missingDone = [], corr = [], corrDone = [];
+      cls.students.forEach(s => {
+        const st = hw.statusMap[String(s.no)];
+        if (st === 'missing') missing.push(s);
+        else if (st === 'missing_done') missingDone.push(s);
+        else if (st === 'correction') corr.push(s);
+        else if (st === 'correction_done') corrDone.push(s);
+      });
+      return { missing, missingDone, corr, corrDone };
+    }
+
+    function renderHwOverview() {
+      const cls = getCls();
+      const grid = $('hw-overview-grid');
+      if (cls.homeworks.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-14 text-emerald-100/80 font-bold border-2 border-dashed border-white/20 rounded-2xl">目前沒有任何作業項目，點擊右上角「＋ 新增作業」建立吧！</div>`;
+        return;
+      }
+      const showName = !!state.ui.hwShowName;
+      grid.innerHTML = cls.homeworks.map(hw => {
+        const { missing, corr } = getHwLists(hw);
+        const fmt = (arr, colorCls) => arr.length === 0
+          ? `<span class="text-emerald-300/80 text-sm font-bold">全部完成 🎉</span>`
+          : arr.map(s => `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-black/25 ${colorCls} font-black ${showName ? 'text-sm' : 'text-lg'}">${showName ? `${s.no} ${esc(s.name)}` : s.no}</span>`).join(' ');
+        return `
+        <div data-hw-open="${esc(hw.id)}" class="hw-card-open cursor-pointer bg-black/20 hover:bg-black/30 border border-white/15 hover:border-amber-300/60 rounded-2xl p-4 transition flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+            <h3 class="text-xl md:text-2xl font-black text-white truncate">${esc(hw.title)}</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-amber-200 shrink-0">點擊放大 ↗</span>
+          </div>
+          <div>
+            <div class="text-xs font-black text-[#f89b7a] mb-1.5">缺交（${missing.length} 人）</div>
+            <div class="flex flex-wrap gap-1.5">${fmt(missing, 'text-[#fca5a5]')}</div>
+          </div>
+          <div>
+            <div class="text-xs font-black text-[#f6d04d] mb-1.5">待訂正（${corr.length} 人）</div>
+            <div class="flex flex-wrap gap-1.5">${fmt(corr, 'text-[#fde047]')}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderHwZoom() {
+      const cls = getCls();
+      const hw = cls.homeworks.find(h => h.id === runtime.hwZoomId);
+      if (!hw) return;
+
+      $('hw-zoom-title').textContent = hw.title;
+      $('hw-zoom-switcher').innerHTML = cls.homeworks.map(h =>
+        `<option value="${esc(h.id)}" class="text-slate-900 bg-white"${h.id === hw.id ? ' selected' : ''}>${esc(h.title)}</option>`
+      ).join('');
+
+      const { missing, missingDone, corr, corrDone } = getHwLists(hw);
+      $('hw-zoom-meta').textContent = `${cls.name} • 尚缺 ${missing.length} 人 / 待訂正 ${corr.length} 人`;
+      $('hw-zoom-missing-title').textContent = `🔴 尚未繳交（${missing.length} 人）`;
+      $('hw-zoom-corr-title').textContent = `🟡 需要訂正（${corr.length} 人）`;
+
+      const showName = !!state.ui.hwShowName;
+      const renderChip = (s, done, kind) => {
+        const label = showName ? `${s.no} ${esc(s.name)}` : `${s.no}`;
+        if (!done) {
+          const col = kind === 'missing' ? 'text-[#ffb499] border-[#f89b7a]/50 hover:bg-[#f89b7a]/20' : 'text-[#fde047] border-[#f6d04d]/50 hover:bg-[#f6d04d]/20';
+          return `<button data-hw-stu="${s.no}" data-hw-kind="${kind}" data-hw-done="0"
+            class="hw-zoom-chip relative overflow-hidden px-5 py-2.5 rounded-2xl border-2 bg-black/20 ${col} font-black ${showName ? 'text-2xl md:text-3xl' : 'text-4xl md:text-5xl'} transition active:scale-95 tabular-nums">
+            ${label}
+          </button>`;
+        }
+        return `<button data-hw-stu="${s.no}" data-hw-kind="${kind}" data-hw-done="1"
+          class="hw-zoom-chip relative overflow-hidden px-5 py-2.5 rounded-2xl border-2 border-emerald-400/35 bg-emerald-950/50 text-emerald-300/65 line-through font-black ${showName ? 'text-xl md:text-2xl' : 'text-3xl md:text-4xl'} transition tabular-nums" title="按住 1 秒復原">
+          ✓ ${label}<span class="longpress-bar"></span>
+        </button>`;
+      };
+
+      const mChips = [...missing.map(s => renderChip(s, false, 'missing')), ...missingDone.map(s => renderChip(s, true, 'missing'))];
+      $('hw-zoom-missing-list').innerHTML = mChips.length ? mChips.join('') : `<span class="text-2xl font-black text-emerald-300">全部已繳交 🎉</span>`;
+
+      const cChips = [...corr.map(s => renderChip(s, false, 'correction')), ...corrDone.map(s => renderChip(s, true, 'correction'))];
+      $('hw-zoom-corr-list').innerHTML = cChips.length ? cChips.join('') : `<span class="text-2xl font-black text-emerald-300">沒有待訂正 🎉</span>`;
+    }
+
+    function openHwChecklist(hwId = null) {
+      const cls = getCls();
+      if (cls.homeworks.length === 0) {
+        const newHw = { id: uid('hw'), title: '新作業', statusMap: {} };
+        cls.homeworks.push(newHw);
+        saveState();
+      }
+      runtime.clHwId = (hwId && cls.homeworks.some(h => h.id === hwId)) ? hwId : (runtime.hwZoomId || cls.homeworks[0].id);
+      renderHwChecklistModal();
+      $('hw-checklist-modal').classList.remove('hidden');
+    }
+
+    function renderHwChecklistModal() {
+      const cls = getCls();
+      const hw = cls.homeworks.find(h => h.id === runtime.clHwId) || cls.homeworks[0];
+      if (!hw) return;
+      runtime.clHwId = hw.id;
+
+      $('cl-hw-dropdown').innerHTML = cls.homeworks.map(h =>
+        `<option value="${esc(h.id)}" class="text-slate-900 bg-white"${h.id === hw.id ? ' selected' : ''}>${esc(h.title)}</option>`
+      ).join('');
+      $('cl-hw-title-input').value = hw.title;
+
+      $$('.cl-brush-btn').forEach(b => {
+        const active = b.dataset.brush === runtime.clBrush;
+        b.classList.toggle('bg-[#234736]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-[#234736]', active);
+        b.classList.toggle('bg-white', !active);
+        b.classList.toggle('text-slate-700', !active);
+      });
+
+      let cMiss = 0, cCorr = 0, cDone = 0;
+      $('cl-student-grid').innerHTML = cls.students.map(s => {
+        const st = hw.statusMap[String(s.no)] || '';
+        let style = 'bg-white border-slate-200 text-slate-700', badge = '正常';
+        if (st === 'missing') { style = 'bg-rose-50 border-rose-400 text-rose-800'; badge = '🔴 缺交'; cMiss++; }
+        else if (st === 'correction') { style = 'bg-amber-50 border-amber-400 text-amber-900'; badge = '🟡 訂正'; cCorr++; }
+        else if (st === 'done' || st === 'missing_done' || st === 'correction_done') { style = 'bg-emerald-50 border-emerald-400 text-emerald-800'; badge = '✅ 完成'; cDone++; }
+
+        return `<button data-cl-no="${s.no}" class="cl-stu-cell px-3 py-2 rounded-xl border-2 ${style} flex items-center justify-between text-left font-bold text-xs md:text-sm transition active:scale-95">
+          <span class="truncate"><strong class="tabular-nums mr-1">${s.no}</strong>${esc(s.name)}</span>
+          <span class="text-[11px] font-black shrink-0 ml-1">${badge}</span>
+        </button>`;
+      }).join('');
+
+      $('cl-summary-counts').innerHTML = `
+        <span class="text-rose-600">缺交 ${cMiss}</span>
+        <span class="text-amber-600">訂正 ${cCorr}</span>
+        <span class="text-emerald-700">已完成 ${cDone}</span>`;
+    }
+
+    // ==================== 模組 4：聯絡簿與黑板區 ====================
+    function getContactEntry(dateKey) {
+      const cls = getCls();
+      if (!cls.contactBooks[dateKey]) {
+        cls.contactBooks[dateKey] = {
+          items: [],
+          showDuty: true,
+          dutyText: '',
+          showCountdown: false,
+          countdownTitle: '段考',
+          countdownDate: shiftDateKey(dateKey, 14),
+          showAttendance: true
+        };
+      }
+      return cls.contactBooks[dateKey];
+    }
+
+    function buildContactBoardHTML(isProj = false) {
+      const cls = getCls();
+      const vertical = !!state.ui.cbVertical;
+      const fontPx = isProj ? state.ui.cbProjFont : 20;
+
+      if (state.ui.cbSubtab === 'free') {
+        const fb = cls.freeBoard;
+        const colorMap = { white: 'text-white', yellow: 'text-amber-300', pink: 'text-pink-300', sky: 'text-sky-300' };
+        const col = colorMap[fb.color] || 'text-white';
+        const titleSize = isProj ? Math.round(fontPx * 1.45) : 28;
+        const bodySize = isProj ? fontPx : 20;
+        return `
+          <div class="w-full h-full flex flex-col items-center justify-center text-center p-4 ${col}">
+            <h2 class="font-black mb-5 tracking-wide" style="font-size:${titleSize}px; line-height:1.25;">${esc(fb.title || '公告欄')}</h2>
+            <div class="font-bold whitespace-pre-line leading-relaxed max-w-4xl" style="font-size:${bodySize}px;">${esc(fb.content || '')}</div>
+          </div>`;
+      }
+
+      const entry = getContactEntry(runtime.cbDateKey);
+      const total = cls.students.length;
+      const absentCount = cls.absentNos.filter(no => cls.students.some(s => s.no === no)).length;
+      const present = total - absentCount;
+
+      const metaBadges = [];
+      if (entry.showDuty && entry.dutyText) metaBadges.push(`🧹 值日生：${esc(entry.dutyText)}`);
+      if (entry.showCountdown && entry.countdownDate) {
+        const diff = Math.ceil((parseDateKey(entry.countdownDate) - parseDateKey(runtime.cbDateKey)) / 86400000);
+        metaBadges.push(`⏳ 距離${esc(entry.countdownTitle || '倒數')} ${diff >= 0 ? `還有 ${diff} 天` : '已到達'}`);
+      }
+      if (entry.showAttendance) metaBadges.push(`👥 應到 ${total} ／ 實到 ${present}`);
+
+      const itemsHtml = entry.items.length === 0
+        ? `<div class="opacity-60 font-bold" style="font-size:${fontPx}px;">（尚未輸入今日聯絡簿項目）</div>`
+        : entry.items.map((it, idx) =>
+            `<div class="px-3 py-1.5 font-black ${it.highlight ? 'cb-item-highlight text-amber-200' : 'text-white'}" style="font-size:${fontPx}px; line-height:1.5;">
+              ${idx + 1}. ${esc(it.text)}
+            </div>`
+          ).join('');
+
+      if (vertical) {
+        return `
+          <div class="w-full h-full flex flex-col justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2">
+              <div class="font-black text-amber-300" style="font-size:${isProj ? 28 : 18}px;">${esc(cls.name)} 聯絡簿 • ${formatDateLabel(runtime.cbDateKey)}</div>
+              <div class="flex flex-wrap gap-3 text-emerald-200 font-bold" style="font-size:${isProj ? 20 : 13}px;">${metaBadges.map(m => `<span>${m}</span>`).join('')}</div>
+            </div>
+            <div class="flex-1 overflow-x-auto custom-scroll flex justify-end items-start p-2">
+              <div class="writing-vertical space-x-reverse space-x-5 h-full">${itemsHtml}</div>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="w-full h-full flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <div class="font-black text-amber-300" style="font-size:${isProj ? 30 : 19}px;">${esc(cls.name)} 聯絡簿 • ${formatDateLabel(runtime.cbDateKey)}</div>
+            <div class="flex flex-wrap gap-3 text-emerald-200 font-bold" style="font-size:${isProj ? 20 : 13}px;">${metaBadges.map(m => `<span>${m}</span>`).join('')}</div>
+          </div>
+          <div class="space-y-2.5 flex-1">${itemsHtml}</div>
+        </div>`;
+    }
+
+    function renderContactView() {
+      const cls = getCls();
+      const isBook = state.ui.cbSubtab === 'book';
+      $('cb-subtab-book').className = isBook ? 'px-3.5 py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm' : 'px-3.5 py-1.5 rounded-lg transition text-slate-600';
+      $('cb-subtab-free').className = !isBook ? 'px-3.5 py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm' : 'px-3.5 py-1.5 rounded-lg transition text-slate-600';
+      $('cb-dir-group').classList.toggle('hidden', !isBook);
+
+      $('cb-dir-h').className = !state.ui.cbVertical ? 'px-3 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-3 py-1 rounded-lg transition text-slate-600';
+      $('cb-dir-v').className = state.ui.cbVertical ? 'px-3 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-3 py-1 rounded-lg transition text-slate-600';
+
+      $('cb-panel-book').classList.toggle('hidden', !isBook);
+      $('cb-panel-free').classList.toggle('hidden', isBook);
+
+      if (isBook) {
+        const entry = getContactEntry(runtime.cbDateKey);
+        $('cb-date-picker').value = runtime.cbDateKey;
+        $('cb-chk-duty').checked = !!entry.showDuty;
+        $('cb-input-duty').value = entry.dutyText || '';
+        $('cb-chk-countdown').checked = !!entry.showCountdown;
+        $('cb-input-cd-title').value = entry.countdownTitle || '';
+        $('cb-input-cd-date').value = entry.countdownDate || '';
+        $('cb-chk-attendance').checked = !!entry.showAttendance;
+
+        $('cb-items-list').innerHTML = entry.items.length === 0
+          ? `<div class="text-center py-10 text-slate-400 font-bold border-2 border-dashed border-slate-200 rounded-2xl">點擊右上角「＋ 新增項目」或「📋 複製前一天」</div>`
+          : entry.items.map((it, idx) => `
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              <span class="w-6 h-6 rounded-full bg-[#234736] text-white text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+              <input data-cb-item-input="${esc(it.id)}" type="text" value="${esc(it.text)}" placeholder="輸入聯絡簿項目..."
+                class="cb-item-input flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
+              <button data-cb-hl="${esc(it.id)}" class="cb-item-hl-btn px-2 py-1 rounded-lg text-xs font-black border ${it.highlight ? 'bg-amber-300 border-amber-500 text-slate-900' : 'bg-white border-slate-200 text-slate-400'}" title="螢光重點高亮">⭐</button>
+              <button data-cb-up="${idx}" class="cb-item-up-btn px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-slate-100" title="上移">↑</button>
+              <button data-cb-del="${esc(it.id)}" class="cb-item-del-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold hover:bg-rose-100" title="刪除">✕</button>
+            </div>`).join('');
+
+        $('cb-preview-board').innerHTML = buildContactBoardHTML(false);
+      } else {
+        $('fb-input-title').value = cls.freeBoard.title || '';
+        $('fb-input-content').value = cls.freeBoard.content || '';
+        $$('.fb-chalk-btn').forEach(b => {
+          b.classList.toggle('ring-4', b.dataset.chalk === cls.freeBoard.color);
+          b.classList.toggle('ring-emerald-600', b.dataset.chalk === cls.freeBoard.color);
+        });
+        $('fb-preview-board').innerHTML = buildContactBoardHTML(false);
+      }
+
+      if (!$('contact-proj-overlay').classList.contains('hidden')) {
+        renderContactProjOverlay();
+      }
+    }
+
+    function renderContactProjOverlay() {
+      $('cb-proj-date-label').textContent = state.ui.cbSubtab === 'book' ? formatDateLabel(runtime.cbDateKey) : '自由黑板公告';
+      $('cb-proj-board').innerHTML = buildContactBoardHTML(true);
+    }
+
+    // ==================== 模組 5：月考／段考時間表 ====================
+    function renderExamView() {
+      const cls = getCls();
+      $('exam-title-inline').value = cls.exam.title || '';
+      const off = cls.exam.offsetMin || 0;
+      $('exam-offset-label').textContent = `${off > 0 ? '+' : ''}${off}分`;
+      $('exam-rules-box').textContent = cls.exam.rules || DEFAULT_EXAM_RULES;
+      $('exam-exit-sim-btn').classList.toggle('hidden', !runtime.examSimSlotId);
+
+      const total = cls.students.length;
+      const absentList = cls.students.filter(s => cls.absentNos.includes(s.no));
+      $('exam-total-cnt').textContent = total;
+      $('exam-present-cnt').textContent = total - absentList.length;
+      $('exam-absent-cnt').textContent = absentList.length;
+      $('exam-absent-list').textContent = absentList.length
+        ? `缺考座號：${absentList.map(s => `${s.no}號`).join('、')}（點擊可編輯）`
+        : '缺考座號：無（點擊可編輯）';
+
+      const sorted = [...cls.exam.slots].sort((a, b) => timeStrToSecs(a.start) - timeStrToSecs(b.start));
+      $('exam-slots-list').innerHTML = sorted.length === 0
+        ? `<div class="text-center py-10 text-slate-400 font-bold">尚無考程，點擊上方「＋ 新增節次」</div>`
+        : sorted.map(slot => {
+            const isSim = runtime.examSimSlotId === slot.id;
+            return `
+            <div data-sim-slot="${esc(slot.id)}" class="exam-slot-card cursor-pointer rounded-2xl border-2 p-3 transition ${isSim ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-emerald-400'}">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-black text-base text-[#234736] flex items-center gap-2">
+                    <span>${esc(slot.subject)}</span>
+                    ${isSim ? '<span class="text-[11px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">模擬中</span>' : ''}
+                  </div>
+                  <div class="text-xs font-bold text-slate-500 tabular-nums mt-0.5">${esc(slot.start)} ～ ${esc(slot.end)}</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button data-edit-slot="${esc(slot.id)}" class="exam-edit-slot-btn w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs">✏️</button>
+                  <button data-del-slot="${esc(slot.id)}" class="exam-del-slot-btn w-7 h-7 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs">✕</button>
+                </div>
+              </div>
+              ${slot.note ? `<div class="text-xs text-slate-600 mt-1.5 truncate">📌 ${esc(slot.note)}</div>` : ''}
+            </div>`;
+          }).join('');
+
+      updateExamLiveClock();
+    }
+
+    function updateExamLiveClock() {
+      const cls = getCls();
+      const sorted = [...cls.exam.slots].sort((a, b) => timeStrToSecs(a.start) - timeStrToSecs(b.start));
+      if (sorted.length === 0) {
+        $('exam-live-badge').textContent = '尚無考程';
+        $('exam-live-subject').textContent = '請新增考程';
+        $('exam-live-range').textContent = '--:-- ～ --:--';
+        $('exam-live-countdown').textContent = '00:00';
+        $('exam-live-note').textContent = '';
+        return;
+      }
+
+      if (runtime.examSimSlotId) {
+        const slot = sorted.find(s => s.id === runtime.examSimSlotId);
+        if (slot) {
+          const totalDur = Math.max(60, timeStrToSecs(slot.end) - timeStrToSecs(slot.start));
+          const elapsed = Math.floor((Date.now() - (runtime.examSimStartMs || Date.now())) / 1000);
+          const left = Math.max(0, totalDur - elapsed);
+          $('exam-live-badge').textContent = '🧪 模擬考程進行中';
+          $('exam-live-subject').textContent = slot.subject;
+          $('exam-live-range').textContent = `${slot.start} ～ ${slot.end}`;
+          $('exam-live-countdown').textContent = formatMMSS(left);
+          $('exam-live-note').textContent = slot.note || '（模擬倒數中，按右上角「結束模擬」恢復即時時間）';
+          return;
+        }
+      }
+
+      const now = new Date(Date.now() + (cls.exam.offsetMin || 0) * 60000);
+      const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const active = sorted.find(s => secs >= timeStrToSecs(s.start) && secs < timeStrToSecs(s.end));
+      if (active) {
+        const left = timeStrToSecs(active.end) - secs;
+        $('exam-live-badge').textContent = '✍️ 考試進行中';
+        $('exam-live-subject').textContent = active.subject;
+        $('exam-live-range').textContent = `${active.start} ～ ${active.end}`;
+        $('exam-live-countdown').textContent = formatMMSS(left);
+        $('exam-live-note').textContent = active.note || '';
+        return;
+      }
+
+      const next = sorted.find(s => timeStrToSecs(s.start) > secs);
+      if (next) {
+        const wait = timeStrToSecs(next.start) - secs;
+        $('exam-live-badge').textContent = '⏳ 下一科準備中';
+        $('exam-live-subject').textContent = next.subject;
+        $('exam-live-range').textContent = `${next.start} ～ ${next.end}`;
+        $('exam-live-countdown').textContent = formatMMSS(wait);
+        $('exam-live-note').textContent = next.note ? `下一節提醒：${next.note}` : '距離考試開始倒數';
+        return;
+      }
+
+      $('exam-live-badge').textContent = '✅ 今日考試已結束';
+      $('exam-live-subject').textContent = '辛苦了！';
+      $('exam-live-range').textContent = '點擊右側節次可模擬演練';
+      $('exam-live-countdown').textContent = '00:00';
+      $('exam-live-note').textContent = '';
+    }
+
+    // ==================== 模組 6：座位加分與投影 ====================
+    function ensureSeatGridSize(cls) {
+      const total = cls.seats.cols * cls.seats.rows;
+      const validNos = new Set(cls.students.map(s => s.no));
+      let g = Array.isArray(cls.seats.grid) ? cls.seats.grid.map(no => (no != null && validNos.has(no) ? no : null)) : [];
+      if (g.length > total) g = g.slice(0, total);
+      while (g.length < total) g.push(null);
+
+      // Place any unseated students into empty slots automatically
+      const seated = new Set(g.filter(x => x != null));
+      cls.students.forEach(s => {
+        if (!seated.has(s.no)) {
+          const emptyIdx = g.indexOf(null);
+          if (emptyIdx !== -1) {
+            g[emptyIdx] = s.no;
+            seated.add(s.no);
+          }
+        }
+      });
+      cls.seats.grid = g;
+    }
+
+    function getDisplaySeatOrder(cls) {
+      const total = cls.seats.cols * cls.seats.rows;
+      const indices = [];
+      for (let i = 0; i < total; i++) indices.push(i);
+      return cls.seats.view === 'teacher' ? indices.reverse() : indices;
+    }
+
+    function renderSeatsView() {
+      const cls = getCls();
+      ensureSeatGridSize(cls);
+
+      const is3d = !!cls.seats.mode3d;
+      $('seat-mode-2d').className = !is3d ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
+      $('seat-mode-3d').className = is3d ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
+      $('seat-3d-tilt-wrap').classList.toggle('hidden', !is3d);
+      $('seat-3d-tilt-wrap').classList.toggle('flex', is3d);
+      $('seat-3d-tilt-slider').value = cls.seats.tiltDeg || 26;
+      $('seat-3d-stage').classList.toggle('is-3d', is3d);
+      $('seat-3d-stage').style.setProperty('--tilt-deg', `${cls.seats.tiltDeg || 26}deg`);
+
+      const isStu = cls.seats.view !== 'teacher';
+      $('seat-view-student').className = isStu ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
+      $('seat-view-teacher').className = !isStu ? 'px-2.5 py-1 rounded-lg transition bg-[#234736] text-white' : 'px-2.5 py-1 rounded-lg transition text-slate-600';
+
+      $('seat-theme-select').value = cls.seats.theme || 'classroom';
+      const bg = $('seat-classroom-bg');
+      bg.classList.remove('seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
+      bg.classList.add('seat-bg-' + (cls.seats.theme || 'classroom'));
+
+      $('seat-cols-input').value = cls.seats.cols;
+      $('seat-rows-input').value = cls.seats.rows;
+      $('seat-hide-empty').checked = !!cls.seats.hideEmpty;
+      $('seat-hide-bulletin').checked = !!cls.seats.hideBulletin;
+
+      $('seat-bulletin-bar').classList.toggle('hidden', !!cls.seats.hideBulletin);
+      $('seat-bulletin-text').textContent = cls.bulletin || '點擊此處編輯公佈欄內容...';
+
+      $('btn-seat-swap-mode').classList.toggle('bg-amber-400', runtime.seatSwapMode);
+      $('btn-seat-swap-mode').classList.toggle('text-slate-900', runtime.seatSwapMode);
+      $('btn-seat-swap-mode').textContent = runtime.seatSwapMode ? '✅ 完成調座' : '🔀 調整座位';
+
+      // Mini chalkboard synced with today's contact book / reminder
+      const todayEntry = cls.contactBooks[dateToKey(new Date())];
+      const previewLine = (todayEntry && todayEntry.items && todayEntry.items.length)
+        ? todayEntry.items.slice(0, 2).map((x, i) => `${i + 1}. ${esc(x.text)}`).join('　|　')
+        : esc(cls.reminder || '專心上課，加油！');
+      $('seat-mini-chalkboard').innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-black text-amber-300 shrink-0">${esc(cls.name)} 黑板</span><span class="truncate opacity-90">${previewLine}</span></div>`;
+
+      // Move front wall to top (student view) or bottom (teacher view)
+      const stage = $('seat-3d-stage');
+      const frontWall = $('seat-front-wall');
+      const seatGrid = $('seat-grid');
+      if (isStu) {
+        stage.insertBefore(frontWall, seatGrid);
+      } else {
+        stage.appendChild(frontWall);
+      }
+
+      const stuMap = new Map(cls.students.map(s => [s.no, s]));
+      const absentSet = new Set(cls.absentNos);
+      const order = getDisplaySeatOrder(cls);
+      seatGrid.style.gridTemplateColumns = `repeat(${cls.seats.cols}, minmax(0, 1fr))`;
+
+      seatGrid.innerHTML = order.map(idx => {
+        const no = cls.seats.grid[idx];
+        const s = no != null ? stuMap.get(no) : null;
+        const isSwapSrc = runtime.seatSwapMode && runtime.seatSwapFirstIdx === idx;
+
+        if (!s) {
+          if (cls.seats.hideEmpty && !runtime.seatSwapMode) {
+            return `<div class="h-20"></div>`;
+          }
+          return `<button data-seat-idx="${idx}" class="seat-cell-btn desk-3d-card h-20 rounded-2xl border-2 border-dashed ${isSwapSrc ? 'border-amber-400 bg-amber-100/60' : 'border-slate-400/50 bg-white/30 hover:bg-white/50'} flex items-center justify-center text-xs font-bold text-slate-500 transition">
+            ${runtime.seatSwapMode ? '＋ 移至此位' : '空位'}
+          </button>`;
+        }
+
+        const isSel = runtime.selectedSeatNos.has(s.no);
+        const isAbs = absentSet.has(s.no);
+        const avatarEl = s.photo
+          ? `<img src="${s.photo}" class="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0" />`
+          : `<span class="text-lg leading-none">${s.avatar || '🌟'}</span>`;
+
+        return `<button data-seat-idx="${idx}" data-seat-no="${s.no}"
+          class="seat-cell-btn desk-3d-card h-20 rounded-2xl border-2 px-2 py-1.5 flex flex-col justify-between text-left transition ${
+            isSwapSrc ? 'border-amber-500 bg-amber-100 ring-4 ring-amber-300' :
+            isSel ? 'seat-selected border-amber-500 bg-amber-50 text-slate-900 ring-2 ring-amber-300' :
+            isAbs ? 'border-slate-300 bg-slate-200/80 text-slate-400 opacity-75' :
+            'border-[#cbb692] bg-[#fffdf8] text-slate-800 hover:border-emerald-500'
+          }">
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="text-xs font-black px-1.5 py-0.5 rounded-md ${isSel ? 'bg-amber-400 text-slate-900' : 'bg-[#234736] text-white'} tabular-nums">${s.no}</span>
+            <span class="text-xs font-black px-1.5 py-0.5 rounded-md ${s.score >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} tabular-nums">${s.score >= 0 ? '+' : ''}${s.score}</span>
+          </div>
+          <div class="w-full flex items-center gap-1.5 truncate">
+            ${avatarEl}
+            <span class="font-black text-sm truncate">${esc(s.name)}</span>
+          </div>
+        </button>`;
+      }).join('');
+
+      updateSeatSelectionPanel();
+      if (!$('seats-proj-overlay').classList.contains('hidden')) {
+        renderSeatsProjOverlay();
+      }
+    }
+
+    function updateSeatSelectionPanel() {
+      const cls = getCls();
+      const validNos = new Set(cls.students.map(s => s.no));
+      for (const n of Array.from(runtime.selectedSeatNos)) {
+        if (!validNos.has(n)) runtime.selectedSeatNos.delete(n);
+      }
+      const selCount = runtime.selectedSeatNos.size;
+      const unselCount = cls.students.length - selCount;
+
+      $('seat-float-count').textContent = `已選 ${selCount} 人`;
+      $('score-panel-heading').textContent = `已選 ${selCount} 位`;
+      $('score-target-selected').textContent = `選取的 ${selCount} 位`;
+      $('score-target-unselected').textContent = `沒選的 ${unselCount} 位`;
+
+      const isSelTarget = runtime.scoreTarget === 'selected';
+      $('score-target-selected').className = isSelTarget ? 'py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm' : 'py-1.5 rounded-lg transition text-slate-600';
+      $('score-target-unselected').className = !isSelTarget ? 'py-1.5 rounded-lg transition bg-[#234736] text-white shadow-sm' : 'py-1.5 rounded-lg transition text-slate-600';
+    }
+
+    function applySeatScore(delta, reason = '') {
+      if (checkLock()) return;
+      const cls = getCls();
+      const targets = cls.students.filter(s =>
+        runtime.scoreTarget === 'selected'
+          ? runtime.selectedSeatNos.has(s.no)
+          : !runtime.selectedSeatNos.has(s.no)
+      );
+      if (targets.length === 0) {
+        showToast('請先點選要加減分的學生座位！', 'warn');
+        return;
+      }
+      runtime.scoreUndoStack.push({
+        classId: cls.id,
+        delta,
+        nos: targets.map(t => t.no)
+      });
+      targets.forEach(t => { t.score = (t.score || 0) + delta; });
+      saveState();
+      playTone(delta >= 0 ? 'plus' : 'minus');
+      showToast(`${delta >= 0 ? '+' : ''}${delta} ${reason ? reason + ' ' : ''}（共 ${targets.length} 人）`, delta >= 0 ? 'success' : 'danger');
+      renderSeatsView();
+    }
+
+    function runSeatDraw(mode, containerSelector = '#seat-grid') {
+      if (runtime.drawAnimating) return;
+      const cls = getCls();
+      const absentSet = new Set(cls.absentNos);
+      let pool = cls.students.filter(s => !absentSet.has(s.no));
+      if (mode === 'only') {
+        pool = pool.filter(s => runtime.selectedSeatNos.has(s.no));
+      } else if (mode === 'exclude') {
+        pool = pool.filter(s => !runtime.selectedSeatNos.has(s.no));
+      }
+      if (pool.length === 0) {
+        showToast('沒有可抽籤的學生對象！', 'warn');
+        return;
+      }
+
+      runtime.drawAnimating = true;
+      const container = document.querySelector(containerSelector);
+      const getCard = (no) => container ? container.querySelector(`[data-seat-no="${no}"]`) : null;
+      const clearSpotlights = () => container && container.querySelectorAll('.seat-spotlight').forEach(el => el.classList.remove('seat-spotlight'));
+
+      let steps = 16;
+      let delay = 55;
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+
+      function step() {
+        clearSpotlights();
+        if (steps <= 0) {
+          const card = getCard(winner.no);
+          if (card) card.classList.add('seat-spotlight');
+          playTone('fanfare');
+          showToast(`🎯 抽中：${winner.no}號 ${winner.name}！`, 'success');
+          runtime.drawAnimating = false;
+          return;
+        }
+        const randStu = pool[Math.floor(Math.random() * pool.length)];
+        const card = getCard(randStu.no);
+        if (card) card.classList.add('seat-spotlight');
+        playTone('pop');
+        steps--;
+        delay += 14;
+        setTimeout(step, delay);
+      }
+      step();
+    }
+
+    function renderSeatsProjOverlay() {
+      const cls = getCls();
+      ensureSeatGridSize(cls);
+      const ov = $('seats-proj-overlay');
+      const pal = state.ui.spPalette || 'chalk';
+      ov.classList.remove('bg-[#1e3a2f]', 'bg-[#FDF8F0]', 'seat-bg-classroom', 'seat-bg-moon', 'seat-bg-ocean', 'seat-bg-courtyard', 'seat-bg-airport');
+      if (pal === 'chalk') ov.classList.add('bg-[#1e3a2f]');
+      else if (pal === 'light') ov.classList.add('bg-[#FDF8F0]');
+      else ov.classList.add('seat-bg-' + (cls.seats.theme || 'classroom'));
+
+      $('sp-palette-select').value = pal;
+      $('sp-toggle-no').textContent = state.ui.spShowNo ? '🏷️ 座號+姓名' : '🏷️ 僅顯示姓名';
+      $('sp-toggle-score').textContent = state.ui.spShowScore ? '⭐ 顯示分數' : '⭐ 隱藏分數';
+      $('sp-toggle-empty').textContent = state.ui.spHideEmpty ? '🪑 已藏空位' : '🪑 顯示空位';
+
+      const isStu = cls.seats.view !== 'teacher';
+      const stage = $('seats-proj-stage');
+      const podium = $('seats-proj-podium');
+      const grid = $('seats-proj-grid');
+      if (isStu) stage.insertBefore(podium, grid);
+      else stage.appendChild(podium);
+
+      const stuMap = new Map(cls.students.map(s => [s.no, s]));
+      const order = getDisplaySeatOrder(cls);
+      const scale = state.ui.spFontScale || 1;
+      const nameSize = Math.round(24 * scale);
+      const noSize = Math.round(16 * scale);
+      grid.style.gridTemplateColumns = `repeat(${cls.seats.cols}, minmax(0, 1fr))`;
+
+      const cardStyle = pal === 'chalk'
+        ? 'bg-[#264b3a] border-2 border-emerald-300/40 text-white'
+        : 'bg-white border-2 border-slate-300 text-slate-900 shadow';
+
+      grid.innerHTML = order.map(idx => {
+        const no = cls.seats.grid[idx];
+        const s = no != null ? stuMap.get(no) : null;
+        if (!s) {
+          return state.ui.spHideEmpty
+            ? `<div class="min-h-[88px]"></div>`
+            : `<div class="min-h-[88px] rounded-2xl border-2 border-dashed border-white/20 opacity-40 flex items-center justify-center text-sm font-bold text-slate-400">空位</div>`;
+        }
+        return `
+        <div data-seat-no="${s.no}" class="rounded-2xl p-3 flex flex-col items-center justify-center gap-1 text-center transition ${cardStyle}" style="min-height:${Math.round(92 * scale)}px;">
+          ${state.ui.spShowNo ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 font-black tabular-nums" style="font-size:${noSize}px;">${s.no}號</span>` : ''}
+          <div class="font-black leading-tight" style="font-size:${nameSize}px;">${esc(s.name)}</div>
+          ${state.ui.spShowScore ? `<div class="text-xs font-black px-2 py-0.5 rounded-full ${pal === 'chalk' ? 'bg-black/30 text-amber-300' : 'bg-emerald-100 text-emerald-800'} tabular-nums">★ ${s.score} 分</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== 模組 7：個人加分牆 ====================
+    function renderPersonalView() {
+      const cls = getCls();
+      const filterReady = state.ui.psFilter === 'ready';
+      const sortScore = state.ui.psSort === 'score';
+
+      $('ps-filter-all').className = !filterReady ? 'px-3 py-1.5 rounded-lg transition bg-[#234736] text-white' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+      $('ps-filter-ready').className = filterReady ? 'px-3 py-1.5 rounded-lg transition bg-amber-400 text-slate-900 font-black' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+      $('ps-sort-no').className = !sortScore ? 'px-3 py-1.5 rounded-lg transition bg-[#234736] text-white' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+      $('ps-sort-score').className = sortScore ? 'px-3 py-1.5 rounded-lg transition bg-[#234736] text-white' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+
+      let list = [...cls.students];
+      if (filterReady) list = list.filter(s => (s.score || 0) >= 50);
+      if (sortScore) list.sort((a, b) => (b.score || 0) - (a.score || 0) || a.no - b.no);
+      else list.sort((a, b) => a.no - b.no);
+
+      const grid = $('personal-cards-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-14 text-slate-500 font-bold bg-white rounded-3xl border-2 border-dashed border-slate-300">目前沒有符合條件的學生（滿 50 點即可抽個人扭蛋！）</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const pts = s.score || 0;
+        const pct = Math.min(100, Math.max(0, Math.round((pts / 50) * 100)));
+        const ready = pts >= 50;
+        const avatarInner = s.photo
+          ? `<img src="${s.photo}" class="w-full h-full object-cover" />`
+          : `<span class="text-3xl">${s.avatar || '🌟'}</span>`;
+
+        return `
+        <div class="bg-white border-2 ${ready ? 'border-amber-400 ring-2 ring-amber-200' : 'border-[#E8DEC8]'} rounded-3xl p-3 flex flex-col items-center gap-2 shadow-sm hover:shadow-md transition">
+          <div class="w-full flex items-center justify-between text-xs font-black">
+            <span class="px-2 py-0.5 rounded-lg bg-[#234736] text-white tabular-nums">${s.no}號</span>
+            <span class="text-base tabular-nums ${pts >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${pts} 點</span>
+          </div>
+          <button data-avatar-no="${s.no}" class="ps-avatar-btn w-16 h-16 rounded-full border-2 border-emerald-500/40 bg-amber-50 hover:scale-105 transition flex items-center justify-center overflow-hidden shadow-inner" title="點擊更換貼圖或照片">
+            ${avatarInner}
+          </button>
+          <div class="font-black text-base text-slate-800 truncate w-full text-center">${esc(s.name)}</div>
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full transition-all ${ready ? 'bg-amber-400' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+          </div>
+          <div class="w-full grid grid-cols-3 gap-1">
+            <button data-ps-no="${s.no}" data-ps-delta="-1" class="ps-score-btn py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-xs">-1</button>
+            <button data-ps-no="${s.no}" data-ps-delta="1" class="ps-score-btn py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs">+1</button>
+            <button data-ps-no="${s.no}" data-ps-delta="5" class="ps-score-btn py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs">+5</button>
+          </div>
+          ${ready ? `<button data-ps-gacha-no="${s.no}" class="ps-go-gacha-btn w-full py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-400 text-white font-black text-xs shadow active:scale-95">🎁 去抽個人扭蛋</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function openAvatarModal(stuNo) {
+      if (checkLock()) return;
+      runtime.avatarStudentNo = stuNo;
+      const cls = getCls();
+      const s = cls.students.find(x => x.no === stuNo);
+      if (!s) return;
+      $('avatar-modal-title').textContent = `🎨 更換 ${s.no}號 ${s.name} 的貼圖／照片`;
+      renderAvatarPreview(s);
+
+      $('avatar-sticker-grid').innerHTML = CUTE_STICKERS.map(st =>
+        `<button data-pick-sticker="${st}" class="avatar-sticker-btn text-2xl py-2 rounded-xl border-2 ${(!s.photo && s.avatar === st) ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50'} transition active:scale-95">${st}</button>`
+      ).join('');
+      $('avatar-modal').classList.remove('hidden');
+    }
+
+    function renderAvatarPreview(s) {
+      $('avatar-preview-circle').innerHTML = s.photo
+        ? `<img src="${s.photo}" class="w-full h-full object-cover" />`
+        : `<span>${s.avatar || '🌟'}</span>`;
+    }
+
+    // ==================== 模組 8：雙模式扭蛋機 ====================
+    function renderGachaView() {
+      const cls = getCls();
+      const isClass = state.ui.gachaMode !== 'personal';
+
+      $('gacha-tab-class').className = isClass ? 'px-4 py-1.5 rounded-xl transition bg-rose-500 text-white shadow' : 'px-4 py-1.5 rounded-xl transition text-slate-600';
+      $('gacha-tab-personal').className = !isClass ? 'px-4 py-1.5 rounded-xl transition bg-sky-500 text-white shadow' : 'px-4 py-1.5 rounded-xl transition text-slate-600';
+
+      $('gacha-class-bar').classList.toggle('hidden', !isClass);
+      $('gacha-class-bar').classList.toggle('flex', isClass);
+      $('gacha-personal-bar').classList.toggle('hidden', isClass);
+      $('gacha-personal-bar').classList.toggle('flex', !isClass);
+      $('gacha-quick-avatars').classList.toggle('hidden', isClass);
+      $('gacha-quick-avatars').classList.toggle('flex', !isClass);
+
+      $('gacha-svg-label').textContent = isClass ? 'CLASS GACHA' : 'STAR GACHA';
+      $('gacha-rule-badge').textContent = isClass
+        ? '完成 1 任務 = 1 幣 • 集滿 5 枚可扭蛋 1 次'
+        : '個人滿 50 點可扭蛋 1 次（每次扣除 50 點）';
+
+      if (isClass) {
+        const coins = cls.gacha.classCoins || 0;
+        $('gacha-coins-display').textContent = coins;
+        $('gacha-5-slots').innerHTML = Array.from({ length: 5 }, (_, i) =>
+          `<span class="w-4 h-4 rounded-full border ${i < coins ? 'bg-amber-400 border-amber-500' : 'bg-slate-100 border-slate-300'}"></span>`
+        ).join('');
+        $('btn-gacha-spin').textContent = '🎡 轉動全班扭蛋（消耗 5 幣）';
+        $('gacha-hint-text').textContent = coins >= 5 ? '✨ 扭蛋幣已集滿，可以轉動扭蛋機囉！' : `還差 ${5 - coins} 枚扭蛋幣即可轉動（或點試玩體驗）`;
+      } else {
+        if (!runtime.gachaSelectedStudentNo || !cls.students.some(s => s.no === runtime.gachaSelectedStudentNo)) {
+          const readyStu = cls.students.find(s => (s.score || 0) >= 50);
+          runtime.gachaSelectedStudentNo = (readyStu || cls.students[0]).no;
+        }
+        $('gacha-student-select').innerHTML = cls.students.map(s =>
+          `<option value="${s.no}"${s.no === runtime.gachaSelectedStudentNo ? ' selected' : ''}>${s.no}號 ${esc(s.name)} (${s.score || 0}點)</option>`
+        ).join('');
+        const curStu = cls.students.find(s => s.no === runtime.gachaSelectedStudentNo) || cls.students[0];
+        const pts = curStu ? (curStu.score || 0) : 0;
+        $('gacha-student-pts').textContent = `${pts} 點`;
+        $('btn-gacha-spin').textContent = `🎡 ${curStu ? curStu.name : ''} 轉動扭蛋（扣 50 點）`;
+        $('gacha-hint-text').textContent = pts >= 50 ? '🎉 點數充足，準備抽個人大獎！' : `還差 ${50 - pts} 點即可抽獎（或點試玩體驗）`;
+
+        $('gacha-quick-avatars').innerHTML = cls.students.map(s => {
+          const active = s.no === runtime.gachaSelectedStudentNo;
+          const ready = (s.score || 0) >= 50;
+          return `<button data-gacha-pick-stu="${s.no}" class="gacha-stu-pill shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 text-xs font-black transition ${
+            active ? 'bg-sky-500 text-white border-sky-600 shadow' :
+            ready ? 'bg-amber-100 text-amber-900 border-amber-400' :
+            'bg-white text-slate-600 border-slate-200'
+          }">
+            <span>${s.avatar || '🌟'}</span><span>${s.no} ${esc(s.name)}</span>
+            <span class="opacity-80 tabular-nums">${s.score || 0}</span>
+          </button>`;
+        }).join('');
+      }
+
+      // Right panel: prizes vs history
+      const showPrizes = state.ui.gachaRightTab !== 'history';
+      $('gacha-rpanel-prizes').className = showPrizes ? 'px-3 py-1.5 rounded-lg transition bg-rose-500 text-white' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+      $('gacha-rpanel-history').className = !showPrizes ? 'px-3 py-1.5 rounded-lg transition bg-rose-500 text-white' : 'px-3 py-1.5 rounded-lg transition text-slate-600';
+      $('gacha-prize-list').classList.toggle('hidden', !showPrizes);
+      $('gacha-history-list').classList.toggle('hidden', showPrizes);
+      $('btn-gacha-add-prize').classList.toggle('hidden', !showPrizes);
+
+      const pool = isClass ? cls.gacha.classPrizes : cls.gacha.personalPrizes;
+      const totalWeight = Math.max(1, pool.reduce((sum, p) => sum + (Number(p.weight) || 1), 0));
+      $('gacha-prize-list').innerHTML = pool.length === 0
+        ? `<div class="text-center py-8 text-slate-400 font-bold text-sm">獎池是空的，點擊右上角「＋ 新增獎品」</div>`
+        : pool.map(p => {
+            const prob = Math.round(((Number(p.weight) || 1) / totalWeight) * 100);
+            return `
+            <div class="flex items-center justify-between gap-2 bg-rose-50/60 border border-rose-200 rounded-2xl px-3 py-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0">${esc(p.emoji || '🎁')}</span>
+                <div class="min-w-0">
+                  <div class="font-black text-sm text-slate-800 truncate">${esc(p.name)}</div>
+                  <div class="text-[11px] font-bold text-rose-600">機率約 ${prob}%（權重 ${p.weight}）</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-edit-prize="${esc(p.id)}" class="gacha-edit-prize-btn w-7 h-7 rounded-lg bg-white border border-slate-200 text-xs">✏️</button>
+                <button data-del-prize="${esc(p.id)}" class="gacha-del-prize-btn w-7 h-7 rounded-lg bg-white border border-rose-200 text-rose-600 text-xs">✕</button>
+              </div>
+            </div>`;
+          }).join('');
+
+      const hist = cls.gacha.history || [];
+      $('gacha-history-list').innerHTML = hist.length === 0
+        ? `<div class="text-center py-8 text-slate-400 font-bold text-sm">還沒有中獎紀錄喔！</div>`
+        : hist.map(h => `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <div class="font-bold truncate">${esc(h.emoji)} <strong>${esc(h.prize)}</strong> — ${esc(h.who)}</div>
+            <span class="text-[11px] text-slate-400 shrink-0 tabular-nums">${esc(h.time)}</span>
+          </div>`).join('');
+    }
+
+    function spinGacha(isDemo = false) {
+      if (runtime.gachaSpinning) return;
+      const cls = getCls();
+      const isClass = state.ui.gachaMode !== 'personal';
+      const pool = isClass ? cls.gacha.classPrizes : cls.gacha.personalPrizes;
+      if (!pool || pool.length === 0) {
+        showToast('請先在右側新增至少一個獎品！', 'warn');
+        return;
+      }
+
+      let curStu = null;
+      if (!isDemo) {
+        if (isClass) {
+          if ((cls.gacha.classCoins || 0) < 5) {
+            playTone('minus');
+            showToast('全班扭蛋幣不足 5 枚！完成任務可獲得扭蛋幣。', 'warn');
+            return;
+          }
+          cls.gacha.classCoins -= 5;
+        } else {
+          curStu = cls.students.find(s => s.no === runtime.gachaSelectedStudentNo);
+          if (!curStu || (curStu.score || 0) < 50) {
+            playTone('minus');
+            showToast('該學生點數不足 50 點喔！', 'warn');
+            return;
+          }
+          curStu.score -= 50;
+        }
+        saveState();
+      } else if (!isClass) {
+        curStu = cls.students.find(s => s.no === runtime.gachaSelectedStudentNo);
+      }
+
+      runtime.gachaSpinning = true;
+      playTone('spin');
+      const wrap = $('gacha-machine-wrap');
+      const knob = $('gacha-knob');
+      const ball = $('gacha-dropped-ball');
+      wrap.classList.add('gacha-shaking');
+      knob.classList.add('knob-spinning');
+      ball.classList.remove('ball-dropping');
+      ball.classList.add('opacity-0');
+
+      // Weighted pick
+      const totalW = pool.reduce((sum, p) => sum + Math.max(1, Number(p.weight) || 1), 0);
+      let r = Math.random() * totalW;
+      let picked = pool[0];
+      for (const p of pool) {
+        r -= Math.max(1, Number(p.weight) || 1);
+        if (r <= 0) { picked = p; break; }
+      }
+
+      setTimeout(() => {
+        wrap.classList.remove('gacha-shaking');
+        knob.classList.remove('knob-spinning');
+        const ballColors = ['#fb7185', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
+        ball.setAttribute('fill', ballColors[Math.floor(Math.random() * ballColors.length)]);
+        ball.classList.remove('opacity-0');
+        ball.classList.add('ball-dropping');
+        playTone('fanfare');
+
+        const who = isClass ? `${cls.name} 全班` : (curStu ? `${curStu.no}號 ${curStu.name}` : '學生');
+        if (!isDemo) {
+          const now = new Date();
+          cls.gacha.history.unshift({
+            emoji: picked.emoji || '🎁',
+            prize: picked.name,
+            who,
+            time: `${pad2(now.getMonth() + 1)}/${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`
+          });
+          cls.gacha.history = cls.gacha.history.slice(0, 40);
+          saveState();
+        }
+
+        setTimeout(() => {
+          $('gacha-res-subtitle').textContent = isDemo ? 'DEMO PREVIEW（試玩不扣點）' : 'CONGRATULATIONS';
+          $('gacha-res-title').textContent = isDemo ? '✨ 試玩抽中結果' : '🎉 恭喜抽中大獎！';
+          $('gacha-res-emoji').textContent = picked.emoji || '🎁';
+          $('gacha-res-prize').textContent = picked.name;
+          $('gacha-res-who').textContent = `得獎者：${who}`;
+          $('gacha-result-modal').classList.remove('hidden');
+          runtime.gachaSpinning = false;
+          renderGachaView();
+        }, 420);
+      }, 950);
+    }
+
+    // ==================== 彈窗：設定 / 缺席 / 排行榜 ====================
+    function openSettingsModal() {
+      if (checkLock()) return;
+      renderSettingsModal();
+      $('settings-modal').classList.remove('hidden');
+    }
+
+    function renderSettingsModal() {
+      const cls = getCls();
+      $('settings-current-class-tag').textContent = cls.name;
+      $$('.settings-tab-btn').forEach(b => {
+        const active = b.dataset.stab === runtime.settingsTab;
+        b.classList.toggle('border-[#234736]', active);
+        b.classList.toggle('text-[#234736]', active);
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-slate-500', !active);
+      });
+      ['classes', 'schedule', 'exam', 'backup'].forEach(t => {
+        $('stab-' + t).classList.toggle('hidden', runtime.settingsTab !== t);
+      });
+
+      $('set-rename-class-input').value = cls.name;
+      $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('\n');
+      $('set-exam-rules-textarea').value = cls.exam.rules || DEFAULT_EXAM_RULES;
+
+      $('set-schedule-list').innerHTML = state.schedule.map((p, idx) => `
+        <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+          <input data-sch-field="name" data-sch-idx="${idx}" type="text" value="${esc(p.name)}" class="sch-input flex-1 min-w-[110px] px-2.5 py-1.5 rounded-lg border bg-white font-bold text-sm" />
+          <input data-sch-field="start" data-sch-idx="${idx}" type="time" value="${esc(p.start)}" class="sch-input px-2 py-1.5 rounded-lg border bg-white font-bold text-sm" />
+          <span class="font-bold text-slate-400">～</span>
+          <input data-sch-field="end" data-sch-idx="${idx}" type="time" value="${esc(p.end)}" class="sch-input px-2 py-1.5 rounded-lg border bg-white font-bold text-sm" />
+          <button data-sch-del="${idx}" class="sch-del-btn px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">✕</button>
+        </div>`).join('');
+    }
+
+    function openAttendanceModal() {
+      renderAttendanceModal();
+      $('attendance-modal').classList.remove('hidden');
+    }
+
+    function renderAttendanceModal() {
+      const cls = getCls();
+      const absentSet = new Set(cls.absentNos);
+      $('attendance-student-grid').innerHTML = cls.students.map(s => {
+        const isAbs = absentSet.has(s.no);
+        return `<button data-att-no="${s.no}" class="att-stu-btn p-2.5 rounded-2xl border-2 text-center transition active:scale-95 ${
+          isAbs ? 'bg-rose-100 border-rose-400 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900 hover:border-emerald-400'
+        }">
+          <div class="text-base font-black tabular-nums">${s.no}號</div>
+          <div class="text-xs font-bold truncate">${esc(s.name)}</div>
+          <div class="text-[10px] font-black mt-0.5">${isAbs ? '缺席' : '出席'}</div>
+        </button>`;
+      }).join('');
+      const total = cls.students.length;
+      const absCnt = cls.students.filter(s => absentSet.has(s.no)).length;
+      $('attendance-modal-summary').textContent = `應到 ${total} 人 • 實到 ${total - absCnt} 人 • 缺席 ${absCnt} 人`;
+    }
+
+    function openLeaderboardModal() {
+      const cls = getCls();
+      const sorted = [...cls.students].sort((a, b) => (b.score || 0) - (a.score || 0) || a.no - b.no);
+      const medals = ['🥇', '🥈', '🥉'];
+      $('leaderboard-content').innerHTML = sorted.map((s, idx) => `
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border ${idx < 3 ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-8 text-center font-black text-lg">${idx < 3 ? medals[idx] : idx + 1}</span>
+            <span class="text-2xl">${s.avatar || '🌟'}</span>
+            <span class="font-black text-base text-slate-800 truncate">${s.no}號 ${esc(s.name)}</span>
+          </div>
+          <span class="font-black text-lg tabular-nums ${(s.score || 0) >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${s.score || 0} 分</span>
+        </div>`).join('');
+      $('leaderboard-modal').classList.remove('hidden');
+    }
+
+    // ==================== 所有事件綁定 ====================
+    function bindAllEvents() {
+      // 頂部控制列
+      $('class-selector').addEventListener('change', (e) => {
+        state.currentClassId = e.target.value;
+        runtime.selectedSeatNos.clear();
+        runtime.hwZoomId = null;
+        runtime.examSimSlotId = null;
+        runtime.gachaSelectedStudentNo = null;
+        saveState();
+        playTone('pop');
+        renderCurrentTab();
+      });
+
+      $('btn-open-settings').addEventListener('click', openSettingsModal);
+      $('header-attendance-btn').addEventListener('click', openAttendanceModal);
+
+      $('btn-toggle-lock').addEventListener('click', () => {
+        state.locked = !state.locked;
+        saveState();
+        playTone('pop');
+        renderHeaderControls();
+        showToast(state.locked ? '🔒 已鎖定設定，防止誤觸' : '🔓 已解除鎖定');
+      });
+
+      $('btn-toggle-sound').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        saveState();
+        if (state.soundOn) playTone('plus');
+        renderHeaderControls();
+      });
+
+      $('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // 底部導覽列與收合
+      $('btn-toggle-dock').addEventListener('click', () => {
+        const collapsed = document.body.classList.toggle('dock-collapsed');
+        $('dock-toggle-text').textContent = collapsed ? '▲ 展開選單' : '▼ 收合選單';
+      });
+
+      $$('.dock-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTone('pop');
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      // 極簡模式按鈕同步
+      $$('.btn-minimal-sync').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const on = document.body.classList.toggle('minimal-mode');
+          $$('.minimal-sync-icon').forEach(el => el.textContent = on ? '↗️' : '↙️');
+          $$('.minimal-sync-label').forEach(el => el.textContent = on ? '顯示按鈕' : '收起按鈕');
+        });
+      });
+
+      // 模組 1：時鐘與倒數
+      $('mode-btn-clock').addEventListener('click', () => { runtime.clockMode = 'clock'; playTone('pop'); renderClockView(); });
+      $('mode-btn-timer').addEventListener('click', () => { runtime.clockMode = 'timer'; playTone('pop'); renderClockView(); });
+      $('btn-timer-start').addEventListener('click', toggleTimer);
+      $('btn-timer-reset').addEventListener('click', () => {
+        stopTimer();
+        runtime.timerLeftSec = runtime.timerTotalSec;
+        playTone('pop');
+        renderTimerDisplay();
+      });
+      $$('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => setTimerMinutes(Number(btn.dataset.mins)));
+      });
+      $('btn-apply-custom-timer').addEventListener('click', () => {
+        const val = Number($('custom-timer-mins').value);
+        if (val >= 1) setTimerMinutes(val);
+      });
+      $('reminder-input').addEventListener('input', (e) => {
+        getCls().reminder = e.target.value;
+        saveState();
+      });
+      $$('.reminder-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.textContent.trim();
+          getCls().reminder = text;
+          $('reminder-input').value = text;
+          saveState();
+          playTone('pop');
+        });
+      });
+
+      // 模組 2：任務完成區
+      $('btn-tasks-go-gacha').addEventListener('click', () => {
+        state.ui.gachaMode = 'class';
+        switchTab('gacha');
+      });
+      $('task-mode-no').addEventListener('click', () => { state.ui.taskShowName = false; saveState(); renderTasksView(); });
+      $('task-mode-name').addEventListener('click', () => { state.ui.taskShowName = true; saveState(); renderTasksView(); });
+      $('btn-add-task').addEventListener('click', () => openTaskModal(null));
+      $('btn-reset-all-tasks').addEventListener('click', () => {
+        if (checkLock()) return;
+        if (!confirm('確定要清空所有任務的打勾進度嗎？')) return;
+        getCls().tasks.forEach(t => { t.doneNos = []; t.rewarded = false; });
+        saveState();
+        playTone('pop');
+        renderTasksView();
+      });
+
+      $('tasks-grid').addEventListener('click', (e) => {
+        const stuBtn = e.target.closest('.task-stu-btn');
+        if (stuBtn) {
+          const cls = getCls();
+          const task = cls.tasks.find(t => t.id === stuBtn.dataset.taskId);
+          const no = Number(stuBtn.dataset.stuNo);
+          if (!task) return;
+          const idx = task.doneNos.indexOf(no);
+          if (idx === -1) {
+            task.doneNos.push(no);
+            playTone('plus');
+          } else {
+            task.doneNos.splice(idx, 1);
+            playTone('pop');
+          }
+          // Check full class completion reward
+          const absentSet = new Set(cls.absentNos);
+          const activeNos = cls.students.filter(s => !absentSet.has(s.no)).map(s => s.no);
+          if (activeNos.length > 0 && activeNos.every(n => task.doneNos.includes(n)) && !task.rewarded) {
+            task.rewarded = true;
+            cls.gacha.classCoins = (cls.gacha.classCoins || 0) + 1;
+            playTone('coin');
+            showToast(`🎉 「${task.title}」全班達標！全班扭蛋幣 +1 🪙`, 'success');
+          }
+          saveState();
+          renderTasksView();
+          return;
+        }
+        const editBtn = e.target.closest('.task-edit-btn');
+        if (editBtn) { openTaskModal(editBtn.dataset.editTask); return; }
+        const resetBtn = e.target.closest('.task-reset-one-btn');
+        if (resetBtn) {
+          if (checkLock()) return;
+          const task = getCls().tasks.find(t => t.id === resetBtn.dataset.resetTask);
+          if (task && confirm(`確定要重置「${task.title}」的完成進度嗎？`)) {
+            task.doneNos = [];
+            task.rewarded = false;
+            saveState();
+            renderTasksView();
+          }
+        }
+      });
+
+      // 任務彈窗
+      $$('.task-color-opt').forEach(b => b.addEventListener('click', () => { runtime.taskModalColor = b.dataset.color; syncTaskModalSelections(); }));
+      $$('.task-mascot-opt').forEach(b => b.addEventListener('click', () => { runtime.taskModalMascot = b.dataset.mascot; syncTaskModalSelections(); }));
+      $('btn-close-task-modal').addEventListener('click', () => $('task-modal').classList.add('hidden'));
+      $('btn-cancel-task').addEventListener('click', () => $('task-modal').classList.add('hidden'));
+      $('btn-save-task').addEventListener('click', () => {
+        const title = $('input-task-title').value.trim();
+        if (!title) { showToast('請輸入任務名稱', 'warn'); return; }
+        const cls = getCls();
+        if (runtime.editingTaskId) {
+          const t = cls.tasks.find(x => x.id === runtime.editingTaskId);
+          if (t) { t.title = title; t.color = runtime.taskModalColor; t.mascot = runtime.taskModalMascot; }
+        } else {
+          cls.tasks.push({ id: uid('task'), title, color: runtime.taskModalColor, mascot: runtime.taskModalMascot, doneNos: [], rewarded: false });
+        }
+        saveState();
+        $('task-modal').classList.add('hidden');
+        playTone('plus');
+        renderTasksView();
+      });
+      $('btn-task-delete-one').addEventListener('click', () => {
+        const cls = getCls();
+        cls.tasks = cls.tasks.filter(t => t.id !== runtime.editingTaskId);
+        saveState();
+        $('task-modal').classList.add('hidden');
+        renderTasksView();
+      });
+
+      // 模組 3：缺交與訂正作業
+      $$('.hw-display-no').forEach(b => b.addEventListener('click', () => { state.ui.hwShowName = false; saveState(); renderHomeworksView(); }));
+      $$('.hw-display-name').forEach(b => b.addEventListener('click', () => { state.ui.hwShowName = true; saveState(); renderHomeworksView(); }));
+      $$('.hw-toggle-click-btn').forEach(b => b.addEventListener('click', () => {
+        state.ui.hwClickDone = !state.ui.hwClickDone;
+        saveState();
+        playTone('pop');
+        syncHwToggleUI();
+      }));
+      $('btn-open-hw-checklist').addEventListener('click', () => openHwChecklist(null));
+      $('btn-zoom-to-checklist').addEventListener('click', () => openHwChecklist(runtime.hwZoomId));
+      const addNewHomework = () => {
+        if (checkLock()) return;
+        const name = prompt('請輸入新作業名稱（例如：英語習作 L3）：', '');
+        if (!name || !name.trim()) return;
+        const cls = getCls();
+        const hw = { id: uid('hw'), title: name.trim(), statusMap: {} };
+        cls.homeworks.push(hw);
+        saveState();
+        openHwChecklist(hw.id);
+        renderHomeworksView();
+      };
+      $('btn-add-hw-quick').addEventListener('click', addNewHomework);
+      $('cl-btn-add-hw').addEventListener('click', addNewHomework);
+
+      $('hw-overview-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('.hw-card-open');
+        if (!card) return;
+        runtime.hwZoomId = card.dataset.hwOpen;
+        playTone('pop');
+        renderHomeworksView();
+      });
+      $('hw-zoom-switcher').addEventListener('change', (e) => {
+        runtime.hwZoomId = e.target.value;
+        renderHwZoom();
+      });
+      const exitHwZoom = () => { runtime.hwZoomId = null; renderHomeworksView(); };
+      $('btn-zoom-back-top').addEventListener('click', exitHwZoom);
+      $('btn-zoom-back-bottom').addEventListener('click', exitHwZoom);
+
+      // 放大模式點擊標完成 + 長按 1 秒復原
+      let lpTimer = null;
+      let lpChip = null;
+      const cancelLongPress = () => {
+        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+        if (lpChip) { lpChip.classList.remove('longpress-active'); lpChip = null; }
+      };
+      const startLongPress = (chip) => {
+        cancelLongPress();
+        lpChip = chip;
+        chip.classList.add('longpress-active');
+        lpTimer = setTimeout(() => {
+          const hw = getCls().homeworks.find(h => h.id === runtime.hwZoomId);
+          if (hw) {
+            hw.statusMap[chip.dataset.hwStu] = chip.dataset.hwKind;
+            saveState();
+            playTone('pop');
+            showToast(`已復原 ${chip.dataset.hwStu}號 狀態`);
+            renderHwZoom();
+          }
+          cancelLongPress();
+        }, 900);
+      };
+
+      const hwZoomContainer = $('hw-zoom-mode');
+      hwZoomContainer.addEventListener('click', (e) => {
+        const chip = e.target.closest('.hw-zoom-chip');
+        if (!chip) return;
+        if (chip.dataset.hwDone === '1') return;
+        if (!state.ui.hwClickDone) {
+          showToast('目前「點號碼標完成」已關閉', 'warn');
+          return;
+        }
+        const hw = getCls().homeworks.find(h => h.id === runtime.hwZoomId);
+        if (!hw) return;
+        hw.statusMap[chip.dataset.hwStu] = chip.dataset.hwKind === 'missing' ? 'missing_done' : 'correction_done';
+        saveState();
+        playTone('plus');
+        renderHwZoom();
+      });
+      hwZoomContainer.addEventListener('mousedown', (e) => {
+        const chip = e.target.closest('.hw-zoom-chip[data-hw-done="1"]');
+        if (chip) startLongPress(chip);
+      });
+      hwZoomContainer.addEventListener('touchstart', (e) => {
+        const chip = e.target.closest('.hw-zoom-chip[data-hw-done="1"]');
+        if (chip) startLongPress(chip);
+      }, { passive: true });
+      ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => {
+        hwZoomContainer.addEventListener(ev, cancelLongPress);
+      });
+
+      // 名單檢查彈窗
+      $('btn-close-checklist').addEventListener('click', () => { $('hw-checklist-modal').classList.add('hidden'); renderHomeworksView(); });
+      $('cl-btn-done-close').addEventListener('click', () => { $('hw-checklist-modal').classList.add('hidden'); renderHomeworksView(); });
+      $('cl-hw-dropdown').addEventListener('change', (e) => { runtime.clHwId = e.target.value; renderHwChecklistModal(); });
+      $('cl-hw-title-input').addEventListener('input', (e) => {
+        const hw = getCls().homeworks.find(h => h.id === runtime.clHwId);
+        if (hw) { hw.title = e.target.value; saveState(); }
+      });
+      $$('.cl-brush-btn').forEach(b => b.addEventListener('click', () => {
+        runtime.clBrush = b.dataset.brush;
+        renderHwChecklistModal();
+      }));
+      $('cl-student-grid').addEventListener('click', (e) => {
+        const cell = e.target.closest('.cl-stu-cell');
+        if (!cell) return;
+        const hw = getCls().homeworks.find(h => h.id === runtime.clHwId);
+        if (!hw) return;
+        const key = cell.dataset.clNo;
+        const cur = hw.statusMap[key] || '';
+        if (runtime.clBrush === 'cycle') {
+          if (!cur) hw.statusMap[key] = 'missing';
+          else if (cur === 'missing') hw.statusMap[key] = 'correction';
+          else if (cur === 'correction') hw.statusMap[key] = 'done';
+          else delete hw.statusMap[key];
+        } else if (runtime.clBrush === 'clear') {
+          delete hw.statusMap[key];
+        } else {
+          if (cur === runtime.clBrush) delete hw.statusMap[key];
+          else hw.statusMap[key] = runtime.clBrush;
+        }
+        saveState();
+        playTone('pop');
+        renderHwChecklistModal();
+      });
+      $('cl-btn-reset-normal').addEventListener('click', () => {
+        const hw = getCls().homeworks.find(h => h.id === runtime.clHwId);
+        if (hw && confirm(`確定將「${hw.title}」全班重設為正常嗎？`)) {
+          hw.statusMap = {};
+          saveState();
+          renderHwChecklistModal();
+        }
+      });
+      $('cl-btn-delete-hw').addEventListener('click', () => {
+        if (checkLock()) return;
+        const cls = getCls();
+        const hw = cls.homeworks.find(h => h.id === runtime.clHwId);
+        if (!hw || !confirm(`確定要刪除「${hw.title}」嗎？`)) return;
+        cls.homeworks = cls.homeworks.filter(h => h.id !== hw.id);
+        if (runtime.hwZoomId === hw.id) runtime.hwZoomId = null;
+        saveState();
+        if (cls.homeworks.length === 0) {
+          $('hw-checklist-modal').classList.add('hidden');
+        } else {
+          runtime.clHwId = cls.homeworks[0].id;
+          renderHwChecklistModal();
+        }
+        renderHomeworksView();
+      });
+      $('cl-btn-project-now').addEventListener('click', () => {
+        runtime.hwZoomId = runtime.clHwId;
+        $('hw-checklist-modal').classList.add('hidden');
+        renderHomeworksView();
+      });
+
+      // 模組 4：聯絡簿與黑板
+      $('cb-subtab-book').addEventListener('click', () => { state.ui.cbSubtab = 'book'; saveState(); renderContactView(); });
+      $('cb-subtab-free').addEventListener('click', () => { state.ui.cbSubtab = 'free'; saveState(); renderContactView(); });
+      $('cb-dir-h').addEventListener('click', () => { state.ui.cbVertical = false; saveState(); renderContactView(); });
+      $('cb-dir-v').addEventListener('click', () => { state.ui.cbVertical = true; saveState(); renderContactView(); });
+      $('cb-prev-day').addEventListener('click', () => { runtime.cbDateKey = shiftDateKey(runtime.cbDateKey, -1); renderContactView(); });
+      $('cb-next-day').addEventListener('click', () => { runtime.cbDateKey = shiftDateKey(runtime.cbDateKey, 1); renderContactView(); });
+      $('cb-today-btn').addEventListener('click', () => { runtime.cbDateKey = dateToKey(new Date()); renderContactView(); });
+      $('cb-date-picker').addEventListener('change', (e) => { if (e.target.value) { runtime.cbDateKey = e.target.value; renderContactView(); } });
+      $('cb-btn-copy-prev').addEventListener('click', () => {
+        const prevKey = shiftDateKey(runtime.cbDateKey, -1);
+        const prev = getCls().contactBooks[prevKey];
+        if (!prev || !prev.items || prev.items.length === 0) {
+          showToast('前一天沒有聯絡簿紀錄可複製', 'warn');
+          return;
+        }
+        const cur = getContactEntry(runtime.cbDateKey);
+        cur.items = prev.items.map(it => ({ id: uid('cb'), text: it.text, highlight: it.highlight }));
+        saveState();
+        playTone('plus');
+        showToast('已複製前一天的聯絡簿內容！', 'success');
+        renderContactView();
+      });
+      $('cb-btn-add-item').addEventListener('click', () => {
+        const cur = getContactEntry(runtime.cbDateKey);
+        cur.items.push({ id: uid('cb'), text: '', highlight: false });
+        saveState();
+        renderContactView();
+        const inputs = $$('.cb-item-input');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+
+      const bindCbMeta = (id, prop, isCheck = false) => {
+        $(id).addEventListener(isCheck ? 'change' : 'input', (e) => {
+          const entry = getContactEntry(runtime.cbDateKey);
+          entry[prop] = isCheck ? e.target.checked : e.target.value;
+          saveState();
+          $('cb-preview-board').innerHTML = buildContactBoardHTML(false);
+        });
+      };
+      bindCbMeta('cb-chk-duty', 'showDuty', true);
+      bindCbMeta('cb-input-duty', 'dutyText', false);
+      bindCbMeta('cb-chk-countdown', 'showCountdown', true);
+      bindCbMeta('cb-input-cd-title', 'countdownTitle', false);
+      bindCbMeta('cb-input-cd-date', 'countdownDate', false);
+      bindCbMeta('cb-chk-attendance', 'showAttendance', true);
+      $('cb-btn-edit-absent').addEventListener('click', openAttendanceModal);
+
+      $('cb-items-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.cb-item-input');
+        if (!inp) return;
+        const it = getContactEntry(runtime.cbDateKey).items.find(x => x.id === inp.dataset.cbItemInput);
+        if (it) {
+          it.text = inp.value;
+          saveState();
+          $('cb-preview-board').innerHTML = buildContactBoardHTML(false);
+        }
+      });
+      $('cb-items-list').addEventListener('click', (e) => {
+        const entry = getContactEntry(runtime.cbDateKey);
+        const hl = e.target.closest('.cb-item-hl-btn');
+        if (hl) {
+          const it = entry.items.find(x => x.id === hl.dataset.cbHl);
+          if (it) { it.highlight = !it.highlight; saveState(); renderContactView(); }
+          return;
+        }
+        const up = e.target.closest('.cb-item-up-btn');
+        if (up) {
+          const idx = Number(up.dataset.cbUp);
+          if (idx > 0) {
+            [entry.items[idx - 1], entry.items[idx]] = [entry.items[idx], entry.items[idx - 1]];
+            saveState();
+            renderContactView();
+          }
+          return;
+        }
+        const del = e.target.closest('.cb-item-del-btn');
+        if (del) {
+          entry.items = entry.items.filter(x => x.id !== del.dataset.cbDel);
+          saveState();
+          renderContactView();
+        }
+      });
+
+      $('fb-input-title').addEventListener('input', (e) => {
+        getCls().freeBoard.title = e.target.value;
+        saveState();
+        $('fb-preview-board').innerHTML = buildContactBoardHTML(false);
+      });
+      $('fb-input-content').addEventListener('input', (e) => {
+        getCls().freeBoard.content = e.target.value;
+        saveState();
+        $('fb-preview-board').innerHTML = buildContactBoardHTML(false);
+      });
+      $$('.fb-chalk-btn').forEach(b => b.addEventListener('click', () => {
+        getCls().freeBoard.color = b.dataset.chalk;
+        saveState();
+        renderContactView();
+      }));
+
+      // 聯絡簿投影覆蓋層
+      $('btn-cb-project').addEventListener('click', () => {
+        $('contact-proj-overlay').classList.remove('hidden');
+        renderContactProjOverlay();
+      });
+      $('cb-proj-exit').addEventListener('click', () => $('contact-proj-overlay').classList.add('hidden'));
+      $('cb-proj-prev').addEventListener('click', () => { runtime.cbDateKey = shiftDateKey(runtime.cbDateKey, -1); renderContactView(); });
+      $('cb-proj-next').addEventListener('click', () => { runtime.cbDateKey = shiftDateKey(runtime.cbDateKey, 1); renderContactView(); });
+      $('cb-proj-font-down').addEventListener('click', () => { state.ui.cbProjFont = Math.max(20, state.ui.cbProjFont - 4); saveState(); renderContactProjOverlay(); });
+      $('cb-proj-font-up').addEventListener('click', () => { state.ui.cbProjFont = Math.min(72, state.ui.cbProjFont + 4); saveState(); renderContactProjOverlay(); });
+      $('cb-proj-toggle-dir').addEventListener('click', () => { state.ui.cbVertical = !state.ui.cbVertical; saveState(); renderContactView(); });
+
+      // 模組 5：月考表
+      $('exam-title-inline').addEventListener('input', (e) => { getCls().exam.title = e.target.value; saveState(); });
+      $('exam-offset-minus').addEventListener('click', () => { getCls().exam.offsetMin = (getCls().exam.offsetMin || 0) - 1; saveState(); renderExamView(); });
+      $('exam-offset-plus').addEventListener('click', () => { getCls().exam.offsetMin = (getCls().exam.offsetMin || 0) + 1; saveState(); renderExamView(); });
+      $('exam-exit-sim-btn').addEventListener('click', () => { runtime.examSimSlotId = null; renderExamView(); });
+      $('exam-attendance-card').addEventListener('click', openAttendanceModal);
+
+      const openExamSlotModal = (slotId = null) => {
+        if (checkLock()) return;
+        runtime.editingExamSlotId = slotId;
+        const slot = slotId ? getCls().exam.slots.find(s => s.id === slotId) : null;
+        $('exam-slot-modal-title').textContent = slot ? '編輯考程節次' : '新增考程節次';
+        $('input-exam-subject').value = slot ? slot.subject : '';
+        $('input-exam-start').value = slot ? slot.start : '08:15';
+        $('input-exam-end').value = slot ? slot.end : '09:05';
+        $('input-exam-note').value = slot ? (slot.note || '') : '';
+        $('exam-slot-modal').classList.remove('hidden');
+      };
+      $('exam-btn-add-slot').addEventListener('click', () => openExamSlotModal(null));
+      $('btn-close-exam-slot').addEventListener('click', () => $('exam-slot-modal').classList.add('hidden'));
+      $('btn-cancel-exam-slot').addEventListener('click', () => $('exam-slot-modal').classList.add('hidden'));
+      $('btn-save-exam-slot').addEventListener('click', () => {
+        const subject = $('input-exam-subject').value.trim();
+        const start = $('input-exam-start').value;
+        const end = $('input-exam-end').value;
+        const note = $('input-exam-note').value.trim();
+        if (!subject || !start || !end) { showToast('請完整填寫科目與起訖時間', 'warn'); return; }
+        const cls = getCls();
+        if (runtime.editingExamSlotId) {
+          const s = cls.exam.slots.find(x => x.id === runtime.editingExamSlotId);
+          if (s) Object.assign(s, { subject, start, end, note });
+        } else {
+          cls.exam.slots.push({ id: uid('ex'), subject, start, end, note });
+        }
+        saveState();
+        $('exam-slot-modal').classList.add('hidden');
+        renderExamView();
+      });
+
+      $('exam-slots-list').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.exam-edit-slot-btn');
+        if (editBtn) { e.stopPropagation(); openExamSlotModal(editBtn.dataset.editSlot); return; }
+        const delBtn = e.target.closest('.exam-del-slot-btn');
+        if (delBtn) {
+          e.stopPropagation();
+          if (checkLock()) return;
+          const cls = getCls();
+          cls.exam.slots = cls.exam.slots.filter(s => s.id !== delBtn.dataset.delSlot);
+          if (runtime.examSimSlotId === delBtn.dataset.delSlot) runtime.examSimSlotId = null;
+          saveState();
+          renderExamView();
+          return;
+        }
+        const card = e.target.closest('.exam-slot-card');
+        if (card) {
+          runtime.examSimSlotId = card.dataset.simSlot;
+          runtime.examSimStartMs = Date.now();
+          playTone('pop');
+          renderExamView();
+        }
+      });
+
+      // 模組 6：座位加分
+      $('seat-mode-2d').addEventListener('click', () => { getCls().seats.mode3d = false; saveState(); renderSeatsView(); });
+      $('seat-mode-3d').addEventListener('click', () => { getCls().seats.mode3d = true; saveState(); renderSeatsView(); });
+      $('seat-3d-tilt-slider').addEventListener('input', (e) => {
+        getCls().seats.tiltDeg = Number(e.target.value);
+        $('seat-3d-stage').style.setProperty('--tilt-deg', `${e.target.value}deg`);
+        saveState();
+      });
+      $('seat-view-student').addEventListener('click', () => { getCls().seats.view = 'student'; saveState(); renderSeatsView(); });
+      $('seat-view-teacher').addEventListener('click', () => { getCls().seats.view = 'teacher'; saveState(); renderSeatsView(); });
+      $('seat-theme-select').addEventListener('change', (e) => { getCls().seats.theme = e.target.value; saveState(); renderSeatsView(); });
+      $('seat-cols-input').addEventListener('change', (e) => {
+        getCls().seats.cols = Math.max(3, Math.min(8, Number(e.target.value) || 6));
+        saveState(); renderSeatsView();
+      });
+      $('seat-rows-input').addEventListener('change', (e) => {
+        getCls().seats.rows = Math.max(3, Math.min(8, Number(e.target.value) || 4));
+        saveState(); renderSeatsView();
+      });
+      $('seat-hide-empty').addEventListener('change', (e) => { getCls().seats.hideEmpty = e.target.checked; saveState(); renderSeatsView(); });
+      $('seat-hide-bulletin').addEventListener('change', (e) => { getCls().seats.hideBulletin = e.target.checked; saveState(); renderSeatsView(); });
+
+      $('btn-seat-swap-mode').addEventListener('click', () => {
+        if (!runtime.seatSwapMode && checkLock()) return;
+        runtime.seatSwapMode = !runtime.seatSwapMode;
+        runtime.seatSwapFirstIdx = null;
+        if (runtime.seatSwapMode) showToast('🔀 調座模式：依序點擊兩個座位即可對調位置');
+        renderSeatsView();
+      });
+
+      $('seat-bulletin-bar').addEventListener('click', () => {
+        if (checkLock()) return;
+        $('input-bulletin-text').value = getCls().bulletin || '';
+        $('bulletin-modal').classList.remove('hidden');
+      });
+      $('btn-close-bulletin').addEventListener('click', () => $('bulletin-modal').classList.add('hidden'));
+      $('btn-cancel-bulletin').addEventListener('click', () => $('bulletin-modal').classList.add('hidden'));
+      $('btn-save-bulletin').addEventListener('click', () => {
+        getCls().bulletin = $('input-bulletin-text').value.trim();
+        saveState();
+        $('bulletin-modal').classList.add('hidden');
+        renderSeatsView();
+      });
+
+      $('seat-grid').addEventListener('click', (e) => {
+        const cell = e.target.closest('.seat-cell-btn');
+        if (!cell) return;
+        const idx = Number(cell.dataset.seatIdx);
+        const cls = getCls();
+
+        if (runtime.seatSwapMode) {
+          if (runtime.seatSwapFirstIdx === null) {
+            runtime.seatSwapFirstIdx = idx;
+            playTone('pop');
+          } else {
+            const first = runtime.seatSwapFirstIdx;
+            if (first !== idx) {
+              [cls.seats.grid[first], cls.seats.grid[idx]] = [cls.seats.grid[idx], cls.seats.grid[first]];
+              saveState();
+              playTone('plus');
+            }
+            runtime.seatSwapFirstIdx = null;
+          }
+          renderSeatsView();
+          return;
+        }
+
+        const no = Number(cell.dataset.seatNo);
+        if (!no) return;
+        if (runtime.selectedSeatNos.has(no)) runtime.selectedSeatNos.delete(no);
+        else runtime.selectedSeatNos.add(no);
+        playTone('pop');
+        renderSeatsView();
+      });
+
+      $('seat-btn-select-all').addEventListener('click', () => {
+        getCls().students.forEach(s => runtime.selectedSeatNos.add(s.no));
+        renderSeatsView();
+      });
+      $('seat-btn-clear-sel').addEventListener('click', () => {
+        runtime.selectedSeatNos.clear();
+        renderSeatsView();
+      });
+      $('seat-btn-draw-random').addEventListener('click', () => runSeatDraw('all', '#seat-grid'));
+      $('seat-btn-draw-only').addEventListener('click', () => runSeatDraw('only', '#seat-grid'));
+      $('seat-btn-draw-exclude').addEventListener('click', () => runSeatDraw('exclude', '#seat-grid'));
+
+      $('score-target-selected').addEventListener('click', () => { runtime.scoreTarget = 'selected'; updateSeatSelectionPanel(); });
+      $('score-target-unselected').addEventListener('click', () => { runtime.scoreTarget = 'unselected'; updateSeatSelectionPanel(); });
+      $$('.quick-score-btn').forEach(b => b.addEventListener('click', () => applySeatScore(Number(b.dataset.delta), '')));
+      $$('.reason-score-btn').forEach(b => b.addEventListener('click', () => applySeatScore(Number(b.dataset.delta), b.dataset.reason || '')));
+      $('seat-btn-undo').addEventListener('click', () => {
+        if (checkLock()) return;
+        const last = runtime.scoreUndoStack.pop();
+        if (!last || last.classId !== getCls().id) {
+          showToast('沒有可復原的加減分紀錄', 'warn');
+          return;
+        }
+        const cls = getCls();
+        last.nos.forEach(no => {
+          const s = cls.students.find(x => x.no === no);
+          if (s) s.score = (s.score || 0) - last.delta;
+        });
+        saveState();
+        playTone('pop');
+        showToast(`已復原上筆加減分（${last.nos.length} 人）`);
+        renderSeatsView();
+      });
+      $('seat-btn-leaderboard').addEventListener('click', openLeaderboardModal);
+
+      // 座位表投影覆蓋層
+      $('btn-seats-project').addEventListener('click', () => {
+        $('seats-proj-overlay').classList.remove('hidden');
+        renderSeatsProjOverlay();
+      });
+      $('sp-exit').addEventListener('click', () => $('seats-proj-overlay').classList.add('hidden'));
+      $('sp-font-down').addEventListener('click', () => { state.ui.spFontScale = Math.max(0.7, +(state.ui.spFontScale - 0.1).toFixed(2)); saveState(); renderSeatsProjOverlay(); });
+      $('sp-font-up').addEventListener('click', () => { state.ui.spFontScale = Math.min(1.5, +(state.ui.spFontScale + 0.1).toFixed(2)); saveState(); renderSeatsProjOverlay(); });
+      $('sp-toggle-view').addEventListener('click', () => {
+        const cls = getCls();
+        cls.seats.view = cls.seats.view === 'teacher' ? 'student' : 'teacher';
+        saveState();
+        renderSeatsProjOverlay();
+      });
+      $('sp-toggle-no').addEventListener('click', () => { state.ui.spShowNo = !state.ui.spShowNo; saveState(); renderSeatsProjOverlay(); });
+      $('sp-toggle-score').addEventListener('click', () => { state.ui.spShowScore = !state.ui.spShowScore; saveState(); renderSeatsProjOverlay(); });
+      $('sp-toggle-empty').addEventListener('click', () => { state.ui.spHideEmpty = !state.ui.spHideEmpty; saveState(); renderSeatsProjOverlay(); });
+      $('sp-palette-select').addEventListener('change', (e) => { state.ui.spPalette = e.target.value; saveState(); renderSeatsProjOverlay(); });
+      $('sp-btn-draw').addEventListener('click', () => runSeatDraw('all', '#seats-proj-grid'));
+
+      // 模組 7：個人加分牆
+      $('ps-filter-all').addEventListener('click', () => { state.ui.psFilter = 'all'; saveState(); renderPersonalView(); });
+      $('ps-filter-ready').addEventListener('click', () => { state.ui.psFilter = 'ready'; saveState(); renderPersonalView(); });
+      $('ps-sort-no').addEventListener('click', () => { state.ui.psSort = 'no'; saveState(); renderPersonalView(); });
+      $('ps-sort-score').addEventListener('click', () => { state.ui.psSort = 'score'; saveState(); renderPersonalView(); });
+
+      $('personal-cards-grid').addEventListener('click', (e) => {
+        const av = e.target.closest('.ps-avatar-btn');
+        if (av) { openAvatarModal(Number(av.dataset.avatarNo)); return; }
+
+        const sc = e.target.closest('.ps-score-btn');
+        if (sc) {
+          if (checkLock()) return;
+          const no = Number(sc.dataset.psNo);
+          const delta = Number(sc.dataset.psDelta);
+          const s = getCls().students.find(x => x.no === no);
+          if (s) {
+            s.score = (s.score || 0) + delta;
+            saveState();
+            playTone(delta >= 0 ? 'plus' : 'minus');
+            renderPersonalView();
+          }
+          return;
+        }
+
+        const goG = e.target.closest('.ps-go-gacha-btn');
+        if (goG) {
+          runtime.gachaSelectedStudentNo = Number(goG.dataset.psGachaNo);
+          state.ui.gachaMode = 'personal';
+          saveState();
+          switchTab('gacha');
+        }
+      });
+
+      // 貼圖／照片彈窗
+      $('btn-close-avatar-modal').addEventListener('click', () => $('avatar-modal').classList.add('hidden'));
+      $('btn-done-avatar-modal').addEventListener('click', () => $('avatar-modal').classList.add('hidden'));
+      $('avatar-sticker-grid').addEventListener('click', (e) => {
+        const b = e.target.closest('.avatar-sticker-btn');
+        if (!b) return;
+        const s = getCls().students.find(x => x.no === runtime.avatarStudentNo);
+        if (!s) return;
+        s.avatar = b.dataset.pickSticker;
+        s.photo = '';
+        saveState();
+        playTone('pop');
+        openAvatarModal(s.no);
+        renderPersonalView();
+      });
+      $('btn-avatar-remove-photo').addEventListener('click', () => {
+        const s = getCls().students.find(x => x.no === runtime.avatarStudentNo);
+        if (!s) return;
+        s.photo = '';
+        saveState();
+        renderAvatarPreview(s);
+        renderPersonalView();
+      });
+      $('input-avatar-file').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 128;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            const s = getCls().students.find(x => x.no === runtime.avatarStudentNo);
+            if (s) {
+              s.photo = dataUrl;
+              saveState();
+              renderAvatarPreview(s);
+              renderPersonalView();
+              showToast('照片已壓縮並套用！', 'success');
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // 模組 8：扭蛋機
+      $('gacha-tab-class').addEventListener('click', () => { state.ui.gachaMode = 'class'; saveState(); renderGachaView(); });
+      $('gacha-tab-personal').addEventListener('click', () => { state.ui.gachaMode = 'personal'; saveState(); renderGachaView(); });
+      $('gacha-coin-minus').addEventListener('click', () => {
+        if (checkLock()) return;
+        const g = getCls().gacha;
+        g.classCoins = Math.max(0, (g.classCoins || 0) - 1);
+        saveState(); playTone('pop'); renderGachaView();
+      });
+      $('gacha-coin-plus').addEventListener('click', () => {
+        if (checkLock()) return;
+        const g = getCls().gacha;
+        g.classCoins = (g.classCoins || 0) + 1;
+        saveState(); playTone('coin'); renderGachaView();
+      });
+      $('gacha-student-select').addEventListener('change', (e) => {
+        runtime.gachaSelectedStudentNo = Number(e.target.value);
+        renderGachaView();
+      });
+      $('gacha-quick-avatars').addEventListener('click', (e) => {
+        const pill = e.target.closest('.gacha-stu-pill');
+        if (!pill) return;
+        runtime.gachaSelectedStudentNo = Number(pill.dataset.gachaPickStu);
+        playTone('pop');
+        renderGachaView();
+      });
+      $('btn-gacha-spin').addEventListener('click', () => spinGacha(false));
+      $('gacha-knob').addEventListener('click', () => spinGacha(false));
+      $('btn-gacha-demo').addEventListener('click', () => spinGacha(true));
+      $('btn-close-gacha-result').addEventListener('click', () => $('gacha-result-modal').classList.add('hidden'));
+
+      $('gacha-rpanel-prizes').addEventListener('click', () => { state.ui.gachaRightTab = 'prizes'; saveState(); renderGachaView(); });
+      $('gacha-rpanel-history').addEventListener('click', () => { state.ui.gachaRightTab = 'history'; saveState(); renderGachaView(); });
+
+      const openPrizeModal = (prizeId = null) => {
+        if (checkLock()) return;
+        runtime.editingPrizeId = prizeId;
+        const pool = state.ui.gachaMode !== 'personal' ? getCls().gacha.classPrizes : getCls().gacha.personalPrizes;
+        const p = prizeId ? pool.find(x => x.id === prizeId) : null;
+        $('gacha-prize-modal-title').textContent = p ? '✏️ 編輯扭蛋獎品' : '🎁 新增扭蛋獎品';
+        $('input-prize-emoji').value = p ? (p.emoji || '🎁') : '🎁';
+        $('input-prize-name').value = p ? p.name : '';
+        $('input-prize-weight').value = p ? (p.weight || 20) : 20;
+        $('gacha-prize-modal').classList.remove('hidden');
+      };
+      $('btn-gacha-add-prize').addEventListener('click', () => openPrizeModal(null));
+      $('btn-close-gacha-prize').addEventListener('click', () => $('gacha-prize-modal').classList.add('hidden'));
+      $('btn-cancel-gacha-prize').addEventListener('click', () => $('gacha-prize-modal').classList.add('hidden'));
+      $('btn-save-gacha-prize').addEventListener('click', () => {
+        const name = $('input-prize-name').value.trim();
+        const emoji = $('input-prize-emoji').value.trim() || '🎁';
+        const weight = Math.max(1, Math.min(100, Number($('input-prize-weight').value) || 20));
+        if (!name) { showToast('請輸入獎品名稱', 'warn'); return; }
+        const pool = state.ui.gachaMode !== 'personal' ? getCls().gacha.classPrizes : getCls().gacha.personalPrizes;
+        if (runtime.editingPrizeId) {
+          const p = pool.find(x => x.id === runtime.editingPrizeId);
+          if (p) Object.assign(p, { name, emoji, weight });
+        } else {
+          pool.push({ id: uid('pz'), emoji, name, weight });
+        }
+        saveState();
+        $('gacha-prize-modal').classList.add('hidden');
+        renderGachaView();
+      });
+      $('gacha-prize-list').addEventListener('click', (e) => {
+        const ed = e.target.closest('.gacha-edit-prize-btn');
+        if (ed) { openPrizeModal(ed.dataset.editPrize); return; }
+        const del = e.target.closest('.gacha-del-prize-btn');
+        if (del) {
+          if (checkLock()) return;
+          const g = getCls().gacha;
+          if (state.ui.gachaMode !== 'personal') g.classPrizes = g.classPrizes.filter(p => p.id !== del.dataset.delPrize);
+          else g.personalPrizes = g.personalPrizes.filter(p => p.id !== del.dataset.delPrize);
+          saveState();
+          renderGachaView();
+        }
+      });
+
+      // 缺席彈窗事件
+      $('btn-close-attendance').addEventListener('click', () => $('attendance-modal').classList.add('hidden'));
+      $('btn-done-attendance').addEventListener('click', () => $('attendance-modal').classList.add('hidden'));
+      $('btn-attendance-all-present').addEventListener('click', () => {
+        getCls().absentNos = [];
+        saveState();
+        playTone('plus');
+        renderAttendanceModal();
+        renderCurrentTab();
+      });
+      $('attendance-student-grid').addEventListener('click', (e) => {
+        const b = e.target.closest('.att-stu-btn');
+        if (!b) return;
+        const no = Number(b.dataset.attNo);
+        const cls = getCls();
+        const idx = cls.absentNos.indexOf(no);
+        if (idx === -1) cls.absentNos.push(no);
+        else cls.absentNos.splice(idx, 1);
+        saveState();
+        playTone('pop');
+        renderAttendanceModal();
+        renderCurrentTab();
+      });
+
+      // 排行榜彈窗
+      $('btn-close-leaderboard').addEventListener('click', () => $('leaderboard-modal').classList.add('hidden'));
+      $('btn-done-leaderboard').addEventListener('click', () => $('leaderboard-modal').classList.add('hidden'));
+      $('btn-reset-all-scores').addEventListener('click', () => {
+        if (checkLock()) return;
+        if (!confirm('確定要將全班加分全部歸零嗎？')) return;
+        getCls().students.forEach(s => { s.score = 0; });
+        saveState();
+        openLeaderboardModal();
+        renderCurrentTab();
+      });
+
+      // 設定彈窗事件
+      $('btn-close-settings').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+      $('btn-done-settings').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+      $$('.settings-tab-btn').forEach(b => b.addEventListener('click', () => {
+        runtime.settingsTab = b.dataset.stab;
+        renderSettingsModal();
+      }));
+      $('set-btn-add-class').addEventListener('click', () => {
+        const name = $('set-new-class-name').value.trim();
+        if (!name) { showToast('請輸入班級名稱', 'warn'); return; }
+        const nc = makeDefaultClass(name, 24);
+        state.classes.push(nc);
+        state.currentClassId = nc.id;
+        $('set-new-class-name').value = '';
+        saveState();
+        showToast(`已新增並切換至 ${name}`, 'success');
+        renderSettingsModal();
+        renderCurrentTab();
+      });
+      $('set-btn-rename-class').addEventListener('click', () => {
+        const name = $('set-rename-class-input').value.trim();
+        if (!name) return;
+        getCls().name = name;
+        saveState();
+        showToast(`班級已更名為 ${name}`, 'success');
+        renderSettingsModal();
+        renderCurrentTab();
+      });
+      $('set-btn-delete-class').addEventListener('click', () => {
+        if (state.classes.length <= 1) { showToast('至少須保留一個班級！', 'warn'); return; }
+        const cls = getCls();
+        if (!confirm(`確定要刪除「${cls.name}」及該班所有紀錄嗎？`)) return;
+        state.classes = state.classes.filter(c => c.id !== cls.id);
+        state.currentClassId = state.classes[0].id;
+        saveState();
+        renderSettingsModal();
+        renderCurrentTab();
+      });
+      $('set-btn-gen-students').addEventListener('click', () => {
+        const n = Math.max(1, Math.min(50, Number($('set-quick-count').value) || 24));
+        const lines = [];
+        for (let i = 1; i <= n; i++) lines.push(`${i} ${i}號同學`);
+        $('set-roster-textarea').value = lines.join('\n');
+      });
+      $('set-btn-save-roster').addEventListener('click', () => {
+        const rawLines = $('set-roster-textarea').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (rawLines.length === 0) { showToast('名單不能為空', 'warn'); return; }
+        const cls = getCls();
+        const oldMap = new Map(cls.students.map(s => [s.no, s]));
+        const nextStudents = [];
+        const usedNos = new Set();
+        let autoNo = 1;
+        rawLines.forEach(line => {
+          const m = line.match(/^(\d+)[\s,，、.\t]+(.+)$/);
+          let no, name;
+          if (m) {
+            no = Number(m[1]);
+            name = m[2].trim();
+          } else {
+            while (usedNos.has(autoNo)) autoNo++;
+            no = autoNo++;
+            name = line;
+          }
+          if (usedNos.has(no)) return;
+          usedNos.add(no);
+          const prev = oldMap.get(no);
+          nextStudents.push({
+            no,
+            name,
+            score: prev ? (prev.score || 0) : 0,
+            avatar: prev ? prev.avatar : CUTE_STICKERS[(no - 1) % CUTE_STICKERS.length],
+            photo: prev ? (prev.photo || '') : ''
+          });
+        });
+        nextStudents.sort((a, b) => a.no - b.no);
+        cls.students = nextStudents;
+        // Adjust seat grid rows if needed so everyone fits
+        if (cls.seats.cols * cls.seats.rows < nextStudents.length) {
+          cls.seats.rows = Math.min(8, Math.ceil(nextStudents.length / cls.seats.cols));
+        }
+        ensureSeatGridSize(cls);
+        saveState();
+        playTone('plus');
+        showToast(`名單已更新（共 ${nextStudents.length} 位學生）`, 'success');
+        renderCurrentTab();
+      });
+
+      $('set-schedule-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.sch-input');
+        if (!inp) return;
+        const idx = Number(inp.dataset.schIdx);
+        if (state.schedule[idx]) state.schedule[idx][inp.dataset.schField] = inp.value;
+      });
+      $('set-schedule-list').addEventListener('click', (e) => {
+        const del = e.target.closest('.sch-del-btn');
+        if (!del) return;
+        state.schedule.splice(Number(del.dataset.schDel), 1);
+        renderSettingsModal();
+      });
+      $('set-btn-add-period').addEventListener('click', () => {
+        state.schedule.push({ name: '新時段', start: '16:10', end: '16:55' });
+        renderSettingsModal();
+      });
+      $('set-btn-reset-schedule').addEventListener('click', () => {
+        state.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+        saveState();
+        renderSettingsModal();
+        tickClock();
+        showToast('已還原國中預設作息表');
+      });
+      $('set-btn-save-schedule').addEventListener('click', () => {
+        saveState();
+        tickClock();
+        playTone('plus');
+        showToast('作息時間表已儲存！', 'success');
+      });
+      $('set-btn-save-exam-rules').addEventListener('click', () => {
+        getCls().exam.rules = $('set-exam-rules-textarea').value;
+        saveState();
+        playTone('plus');
+        showToast('段考須知已儲存！', 'success');
+        if (state.activeTab === 'exam') renderExamView();
+      });
+
+      $('set-btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `classroom-tv-backup-${dateToKey(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('備份檔已開始下載！', 'success');
+      });
+      $('set-input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.classes) || parsed.classes.length === 0) {
+              throw new Error('格式錯誤');
+            }
+            state = parsed;
+            saveState();
+            showToast('還原成功！', 'success');
+            renderSettingsModal();
+            switchTab(state.activeTab || 'clock');
+          } catch (_) {
+            showToast('匯入失敗：不是有效的備份檔', 'danger');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      $('set-btn-factory-reset').addEventListener('click', () => {
+        if (!confirm('確定要清除全部資料並恢復系統預設值嗎？此動作無法復原。')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = createDefaultState();
+        saveState();
+        $('settings-modal').classList.add('hidden');
+        switchTab('clock');
+        showToast('已恢復出廠預設值');
+      });
+
+      // ESC 鍵關閉彈窗或投影
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        ['task-modal', 'avatar-modal', 'hw-checklist-modal', 'settings-modal', 'attendance-modal', 'leaderboard-modal', 'gacha-result-modal', 'bulletin-modal', 'exam-slot-modal', 'gacha-prize-modal', 'contact-proj-overlay', 'seats-proj-overlay'].forEach(id => {
+          const el = $(id);
+          if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+        });
+      });
+    }
+
+    // ==================== 啟動初始化 ====================
+    bindAllEvents();
+    switchTab(state.activeTab || 'clock');
+    tickClock();
+    setInterval(tickClock, 1000);
+  })();
+  </script>
+</body>
+</html>
