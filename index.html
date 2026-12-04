@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>班級經營互動大螢幕系統</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #FDF8F0;
+      --bg-header: #234736;
+      --text-main: #2B241D;
+      --border-soft: #E8DEC8;
+    }
+    body {
+      font-family: 'Noto Sans TC', 'Zen Maru Gothic', 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-rounded { font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* 極簡投影模式 */
+    body.minimal-mode #top-bar {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body.minimal-mode #bottom-dock-wrapper {
+      transform: translate(-50%, 140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.minimal-mode .hide-in-minimal {
+      opacity: 0;
+      max-height: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    body.minimal-mode .clock-scale-target { transform: scale(1.22); }
+    body.minimal-mode .reminder-scale-target { transform: scale(1.1); }
+
+    /* 可收摺底部工具列 */
+    #bottom-dock-wrapper {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    body.dock-collapsed #bottom-dock-wrapper {
+      transform: translate(-50%, calc(100% - 34px));
+    }
+    body.dock-collapsed .stage-pad {
+      padding-bottom: 2.75rem !important;
+    }
+    #top-bar, .hide-in-minimal, .clock-scale-target, .reminder-scale-target, .stage-pad {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 木框黑板 */
+    .chalkboard-frame {
+      background: radial-gradient(circle at 30% 25%, #2b5440 0%, #234736 55%, #1c3a2c 100%);
+      border: 10px solid #7c4d2b;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35), 0 10px 25px rgba(0, 0, 0, 0.22);
+      color: #f4f7f2;
+    }
+    @media (max-width: 640px) { .chalkboard-frame { border-width: 6px; } }
+
+    /* 長按 1 秒復原進度條 */
+    .longpress-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 5px;
+      width: 0%;
+      background: #4ade80;
+      border-radius: 999px;
+      transition: none;
+    }
+    .longpress-active .longpress-bar {
+      width: 100%;
+      transition: width 0.9s linear;
+    }
+
+    /* 聯絡簿直書與高亮 */
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 0.12em;
+    }
+    .cb-item-highlight {
+      background-color: rgba(250, 204, 21, 0.28);
+      border-radius: 0.75rem;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.75);
+    }
+
+    /* 5 款教室佈景主題（已修復：合併紋理與底層漸層避免覆蓋） */
+    .seat-bg-classroom {
+      background-color: #f5ebd6;
+      background-image:
+        linear-gradient(to right, rgba(160, 130, 90, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(160, 130, 90, 0.12) 1px, transparent 1px),
+        linear-gradient(180deg, #f5ebd6 0%, #e7d5b5 100%);
+      background-size: 36px 36px, 36px 36px, 100% 100%;
+      color: #2b241d;
+    }
+    .seat-bg-ocean {
+      background-color: #0369a1;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(186, 230, 253, 0.22) 0%, transparent 25%),
+        radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.22) 0%, transparent 30%),
+        linear-gradient(180deg, #0284c7 0%, #0369a1 45%, #0c4a6e 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%;
+      color: #f0f9ff;
+    }
+    .seat-bg-courtyard {
+      background-color: #fed7aa;
+      background-image:
+        linear-gradient(to right, rgba(154, 52, 18, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(154, 52, 18, 0.14) 1px, transparent 1px),
+        linear-gradient(180deg, #fef3c7 0%, #fed7aa 55%, #ea580c 100%);
+      background-size: 40px 26px, 40px 26px, 100% 100%;
+      color: #431407;
+    }
+    .seat-bg-moon {
+      background-color: #0f172a;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+        radial-gradient(rgba(148, 163, 184, 0.16) 14px, transparent 15px),
+        radial-gradient(circle at 50% 10%, #1e293b 0%, #0f172a 48%, #334155 100%);
+      background-size: 90px 90px, 140px 140px, 100% 100%;
+      color: #f8fafc;
+    }
+    .seat-bg-airport {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 36%, #94a3b8 37%, #64748b 100%);
+      color: #0f172a;
+    }
+
+    /* 3D 立體教室空間 */
+    .classroom-3d-viewport {
+      perspective: 1150px;
+      perspective-origin: 50% 42%;
+    }
+    .classroom-3d-stage {
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .classroom-3d-stage.is-3d {
+      transform: rotateX(var(--tilt-deg, 26deg)) scale(0.95);
+    }
+    .desk-3d-card {
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .is-3d .desk-3d-card {
+      box-shadow: 0 7px 0 rgba(120, 90, 55, 0.65), 0 13px 18px rgba(0, 0, 0, 0.28);
+      transform: translateZ(10px);
+    }
+    .is-3d .desk-3d-card:hover {
+      transform: translateZ(18px) translateY(-3px);
+    }
+    .is-3d .desk-3d-card.seat-selected {
+      box-shadow: 0 7px 0 #a16207, 0 0 0 4px rgba(250, 204, 21, 0.7), 0 15px 22px rgba(0, 0, 0, 0.32);
+    }
+    .seat-spotlight {
+      box-shadow: 0 0 0 5px #facc15, 0 0 28px rgba(250, 204, 21, 0.95) !important;
+      transform: scale(1.07) translateZ(24px) !important;
+      z-index: 20;
+    }
+
+    /* 扭蛋機動畫 */
+    @keyframes gachaShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, -3px) rotate(-3deg); }
+      40% { transform: translate(4px, 2px) rotate(3deg); }
+      60% { transform: translate(-3px, 3px) rotate(-2deg); }
+      80% { transform: translate(3px, -2px) rotate(2deg); }
+    }
+    .gacha-shaking { animation: gachaShake 0.45s ease-in-out infinite; }
+    @keyframes knobSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .knob-spinning { transform-origin: 150px 248px; animation: knobSpin 0.6s ease-in-out; }
+    @keyframes ballDrop {
+      0% { transform: translateY(-25px) scale(0.5); opacity: 0; }
+      60% { transform: translateY(4px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .ball-dropping { animation: ballDrop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes gentlePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.0); }
+      50% { box-shadow: 0 0 0 16px rgba(234, 88, 12, 0.28); }
+    }
+    .timer-finished-pulse { animation: gentlePulse 1.4s infinite ease-in-out; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(120, 130, 125, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- ==================== 頂部狀態列 ==================== -->
+  <header id="top-bar" class="bg-[#234736] text-white px-3 md:px-5 py-2 flex items-center justify-between gap-2 shadow-md z-30 shrink-0">
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="hidden sm:flex items-center gap-2 bg-black/25 px-3 py-1.5 rounded-xl border border-white/10 text-xs md:text-sm font-bold">
+        <span id="header-date-time" class="tabular-nums text-emerald-100">--/-- --:--</span>
+        <span class="opacity-40">|</span>
+        <span id="header-period-badge" class="text-amber-300">讀取中</span>
+      </div>
+
+      <div class="relative flex items-center">
+        <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
+        <select id="class-selector" aria-label="切換班級"
+          class="bg-white/15 hover:bg-white/25 text-white font-black text-sm md:text-base pl-8 pr-6 py-1.5 rounded-xl border border-white/20 focus:outline-none cursor-pointer transition"></select>
+      </div>
+
+      <button id="btn-open-settings" class="flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 md:px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
+        <span>⚙️</span><span class="hidden md:inline">班級設定</span>
+      </button>
+
+      <button id="header-attendance-btn" class="flex items-center gap-1 bg-emerald-900/60 hover:bg-emerald-800/80 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-emerald-400/25 text-emerald-100 transition active:scale-95" title="點擊勾選缺席座號">
+        <span>👥</span><span>出席</span><span id="header-attendance-text" class="tabular-nums text-amber-300 font-black">24/24</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-1.5 md:gap-2">
+      <button id="btn-toggle-lock" class="flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="鎖定後禁止學生誤改設定">
+        <span id="lock-icon">🔓</span><span id="lock-label" class="hidden sm:inline">未鎖定</span>
+      </button>
+      <button id="btn-toggle-sound" class="flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
+        <span id="sound-icon">🔊</span><span id="sound-label" class="hidden sm:inline">音效開</span>
+      </button>
+      <button id="btn-fullscreen" class="flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
+        <span>⛶</span><span class="hidden lg:inline">全螢幕</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 中央主畫面區 ==================== -->
+  <main id="main-stage" class="flex-1 relative overflow-hidden flex flex-col">
+
+    <!-- 模組 1：大時鐘 -->
+    <section id="view-clock" class="stage-pad w-full h-full flex flex-col items-center justify-center px-4 md:px-10 pb-24 pt-3 overflow-hidden">
+      <div class="w-full max-w-5xl flex flex-col items-center justify-center gap-4">
+        <div class="hide-in-minimal bg-[#EFE6D5] p-1.5 rounded-2xl inline-flex items-center gap-1 shadow-inner">
+          <button id="mode-btn-clock" class="px-5 py-2 rounded-xl text-sm md:text-base font-black transition shadow-sm bg-[#234736] text-white">🕒 數位時鐘</button>
+          <button id="mode-btn-timer" class="px-5 py-2 rounded-xl text-sm md:text-base font-black transition text-slate-600 hover:text-slate-900">⏳ 倒數計時</button>
+        </div>
+
+        <div class="clock-scale-target flex flex-col items-center text-center w-full">
+          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-lg md:text-2xl font-bold text-[#6E6256] mb-1">
+            <span id="display-date">--月--日 星期-</span>
+            <span class="opacity-40">•</span>
+            <span id="display-class-info" class="text-[#2D6A4F] font-black">702班</span>
+            <span class="opacity-40">•</span>
+            <span id="display-period-sub">作息讀取中</span>
+          </div>
+
+          <div id="panel-digital-clock" class="flex flex-col items-center w-full">
+            <div class="flex items-baseline justify-center leading-none tabular-nums">
+              <span id="clock-hm" class="text-[5.2rem] sm:text-[7.5rem] md:text-[10rem] lg:text-[11.5rem] font-black tracking-tight text-[#2B241D]">00:00</span>
+              <span id="clock-s" class="text-3xl sm:text-5xl md:text-6xl font-bold text-[#6E6256] ml-2 md:ml-4">:00</span>
+            </div>
+            <div class="w-full max-w-xl mt-3">
+              <div class="flex justify-between text-xs md:text-sm font-bold text-[#6E6256] mb-1.5 px-1">
+                <span id="progress-left-label">目前進度</span>
+                <span id="progress-right-label">--</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-[#E8DEC8] overflow-hidden">
+                <div id="period-progress-bar" class="h-full rounded-full bg-[#2D6A4F] transition-all duration-1000" style="width: 40%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-countdown-timer" class="hidden flex-col items-center w-full">
+            <div id="timer-display-card" class="px-8 py-2 rounded-3xl transition">
+              <div id="timer-display" class="text-[5.2rem] sm:text-[7.5rem] md:text-[10rem] lg:text-[11.5rem] font-black tracking-tight leading-none tabular-nums text-[#2B241D]">05:00</div>
+            </div>
+            <div class="hide-in-minimal flex flex-wrap items-center justify-center gap-2.5 mt-4">
+              <button id="btn-timer-start" class="px-7 py-2.5 rounded-2xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-lg shadow-md transition active:scale-95">▶ 開始倒數</button>
+              <button id="btn-timer-reset" class="px-5 py-2.5 rounded-2xl bg-white border border-slate-300 font-bold text-lg shadow-sm hover:bg-slate-50 transition active:scale-95">↺ 重設</button>
+            </div>
+            <div class="hide-in-minimal flex flex-wrap items-center justify-center gap-2 mt-3">
+              <button data-mins="5" class="timer-preset px-3.5 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] font-bold text-sm md:text-base">5 分</button>
+              <button data-mins="10" class="timer-preset px-3.5 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] font-bold text-sm md:text-base">10 分</button>
+              <button data-mins="15" class="timer-preset px-3.5 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] font-bold text-sm md:text-base">15 分</button>
+              <button data-mins="30" class="timer-preset px-3.5 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] font-bold text-sm md:text-base">30 分</button>
+              <button data-mins="45" class="timer-preset px-3.5 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] font-bold text-sm md:text-base">45 分</button>
+              <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-xl px-2.5 py-1">
+                <input id="custom-timer-mins" type="number" min="1" max="120" placeholder="自訂" class="w-14 bg-transparent text-center font-bold text-sm focus:outline-none" />
+                <button id="btn-apply-custom-timer" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#234736] text-white">套用</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reminder-scale-target w-full max-w-3xl mt-1">
+          <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl px-6 py-4 shadow-sm text-center">
+            <div class="text-xs font-bold text-[#6E6256] mb-1 hide-in-minimal">📌 課堂大字提醒（點擊文字可直接編輯）</div>
+            <input id="reminder-input" type="text"
+              class="w-full bg-transparent text-center text-2xl sm:text-3xl md:text-4xl font-black text-[#2B241D] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 rounded-xl px-2 py-1" />
+          </div>
+          <div class="hide-in-minimal flex flex-wrap items-center justify-center gap-2 mt-3">
+            <button class="reminder-tag px-3.5 py-1.5 rounded-full bg-[#EFE6D5] hover:bg-[#e5d8c0] text-sm font-bold">☀️ 早自習，請安靜閱讀</button>
+            <button class="reminder-tag px-3.5 py-1.5 rounded-full bg-[#EFE6D5] hover:bg-[#e5d8c0] text-sm font-bold">🔔 下課休息，注意安全</button>
+            <button class="reminder-tag px-3.5 py-1.5 rounded-full bg-[#EFE6D5] hover:bg-[#e5d8c0] text-sm font-bold">💤 午休時間，請趴下休息</button>
+            <button class="reminder-tag px-3.5 py-1.5 rounded-full bg-[#EFE6D5] hover:bg-[#e5d8c0] text-sm font-bold">🧹 打掃時間，確實完成</button>
+            <button class="reminder-tag px-3.5 py-1.5 rounded-full bg-[#EFE6D5] hover:bg-[#e5d8c0] text-sm font-bold">📝 準備考試，桌面淨空</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-minimal-sync fixed left-4 bottom-4 z-40 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/95 border border-slate-300 shadow-md font-bold text-sm md:text-base transition hover:scale-105 active:scale-95">
+        <span class="minimal-sync-icon">↙️</span><span class="minimal-sync-label">收起按鈕</span>
+      </button>
+    </section>
+
+    <!-- 模組 2：任務完成區 -->
+    <section id="view-tasks" class="stage-pad hidden w-full h-full flex-col px-4 md:px-7 pt-4 pb-24 overflow-y-auto custom-scroll">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 shrink-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl md:text-3xl font-black font-rounded flex items-center gap-2">
+            <span>📋</span><span class="bg-amber-300/75 px-3 py-0.5 rounded-xl">任務完成區</span>
+          </h2>
+          <div class="bg-white border-2 border-dashed border-amber-400 px-4 py-1.5 rounded-full text-sm md:text-base font-bold shadow-sm">
+            ✅ 完成任務，點一下自己的座號 👇
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-tasks-go-gacha" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-rose-400 text-white font-black text-sm shadow-sm hover:opacity-95 transition active:scale-95">
+            🎰 全班扭蛋幣：<span id="tasks-gacha-coin-badge" class="tabular-nums">3 / 5</span>
+          </button>
+          <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex items-center text-xs md:text-sm font-bold">
+            <button id="task-mode-no" class="px-3 py-1.5 rounded-lg transition">只顯示座號</button>
+            <button id="task-mode-name" class="px-3 py-1.5 rounded-lg transition">座號和名字</button>
+          </div>
+          <button id="btn-add-task" class="px-4 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-bold text-sm shadow-sm transition active:scale-95">＋ 新增任務</button>
+          <button id="btn-reset-all-tasks" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 font-bold text-sm transition active:scale-95">↺ 全部重置</button>
+        </div>
+      </div>
+
+      <div id="tasks-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 pb-4"></div>
+    </section>
+
+    <!-- 模組 3：缺交與訂正作業區 -->
+    <section id="view-homeworks" class="stage-pad hidden w-full h-full flex-col px-3 md:px-6 pt-3 pb-24 overflow-hidden">
+      <div class="chalkboard-frame w-full h-full rounded-3xl p-4 md:p-6 flex flex-col overflow-hidden relative">
+        <!-- 總覽模式 -->
+        <div id="hw-overview-mode" class="w-full h-full flex flex-col overflow-hidden">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/15 shrink-0">
+            <div>
+              <div class="flex flex-wrap items-baseline gap-3">
+                <h2 class="text-3xl md:text-4xl font-black text-white">作業繳交情況</h2>
+                <span id="hw-overview-date" class="text-lg font-bold text-emerald-200"></span>
+                <span id="hw-overview-class" class="text-lg font-bold text-amber-300"></span>
+              </div>
+              <p class="text-sm text-emerald-100/75 mt-1">交了就點那份作業，放大後再點自己的號碼。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="bg-black/30 p-1 rounded-xl inline-flex items-center text-xs md:text-sm font-bold border border-white/15">
+                <button class="hw-display-no px-3 py-1.5 rounded-lg transition">✓ 只顯示座號</button>
+                <button class="hw-display-name px-3 py-1.5 rounded-lg transition">座號和名字</button>
+              </div>
+              <button class="hw-toggle-click-btn flex items-center gap-2 bg-emerald-50 text-emerald-950 px-3 py-1.5 rounded-xl text-xs md:text-sm font-black shadow-sm">
+                <span>點號碼標完成</span>
+                <span class="hw-click-pill w-9 h-5 rounded-full bg-emerald-600 relative inline-flex items-center transition">
+                  <span class="hw-click-knob w-4 h-4 rounded-full bg-white shadow transform translate-x-4 transition"></span>
+                </span>
+              </button>
+              <button id="btn-open-hw-checklist" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm shadow">☰ 從名單檢查</button>
+              <button id="btn-add-hw-quick" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm">＋ 新增作業</button>
+            </div>
+          </div>
+          <div id="hw-overview-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 overflow-y-auto custom-scroll flex-1 content-start"></div>
+        </div>
+
+        <!-- 放大投影模式 -->
+        <div id="hw-zoom-mode" class="hidden w-full h-full flex-col overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/15 shrink-0">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 id="hw-zoom-title" class="text-3xl md:text-5xl font-black text-white">作業名稱</h2>
+              <select id="hw-zoom-switcher" class="bg-black/35 text-amber-200 font-bold text-sm md:text-base px-3 py-1.5 rounded-xl border border-white/20 cursor-pointer"></select>
+              <span id="hw-zoom-meta" class="text-base font-bold text-emerald-200/85"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="bg-black/30 p-1 rounded-xl inline-flex items-center text-xs md:text-sm font-bold border border-white/15">
+                <button class="hw-display-no px-3 py-1.5 rounded-lg transition">✓ 只顯示座號</button>
+                <button class="hw-display-name px-3 py-1.5 rounded-lg transition">座號和名字</button>
+              </div>
+              <button class="hw-toggle-click-btn flex items-center gap-2 bg-emerald-50 text-emerald-950 px-3 py-1.5 rounded-xl text-xs md:text-sm font-black shadow-sm">
+                <span>點號碼標完成</span>
+                <span class="hw-click-pill w-9 h-5 rounded-full bg-emerald-600 relative inline-flex items-center transition">
+                  <span class="hw-click-knob w-4 h-4 rounded-full bg-white shadow transform translate-x-4 transition"></span>
+                </span>
+              </button>
+              <button id="btn-zoom-to-checklist" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm">☰ 從名單檢查</button>
+              <button id="btn-zoom-back-top" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm">← 返回總覽</button>
+            </div>
+          </div>
+          <p class="text-sm md:text-base text-emerald-100/80 py-2.5 shrink-0">交了就點自己的號碼；點錯了，按住劃掉的號碼 1 秒就會回來。</p>
+          <div class="flex-1 overflow-y-auto custom-scroll space-y-8 pr-2 pb-14">
+            <div class="space-y-4">
+              <h3 id="hw-zoom-missing-title" class="text-2xl md:text-3xl font-black text-[#f89b7a]"></h3>
+              <div id="hw-zoom-missing-list" class="flex flex-wrap gap-x-6 gap-y-4 items-center"></div>
+            </div>
+            <div class="space-y-4 pt-3 border-t border-white/10">
+              <h3 id="hw-zoom-corr-title" class="text-2xl md:text-3xl font-black text-[#f6d04d]"></h3>
+              <div id="hw-zoom-corr-list" class="flex flex-wrap gap-x-6 gap-y-4 items-center"></div>
+            </div>
+          </div>
+          <button id="btn-zoom-back-bottom" class="absolute right-5 bottom-5 px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-base shadow-lg">關閉 / 返回總覽</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 4：聯絡簿與黑板區 -->
+    <section id="view-contact" class="stage-pad hidden w-full h-full flex-col px-3 md:px-6 pt-3 pb-24 overflow-hidden">
+      <div class="w-full h-full bg-white border border-[#E8DEC8] rounded-3xl shadow-sm flex flex-col overflow-hidden">
+        <div class="px-4 md:px-6 py-3 bg-[#FBF7F0] border-b border-[#E8DEC8] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-lg text-[#234736]">📒 黑板與聯絡簿</span>
+            <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs md:text-sm font-black">
+              <button id="cb-subtab-book" class="px-3.5 py-1.5 rounded-lg transition">✓ 聯絡簿</button>
+              <button id="cb-subtab-free" class="px-3.5 py-1.5 rounded-lg transition">自由書寫</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="cb-dir-group" class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-bold">
+              <button id="cb-dir-h" class="px-3 py-1 rounded-lg transition">橫書</button>
+              <button id="cb-dir-v" class="px-3 py-1 rounded-lg transition">直書</button>
+            </div>
+            <button id="btn-cb-project" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm shadow transition active:scale-95">📺 投影大字版</button>
+          </div>
+        </div>
+
+        <div id="cb-panel-book" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 md:p-5 overflow-hidden">
+          <div class="lg:col-span-7 flex flex-col gap-3 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 shrink-0">
+              <div class="flex items-center gap-1.5">
+                <button id="cb-prev-day" class="px-2.5 py-1 rounded-lg bg-white border font-bold text-xs hover:bg-slate-100">◀ 前一天</button>
+                <input id="cb-date-picker" type="date" class="px-2 py-1 rounded-lg border font-bold text-xs bg-white" />
+                <button id="cb-next-day" class="px-2.5 py-1 rounded-lg bg-white border font-bold text-xs hover:bg-slate-100">後一天 ▶</button>
+                <button id="cb-today-btn" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-xs">今天</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="cb-btn-copy-prev" class="px-3 py-1 rounded-lg bg-white border border-slate-300 font-bold text-xs hover:bg-amber-50">📋 複製前一天</button>
+                <button id="cb-btn-add-item" class="px-3 py-1 rounded-lg bg-[#234736] text-white font-bold text-xs">＋ 新增項目</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-amber-50/70 border border-amber-200 rounded-2xl px-3.5 py-2 text-xs font-bold shrink-0">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="cb-chk-duty" type="checkbox" class="accent-emerald-700 w-4 h-4" />
+                <span>值日生：</span>
+                <input id="cb-input-duty" type="text" class="w-32 px-2 py-0.5 rounded-lg border bg-white font-bold" />
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="cb-chk-countdown" type="checkbox" class="accent-emerald-700 w-4 h-4" />
+                <span>倒數：</span>
+                <input id="cb-input-cd-title" type="text" class="w-20 px-1.5 py-0.5 rounded-lg border bg-white font-bold" />
+                <input id="cb-input-cd-date" type="date" class="px-1.5 py-0.5 rounded-lg border bg-white font-bold" />
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="cb-chk-attendance" type="checkbox" class="accent-emerald-700 w-4 h-4" />
+                <span>應到/實到</span>
+                <button id="cb-btn-edit-absent" class="px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">點選缺席</button>
+              </label>
+            </div>
+
+            <div id="cb-items-list" class="space-y-2 overflow-y-auto custom-scroll flex-1 pr-1"></div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col overflow-hidden">
+            <div class="text-xs font-black text-slate-500 mb-1.5 flex justify-between">
+              <span>📺 黑板即時預覽</span>
+              <span class="text-emerald-700">支援投影大字版</span>
+            </div>
+            <div id="cb-preview-board" class="chalkboard-frame flex-1 rounded-2xl p-4 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+
+        <div id="cb-panel-free" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 md:p-5 overflow-hidden">
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div>
+              <label class="text-xs font-black text-slate-500">公告標題</label>
+              <input id="fb-input-title" type="text" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-black text-base" />
+            </div>
+            <div class="flex-1 flex flex-col">
+              <label class="text-xs font-black text-slate-500">公告內容</label>
+              <textarea id="fb-input-content" class="w-full flex-1 mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm resize-none"></textarea>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-slate-500">粉筆顏色：</span>
+              <button data-chalk="white" class="fb-chalk-btn w-7 h-7 rounded-full bg-white border-2 border-slate-400"></button>
+              <button data-chalk="yellow" class="fb-chalk-btn w-7 h-7 rounded-full bg-amber-300 border-2 border-amber-500"></button>
+              <button data-chalk="pink" class="fb-chalk-btn w-7 h-7 rounded-full bg-pink-300 border-2 border-pink-500"></button>
+              <button data-chalk="sky" class="fb-chalk-btn w-7 h-7 rounded-full bg-sky-300 border-2 border-sky-500"></button>
+            </div>
+          </div>
+          <div id="fb-preview-board" class="lg:col-span-7 chalkboard-frame rounded-2xl p-6 overflow-y-auto custom-scroll flex flex-col justify-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 5：月考／段考時間表 -->
+    <section id="view-exam" class="stage-pad hidden w-full h-full flex-col px-3 md:px-6 pt-3 pb-24 overflow-hidden">
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
+        <div class="lg:col-span-8 chalkboard-frame rounded-3xl p-5 md:p-7 flex flex-col justify-between overflow-hidden relative">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <input id="exam-title-inline" type="text" class="bg-transparent text-xl md:text-2xl font-black text-amber-300 focus:outline-none focus:bg-white/10 rounded-lg px-2 py-0.5 flex-1 min-w-[200px]" />
+            <div class="flex items-center gap-1.5 text-xs font-bold">
+              <span class="text-emerald-200">時間校正</span>
+              <button id="exam-offset-minus" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">-1分</button>
+              <span id="exam-offset-label" class="px-2 tabular-nums text-amber-200">0分</span>
+              <button id="exam-offset-plus" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">+1分</button>
+              <button id="exam-exit-sim-btn" class="hidden px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-black">結束模擬</button>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-3">
+            <div id="exam-live-badge" class="px-4 py-1 rounded-full bg-white/15 text-emerald-200 font-black text-sm md:text-base mb-2">目前狀態</div>
+            <div id="exam-live-subject" class="text-5xl md:text-7xl font-black text-white tracking-wide">國文</div>
+            <div id="exam-live-range" class="text-lg md:text-2xl font-bold text-emerald-200 mt-1 tabular-nums">08:15 ～ 09:05</div>
+            <div id="exam-live-countdown" class="text-6xl sm:text-7xl md:text-8xl font-black tabular-nums text-white mt-3 leading-none">45:00</div>
+            <div id="exam-live-note" class="text-base md:text-lg font-bold text-amber-200/90 mt-3"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-white/15 items-center">
+            <button id="exam-attendance-card" class="md:col-span-7 bg-black/25 hover:bg-black/35 border border-white/15 rounded-2xl p-3 text-left transition">
+              <div class="flex items-center gap-4 text-base md:text-lg font-black">
+                <span>應到 <strong id="exam-total-cnt" class="text-emerald-300 tabular-nums">24</strong></span>
+                <span>實到 <strong id="exam-present-cnt" class="text-amber-300 tabular-nums">24</strong></span>
+                <span>缺考 <strong id="exam-absent-cnt" class="text-rose-300 tabular-nums">0</strong></span>
+              </div>
+              <div id="exam-absent-list" class="text-xs md:text-sm text-rose-200 font-bold mt-1">缺考座號：無（點擊可編輯）</div>
+            </button>
+            <div id="exam-rules-box" class="md:col-span-5 text-xs text-emerald-100/80 whitespace-pre-line bg-black/20 rounded-2xl p-3"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white border border-[#E8DEC8] rounded-3xl p-4 flex flex-col overflow-hidden shadow-sm">
+          <div class="flex items-center justify-between pb-2.5 border-b border-slate-200 mb-3 shrink-0">
+            <h3 class="font-black text-base text-[#234736]">📅 考程列表（點擊模擬）</h3>
+            <button id="exam-btn-add-slot" class="px-3 py-1.5 rounded-xl bg-[#234736] text-white font-bold text-xs">＋ 新增節次</button>
+          </div>
+          <div id="exam-slots-list" class="space-y-2.5 overflow-y-auto custom-scroll flex-1 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 6：座位加分（投影大字版 ＋ 2D/3D 立體空間 ＋ 5 主題 ＋ 多選反選加分） -->
+    <section id="view-seats" class="stage-pad hidden w-full h-full flex-col px-3 md:px-5 pt-2.5 pb-24 overflow-hidden">
+      <div class="bg-white border border-[#E8DEC8] rounded-2xl px-3 py-2 mb-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-seats-project" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs md:text-sm shadow transition active:scale-95">
+            📺 投影大字版
+          </button>
+
+          <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-black">
+            <button id="seat-mode-2d" class="px-2.5 py-1 rounded-lg transition">2D 平面</button>
+            <button id="seat-mode-3d" class="px-2.5 py-1 rounded-lg transition">🧊 3D 立體空間</button>
+          </div>
+
+          <div id="seat-3d-tilt-wrap" class="hidden items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600">
+            <span>俯角</span>
+            <input id="seat-3d-tilt-slider" type="range" min="12" max="42" value="26" class="w-16 accent-emerald-700 cursor-pointer" />
+          </div>
+
+          <div class="bg-slate-100 p-1 rounded-xl inline-flex text-xs font-bold">
+            <button id="seat-view-student" class="px-2.5 py-1 rounded-lg transition">學生視角</button>
+            <button id="seat-view-teacher" class="px-2.5 py-1 rounded-lg transition">老師視角</button>
+          </div>
+
+          <select id="seat-theme-select" class="bg-slate-100 text-slate-800 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+            <option value="classroom">🏫 一般教室</option>
+            <option value="moon">🌙 月球表面</option>
+            <option value="ocean">🌊 海底世界</option>
+            <option value="courtyard">🏮 傳統三合院</option>
+            <option value="airport">✈️ 航空機場</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-xl">
+            <span>欄</span><input id="seat-cols-input" type="number" min="3" max="8" class="w-9 text-center bg-white rounded border font-black" />
+            <span>排</span><input id="seat-rows-input" type="number" min="3" max="8" class="w-9 text-center bg-white rounded border font-black" />
+          </div>
+          <label class="flex items-center gap-1 cursor-pointer bg-slate-100 px-2 py-1 rounded-xl">
+            <input id="seat-hide-empty" type="checkbox" class="accent-emerald-700" /><span>藏空桌椅</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer bg-slate-100 px-2 py-1 rounded-xl">
+            <input id="seat-hide-bulletin" type="checkbox" class="accent-emerald-700" /><span>藏公佈欄</span>
+          </label>
+          <button id="btn-seat-swap-mode" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black transition">🔀 調整座位</button>
+        </div>
+      </div>
+
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
+        <div id="seat-classroom-bg" class="lg:col-span-9 rounded-3xl border-2 border-[#E8DEC8] p-3 md:p-4 flex flex-col overflow-hidden relative shadow-inner seat-bg-classroom">
+          <div id="seat-bulletin-bar" class="mb-2 bg-amber-100/95 text-amber-950 border-2 border-amber-400 rounded-2xl px-4 py-1.5 text-xs md:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-100 shadow-sm shrink-0 z-10">
+            <div class="truncate">📌 <span id="seat-bulletin-text"></span></div>
+            <span class="text-[11px] bg-amber-300/80 px-2 py-0.5 rounded-lg shrink-0 font-black">編輯</span>
+          </div>
+
+          <div class="classroom-3d-viewport flex-1 overflow-y-auto custom-scroll flex flex-col items-center justify-start py-1">
+            <div id="seat-3d-stage" class="classroom-3d-stage w-full max-w-4xl flex flex-col gap-3">
+              <div id="seat-front-wall" class="flex flex-col items-center gap-1.5">
+                <div id="seat-mini-chalkboard" class="chalkboard-frame w-full max-w-xl rounded-xl px-4 py-2 text-xs text-emerald-100"></div>
+                <div class="w-36 h-7 rounded-lg bg-[#d4a373] border-2 border-[#8c5a2b] shadow-md flex items-center justify-center text-xs font-black text-[#432818]">講台</div>
+              </div>
+              <div id="seat-grid" class="grid gap-2.5 w-full"></div>
+            </div>
+          </div>
+
+          <div class="mt-2 pt-2 flex flex-wrap items-center justify-center gap-1.5 shrink-0 z-10">
+            <div class="bg-slate-900/90 text-white px-3 py-1.5 rounded-2xl flex flex-wrap items-center gap-1.5 text-xs font-bold shadow-lg">
+              <span id="seat-float-count" class="text-amber-300 font-black px-1">已選 0 人</span>
+              <button id="seat-btn-select-all" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25">全選</button>
+              <button id="seat-btn-clear-sel" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25">取消選取</button>
+              <button id="seat-btn-draw-random" class="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black">🎲 隨機抽籤</button>
+              <button id="seat-btn-draw-only" class="px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">只抽選取</button>
+              <button id="seat-btn-draw-exclude" class="px-2.5 py-1 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black">排除選取抽</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white border border-[#E8DEC8] rounded-3xl p-3.5 flex flex-col gap-3 overflow-y-auto custom-scroll shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <div>
+              <div class="text-xs font-bold text-slate-500">多選加分面板</div>
+              <div id="score-panel-heading" class="text-lg font-black text-[#234736]">已選 0 位</div>
+            </div>
+            <button id="seat-btn-leaderboard" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs">🏆 分數榜</button>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-slate-500 mb-1">分數加給：</div>
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-black">
+              <button id="score-target-selected" class="py-1.5 rounded-lg transition">選取的 0 位</button>
+              <button id="score-target-unselected" class="py-1.5 rounded-lg transition">沒選的 24 位</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-delta="1" class="quick-score-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-sm active:scale-95">+1</button>
+            <button data-delta="2" class="quick-score-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-sm active:scale-95">+2</button>
+            <button data-delta="3" class="quick-score-btn py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-base shadow-sm active:scale-95">+3</button>
+            <button data-delta="-1" class="quick-score-btn py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-base shadow-sm active:scale-95">-1</button>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-emerald-700 mb-1.5">加分理由（+1）</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-delta="1" data-reason="專心上課" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">專心上課</button>
+              <button data-delta="1" data-reason="勇於發表" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">勇於發表</button>
+              <button data-delta="1" data-reason="熱心助人" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">熱心助人</button>
+              <button data-delta="1" data-reason="作業完成" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">作業完成</button>
+              <button data-delta="1" data-reason="整潔有禮" class="reason-score-btn px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">整潔有禮</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-rose-700 mb-1.5">扣分理由（-1）</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-delta="-1" data-reason="上課講話" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">上課講話</button>
+              <button data-delta="-1" data-reason="作業遲交" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">作業遲交</button>
+              <button data-delta="-1" data-reason="忘記帶東西" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">忘記帶東西</button>
+              <button data-delta="-1" data-reason="不守秩序" class="reason-score-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">不守秩序</button>
+            </div>
+          </div>
+
+          <button id="seat-btn-undo" class="mt-auto w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">↺ 復原上筆加減分</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 7：個人加分（可愛貼圖／照片上傳） -->
+    <section id="view-personal" class="stage-pad hidden w-full h-full flex-col px-3 md:px-6 pt-3 pb-24 overflow-hidden">
+      <div class="bg-white border border-[#E8DEC8] rounded-2xl px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm shrink-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-xl md:text-2xl font-black font-rounded text-[#234736] flex items-center gap-1.5">
+            <span>🌟</span><span>個人加分牆</span>
+          </h2>
+          <span class="text-xs md:text-sm font-bold text-slate-500 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+            點擊頭像可換 24 款可愛貼圖或上傳照片 • 滿 50 點可抽個人扭蛋 🎁
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-slate-100 p-1 rounded-xl inline-flex text-xs font-bold">
+            <button id="ps-filter-all" class="px-3 py-1.5 rounded-lg transition">全部學生</button>
+            <button id="ps-filter-ready" class="px-3 py-1.5 rounded-lg transition">🎁 已達 50 點</button>
+          </div>
+          <div class="bg-slate-100 p-1 rounded-xl inline-flex text-xs font-bold">
+            <button id="ps-sort-no" class="px-3 py-1.5 rounded-lg transition">依座號</button>
+            <button id="ps-sort-score" class="px-3 py-1.5 rounded-lg transition">依點數高→低</button>
+          </div>
+        </div>
+      </div>
+      <div id="personal-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 overflow-y-auto custom-scroll flex-1 content-start pb-4 pr-1"></div>
+    </section>
+
+    <!-- 模組 8：雙模式扭蛋機 -->
+    <section id="view-gacha" class="stage-pad hidden w-full h-full flex-col px-3 md:px-6 pt-3 pb-24 overflow-hidden bg-gradient-to-br from-rose-50 via-amber-50 to-sky-50">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-white/95 p-1 rounded-2xl border-2 border-rose-200 inline-flex text-sm md:text-base font-black shadow-sm">
+            <button id="gacha-tab-class" class="px-4 py-1.5 rounded-xl transition">🏆 全班型扭蛋</button>
+            <button id="gacha-tab-personal" class="px-4 py-1.5 rounded-xl transition">🌟 個人型扭蛋</button>
+          </div>
+          <span id="gacha-rule-badge" class="text-xs md:text-sm font-black px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300">
+            完成 1 任務 = 1 幣 • 集滿 5 枚可扭蛋 1 次
+          </span>
+        </div>
+
+        <div id="gacha-class-bar" class="flex items-center gap-2 bg-white border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 shadow-sm">
+          <span class="text-base">🪙</span>
+          <span class="text-xs md:text-sm font-bold text-slate-600">全班扭蛋幣</span>
+          <span id="gacha-coins-display" class="text-xl md:text-2xl font-black text-amber-500 tabular-nums">3</span>
+          <div id="gacha-5-slots" class="hidden sm:flex items-center gap-1 ml-1"></div>
+          <div id="gacha-coin-teacher-btns" class="flex items-center gap-1 ml-1">
+            <button id="gacha-coin-minus" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">-1</button>
+            <button id="gacha-coin-plus" class="w-6 h-6 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs">+1</button>
+          </div>
+        </div>
+
+        <div id="gacha-personal-bar" class="hidden flex items-center gap-2 bg-white border-2 border-sky-300 rounded-2xl px-3 py-1.5 shadow-sm">
+          <span class="text-xs font-bold text-slate-500">抽獎學生</span>
+          <select id="gacha-student-select" class="bg-sky-50 text-slate-800 font-black text-sm px-2.5 py-1 rounded-xl border border-sky-200 cursor-pointer"></select>
+          <span id="gacha-student-pts" class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-black text-sm tabular-nums">0 點</span>
+        </div>
+      </div>
+
+      <div id="gacha-quick-avatars" class="hidden items-center gap-2 overflow-x-auto custom-scroll pb-2 mb-2 shrink-0"></div>
+
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
+        <div class="lg:col-span-7 bg-white/85 backdrop-blur border-2 border-rose-200 rounded-3xl p-4 flex flex-col items-center justify-center relative overflow-hidden shadow-sm">
+          <div id="gacha-machine-wrap" class="relative w-56 sm:w-64 md:w-72 transition">
+            <svg viewBox="0 0 300 360" class="w-full h-auto drop-shadow-xl">
+              <path d="M75 60 Q150 18 225 60 Z" fill="#f43f5e" stroke="#be123c" stroke-width="4"/>
+              <rect x="65" y="55" width="170" height="22" rx="11" fill="#fb7185" stroke="#be123c" stroke-width="4"/>
+              <text id="gacha-svg-label" x="150" y="71" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" letter-spacing="2">CLASS GACHA</text>
+              <circle cx="150" cy="145" r="82" fill="#e0f2fe" fill-opacity="0.7" stroke="#38bdf8" stroke-width="5"/>
+              <g id="gacha-capsules">
+                <circle cx="115" cy="175" r="20" fill="#fda4af" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="150" cy="182" r="21" fill="#fde047" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="185" cy="173" r="20" fill="#86efac" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="105" cy="142" r="19" fill="#c4b5fd" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="140" cy="145" r="20" fill="#7dd3fc" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="176" cy="140" r="20" fill="#fdba74" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="130" cy="112" r="18" fill="#f9a8d4" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="166" cy="110" r="18" fill="#fef08a" stroke="#fff" stroke-width="2.5"/>
+              </g>
+              <path d="M95 110 Q110 85 135 88" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+              <path d="M78 210 L222 210 L236 325 Q238 342 220 342 L80 342 Q62 342 64 325 Z" fill="#14b8a6" stroke="#0f766e" stroke-width="4"/>
+              <rect x="82" y="205" width="136" height="16" rx="8" fill="#f43f5e" stroke="#be123c" stroke-width="3"/>
+              <g id="gacha-knob" class="cursor-pointer">
+                <circle cx="150" cy="248" r="24" fill="#fef08a" stroke="#ca8a04" stroke-width="4"/>
+                <rect x="132" y="242" width="36" height="12" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+              </g>
+              <rect x="115" y="286" width="70" height="40" rx="14" fill="#0f172a" stroke="#0f766e" stroke-width="4"/>
+              <circle id="gacha-dropped-ball" cx="150" cy="306" r="16" fill="#fb7185" stroke="#fff" stroke-width="3" class="opacity-0"/>
+            </svg>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+            <button id="btn-gacha-spin" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:opacity-95 text-white font-black text-base md:text-lg shadow-lg transition active:scale-95">
+              🎡 轉動全班扭蛋（消耗 5 幣）
+            </button>
+            <button id="btn-gacha-demo" class="px-4 py-3 rounded-2xl bg-white border-2 border-rose-200 hover:bg-rose-50 text-rose-600 font-bold text-sm shadow-sm transition active:scale-95">
+              ✨ 試玩一次
+            </button>
+          </div>
+          <p id="gacha-hint-text" class="text-xs text-slate-500 mt-2 text-center"></p>
+        </div>
+
+        <div class="lg:col-span-5 bg-white border-2 border-rose-200 rounded-3xl p-4 flex flex-col gap-3 overflow-hidden shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2 shrink-0 gap-2">
+            <div class="bg-slate-100 p-1 rounded-xl inline-flex text-xs font-black">
+              <button id="gacha-rpanel-prizes" class="px-3 py-1.5 rounded-lg transition">🎁 獎池設定</button>
+              <button id="gacha-rpanel-history" class="px-3 py-1.5 rounded-lg transition">📜 中獎紀錄</button>
+            </div>
+            <button id="btn-gacha-add-prize" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs">＋ 新增獎品</button>
+          </div>
+          <div id="gacha-prize-list" class="space-y-2 overflow-y-auto custom-scroll flex-1 pr-1"></div>
+          <div id="gacha-history-list" class="hidden space-y-1.5 text-xs text-slate-700 overflow-y-auto custom-scroll flex-1 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 可收摺底部浮動導覽列 ==================== -->
+  <div id="bottom-dock-wrapper" class="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center max-w-[98vw]">
+    <button id="btn-toggle-dock" class="bg-[#234736] hover:bg-emerald-900 text-white px-5 py-1 rounded-t-2xl shadow-md border border-b-0 border-white/20 text-xs font-black flex items-center gap-1.5 transition active:scale-95">
+      <span id="dock-toggle-text">▼ 收合選單</span>
+    </button>
+    <nav id="bottom-dock" class="bg-white/95 backdrop-blur-md text-slate-800 px-2 py-1.5 rounded-t-3xl sm:rounded-3xl sm:mb-2 shadow-2xl border border-slate-200 flex items-center gap-1 max-w-[98vw] overflow-x-auto">
+      <button data-tab="clock" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">⏰</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">大時鐘</span>
+      </button>
+      <button data-tab="tasks" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">✅</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">任務區</span>
+      </button>
+      <button data-tab="homeworks" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">📝</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">缺交作業</span>
+      </button>
+      <button data-tab="contact" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">📒</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">聯絡簿</span>
+      </button>
+      <button data-tab="exam" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">📅</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">月考表</span>
+      </button>
+      <button data-tab="seats" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">🪑</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">座位加分</span>
+      </button>
+      <button data-tab="personal" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">🌟</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">個人加分</span>
+      </button>
+      <button data-tab="gacha" class="dock-item flex flex-col items-center justify-center min-w-[56px] md:min-w-[68px] px-2 py-1.5 rounded-2xl transition">
+        <span class="text-lg md:text-xl leading-none mb-0.5">🎰</span><span class="text-[11px] md:text-xs font-black whitespace-nowrap">扭蛋機</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 全螢幕覆蓋層：聯絡簿投影大字版 ==================== -->
+  <div id="contact-proj-overlay" class="hidden fixed inset-0 z-50 bg-[#183125] p-3 md:p-5 flex flex-col">
+    <div class="hide-in-minimal flex flex-wrap items-center justify-between gap-2 mb-3 text-white">
+      <div class="flex items-center gap-2">
+        <button id="cb-proj-prev" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm">◀ 前一天</button>
+        <span id="cb-proj-date-label" class="font-black text-lg text-amber-300 px-2"></span>
+        <button id="cb-proj-next" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm">後一天 ▶</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="cb-proj-font-down" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-black text-sm">A-</button>
+        <button id="cb-proj-font-up" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-black text-sm">A+</button>
+        <button id="cb-proj-toggle-dir" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm">橫／直書</button>
+        <button id="cb-proj-exit" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm">✕ 關閉投影</button>
+      </div>
+    </div>
+    <div id="cb-proj-board" class="chalkboard-frame flex-1 rounded-3xl p-6 md:p-10 overflow-auto custom-scroll"></div>
+    <button class="btn-minimal-sync fixed left-6 bottom-6 z-50 flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/95 text-slate-900 shadow-lg font-bold text-sm">
+      <span class="minimal-sync-icon">↙️</span><span class="minimal-sync-label">收起按鈕</span>
+    </button>
+  </div>
+
+  <!-- ==================== 全螢幕覆蓋層：座位表投影大字版 ==================== -->
+  <div id="seats-proj-overlay" class="hidden fixed inset-0 z-50 flex flex-col p-3 md:p-5 bg-[#1e3a2f]">
+    <div class="hide-in-minimal bg-white/95 backdrop-blur border border-slate-200 rounded-2xl px-4 py-2 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-md text-slate-800">
+      <div class="flex items-center gap-2">
+        <span class="font-black text-base md:text-lg text-[#234736]">📺 座位表投影大字版</span>
+        <span id="seats-proj-class-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-black text-xs md:text-sm">702班</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs font-black">
+        <button id="sp-font-down" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">A-</button>
+        <button id="sp-font-up" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">A+</button>
+        <button id="sp-toggle-view" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">🔄 視角</button>
+        <button id="sp-toggle-no" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">🏷️ 座號+姓名</button>
+        <button id="sp-toggle-score" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">⭐ 分數</button>
+        <button id="sp-toggle-empty" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">🪑 藏空位</button>
+        <select id="sp-palette-select" class="px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-300 font-black cursor-pointer">
+          <option value="chalk">黑板高對比</option>
+          <option value="light">護眼明亮白</option>
+          <option value="theme">跟隨教室主題</option>
+        </select>
+        <button id="sp-btn-draw" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">🎲 現場抽籤</button>
+        <button id="sp-exit" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900">✕ 關閉</button>
+      </div>
+    </div>
+
+    <div class="classroom-3d-viewport flex-1 overflow-auto custom-scroll flex flex-col items-center justify-center p-2">
+      <div id="seats-proj-stage" class="classroom-3d-stage w-full max-w-6xl flex flex-col gap-4">
+        <div id="seats-proj-podium" class="mx-auto px-10 py-2 rounded-2xl bg-[#234736] text-amber-300 font-black text-lg shadow-md border-2 border-amber-400/60">
+          講台 / 黑板方向
+        </div>
+        <div id="seats-proj-grid" class="grid gap-3 w-full"></div>
+      </div>
+    </div>
+
+    <button class="btn-minimal-sync fixed left-5 bottom-5 z-50 flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/95 text-slate-900 border border-slate-300 shadow-lg font-bold text-sm">
+      <span class="minimal-sync-icon">↙️</span><span class="minimal-sync-label">收起按鈕</span>
+    </button>
+  </div>
+
+  <!-- ==================== 彈窗區 ==================== -->
+  <!-- 新增／編輯任務 -->
+  <div id="task-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-[#234736] text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="task-modal-title" class="text-lg font-black">新增任務</h3>
+        <button id="btn-close-task-modal" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="text-xs font-bold text-slate-500">任務名稱</label>
+          <input id="input-task-title" type="text" placeholder="例如：數學講義、習作訂正" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">卡片色系</label>
+          <div class="flex gap-2.5 mt-1.5">
+            <button data-color="rose" class="task-color-opt w-9 h-9 rounded-full bg-rose-400 ring-rose-300"></button>
+            <button data-color="teal" class="task-color-opt w-9 h-9 rounded-full bg-teal-500 ring-teal-300"></button>
+            <button data-color="sky" class="task-color-opt w-9 h-9 rounded-full bg-sky-400 ring-sky-300"></button>
+            <button data-color="amber" class="task-color-opt w-9 h-9 rounded-full bg-amber-400 ring-amber-300"></button>
+            <button data-color="violet" class="task-color-opt w-9 h-9 rounded-full bg-violet-400 ring-violet-300"></button>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">進度條吉祥物</label>
+          <div class="flex gap-2 mt-1.5">
+            <button data-mascot="rabbit" class="task-mascot-opt px-3 py-1.5 rounded-xl border-2 text-lg">🐰</button>
+            <button data-mascot="chick" class="task-mascot-opt px-3 py-1.5 rounded-xl border-2 text-lg">🐥</button>
+            <button data-mascot="cat" class="task-mascot-opt px-3 py-1.5 rounded-xl border-2 text-lg">🐱</button>
+            <button data-mascot="bear" class="task-mascot-opt px-3 py-1.5 rounded-xl border-2 text-lg">🐻</button>
+            <button data-mascot="frog" class="task-mascot-opt px-3 py-1.5 rounded-xl border-2 text-lg">🐸</button>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t flex justify-between items-center">
+        <button id="btn-task-delete-one" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs">🗑️ 刪除此任務</button>
+        <div class="flex gap-2 ml-auto">
+          <button id="btn-cancel-task" class="px-4 py-2 rounded-xl bg-slate-200 font-bold text-sm">取消</button>
+          <button id="btn-save-task" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">儲存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 更換學生貼圖／照片 -->
+  <div id="avatar-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 w-full max-w-lg max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[#234736] text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <h3 id="avatar-modal-title" class="text-lg font-black">🎨 更換學生貼圖／照片</h3>
+        <button id="btn-close-avatar-modal" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4 flex-1">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="avatar-preview-circle" class="w-16 h-16 rounded-full border-2 border-emerald-500 flex items-center justify-center text-3xl overflow-hidden bg-amber-50 shrink-0"></div>
+            <div>
+              <div class="font-black text-sm text-slate-800">上傳學生專屬照片／貼圖</div>
+              <div class="text-xs text-slate-500">自動裁切壓縮為 128×128 省空間儲存</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <label class="px-3.5 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-bold text-xs cursor-pointer">
+              📷 上傳圖片
+              <input id="input-avatar-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btn-avatar-remove-photo" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">移除照片</button>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-black text-slate-500 mb-2">✨ 或直接點選內建可愛小貼圖（24 款）</div>
+          <div id="avatar-sticker-grid" class="grid grid-cols-6 gap-2"></div>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t flex justify-end shrink-0">
+        <button id="btn-done-avatar-modal" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快速名單檢查 -->
+  <div id="hw-checklist-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-5">
+    <div class="bg-white text-slate-800 w-full max-w-5xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[#234736] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-black text-lg">☰ 從名單檢查</span>
+          <select id="cl-hw-dropdown" class="bg-white/15 text-white font-bold text-sm px-3 py-1.5 rounded-xl border border-white/20 cursor-pointer"></select>
+          <button id="cl-btn-add-hw" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-black text-xs">＋ 新增作業</button>
+        </div>
+        <button id="btn-close-checklist" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-b space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <span class="text-xs font-bold text-slate-500">作業名稱</span>
+            <input id="cl-hw-title-input" type="text" class="flex-1 max-w-xs px-3 py-1.5 rounded-xl border border-slate-300 font-bold text-sm" />
+          </div>
+          <div class="flex gap-1.5">
+            <button id="cl-btn-reset-normal" class="px-3 py-1.5 rounded-xl bg-white border text-xs font-bold">↺ 全部重設正常</button>
+            <button id="cl-btn-delete-hw" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">🗑️ 刪除此作業</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-500">點擊模式：</span>
+          <button data-brush="cycle" class="cl-brush-btn px-3 py-1 rounded-xl text-xs font-bold border">🔄 循環切換</button>
+          <button data-brush="missing" class="cl-brush-btn px-3 py-1 rounded-xl text-xs font-bold border">🔴 標記缺交</button>
+          <button data-brush="correction" class="cl-brush-btn px-3 py-1 rounded-xl text-xs font-bold border">🟡 標記要訂正</button>
+          <button data-brush="done" class="cl-brush-btn px-3 py-1 rounded-xl text-xs font-bold border">✅ 標記已完成</button>
+          <button data-brush="clear" class="cl-brush-btn px-3 py-1 rounded-xl text-xs font-bold border">🧹 清除</button>
+        </div>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll flex-1">
+        <div id="cl-student-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div id="cl-summary-counts" class="flex gap-3 text-sm font-bold"></div>
+        <div class="flex gap-2">
+          <button id="cl-btn-project-now" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-900 font-black text-sm">📺 直接投影這份作業</button>
+          <button id="cl-btn-done-close" class="px-5 py-2 rounded-xl bg-[#234736] text-white font-bold text-sm">完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
