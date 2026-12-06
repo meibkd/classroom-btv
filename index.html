@@ -1327,23 +1327,26 @@
   <!-- ==================== 提示 Toast ==================== -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2 items-center"></div>
 <!-- ===== 第 2 段結束 ===== -->
+
 <!-- 引入 Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     (() => {
-      const APP_VERSION = 'v1.0';
+	  const APP_VERSION = 'v1.0';
       const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
       const FB_URL_KEY = 'smart_classroom_firebase_db_url';
       const ROLE_KEY = 'smart_classroom_role_v1';
       const SEAT_KEY = 'smart_classroom_student_seat_v1';
+      const AUTH_PIN_KEY = 'smart_classroom_student_authed_pin_v1';
       const PASS_KEY = 'smart_classroom_teacher_passcode';
       const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('smart_classroom_sync_v1') : null;
 
       // ==================== 工具函式 ====================
       const $ = (id) => document.getElementById(id);
       const pad2 = (n) => String(n).padStart(2, '0');
+      const getDefaultStudentPin = (no) => `${pad2(no)}${pad2(no)}`;
       const todayISO = () => {
         const d = new Date();
         return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -1442,14 +1445,18 @@
       ];
 
       function createDefaultClass(id, name) {
-        const students = DEFAULT_NAMES.map((nm, i) => ({
-          no: i + 1,
-          name: nm,
-          score: 0,
-          avatarSeed: i,
-          animal: CUTE_ANIMALS[i % CUTE_ANIMALS.length].id,
-          photoData: ''
-        }));
+        const students = DEFAULT_NAMES.map((nm, i) => {
+          const no = i + 1;
+          return {
+            no,
+            name: nm,
+            pin: getDefaultStudentPin(no),
+            score: 0,
+            avatarSeed: i,
+            animal: CUTE_ANIMALS[i % CUTE_ANIMALS.length].id,
+            photoData: ''
+          };
+        });
         const seatOrder = students.map(s => s.no);
         const today = todayISO();
         return {
@@ -1570,6 +1577,7 @@
           cls.students.forEach((s, idx) => {
             if (!s.animal) s.animal = CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id;
             if (typeof s.photoData !== 'string') s.photoData = '';
+            if (!s.pin) s.pin = getDefaultStudentPin(s.no || idx + 1);
           });
           cls.tasks = Array.isArray(cls.tasks) ? cls.tasks : [];
           cls.tasks.forEach(t => {
@@ -1612,9 +1620,15 @@
       const getCls = () => state.classes.find(c => c.id === state.currentClassId) || state.classes[0];
 
       const savedSeat = parseInt(localStorage.getItem(SEAT_KEY), 10);
+      const savedAuthedPin = localStorage.getItem(AUTH_PIN_KEY) || '';
+      const initialSeatNo = Number.isFinite(savedSeat) ? savedSeat : (getCls().students[0]?.no || 1);
+      const initialStuObj = getCls().students.find(s => s.no === initialSeatNo);
+      const initialSeatAuthed = !!(initialStuObj && savedAuthedPin && savedAuthedPin === String(initialStuObj.pin));
+
       const runtime = {
         isTeacher: localStorage.getItem(ROLE_KEY) === 'teacher',
-        studentSeatNo: Number.isFinite(savedSeat) ? savedSeat : (getCls().students[0]?.no || 1),
+        studentSeatNo: initialSeatNo,
+        studentAuthenticated: initialSeatAuthed,
         teacherPasscode: localStorage.getItem(PASS_KEY) || '8888',
         firebaseDbUrl: localStorage.getItem(FB_URL_KEY) || '',
         firebaseRef: null,
@@ -1643,6 +1657,10 @@
         pomoInterval: null,
         pomoFastMode: false
       };
+
+      function canOperateSeat(seatNo) {
+        return runtime.isTeacher || (runtime.studentAuthenticated && runtime.studentSeatNo === seatNo);
+      }
 
       // ==================== Firebase Realtime Database 跨裝置即時同步 ====================
       function connectFirebase(dbUrl) {
@@ -1673,6 +1691,9 @@
                   if (keepLocalTab && ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points'].includes(keepLocalTab)) {
                     state.ui.activeTab = keepLocalTab;
                   }
+                  const curStu = getCls().students.find(s => s.no === runtime.studentSeatNo);
+                  const curPin = localStorage.getItem(AUTH_PIN_KEY) || '';
+                  runtime.studentAuthenticated = !!(curStu && curPin && curPin === String(curStu.pin));
                   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
                   renderAll();
                   runtime.isReceivingRemote = false;
@@ -1721,6 +1742,9 @@
         const keepLocalTab = !runtime.isTeacher ? state.ui.activeTab : null;
         state = next;
         if (keepLocalTab) state.ui.activeTab = keepLocalTab;
+        const curStu = getCls().students.find(s => s.no === runtime.studentSeatNo);
+        const curPin = localStorage.getItem(AUTH_PIN_KEY) || '';
+        runtime.studentAuthenticated = !!(curStu && curPin && curPin === String(curStu.pin));
         renderAll();
       }
       if (syncChannel) {
@@ -1749,6 +1773,9 @@
           if (Number.isFinite(seatNum)) {
             runtime.studentSeatNo = seatNum;
             localStorage.setItem(SEAT_KEY, String(seatNum));
+            const stu = getCls().students.find(s => s.no === seatNum);
+            const savedPin = localStorage.getItem(AUTH_PIN_KEY) || '';
+            runtime.studentAuthenticated = !!(stu && savedPin && savedPin === String(stu.pin));
           }
         }
       }
@@ -1784,11 +1811,15 @@
         $('sound-label').textContent = state.ui.soundOn ? '音效開' : '靜音';
 
         if (!runtime.isTeacher) {
-          const stu = cls.students.find(s => s.no === runtime.studentSeatNo) || cls.students[0];
-          if (stu) runtime.studentSeatNo = stu.no;
-          const ani = stu ? getStudentAnimal(stu).emoji : '📱';
-          $('tablet-mode-icon').textContent = ani;
-          $('tablet-mode-label').textContent = `${runtime.studentSeatNo}號 ${stu ? stu.name : ''}`;
+          const stu = cls.students.find(s => s.no === runtime.studentSeatNo);
+          if (!runtime.studentAuthenticated || !stu) {
+            $('tablet-mode-icon').textContent = '🔑';
+            $('tablet-mode-label').textContent = '學生登入（輸入座號密碼）';
+          } else {
+            const ani = getStudentAnimal(stu).emoji;
+            $('tablet-mode-icon').textContent = ani;
+            $('tablet-mode-label').textContent = `${stu.no}號 ${stu.name}`;
+          }
         } else {
           $('tablet-mode-icon').textContent = '👩‍🏫';
           $('tablet-mode-label').textContent = '老師管理者';
@@ -1900,9 +1931,13 @@
         $('task-mode-no').className = `px-2.5 py-1 rounded-lg transition ${!state.ui.taskShowName ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
         $('task-mode-name').className = `px-2.5 py-1 rounded-lg transition ${state.ui.taskShowName ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
 
-        $('student-task-hint-pill').textContent = !runtime.isTeacher
-          ? `📱 目前登入：${runtime.studentSeatNo} 號（僅能點擊自己的號碼完成任務）`
-          : '🏅 前 10 名完成任務，老師端可加 1 分！';
+        if (!runtime.isTeacher) {
+          $('student-task-hint-pill').textContent = runtime.studentAuthenticated
+            ? `📱 已驗證登入：${runtime.studentSeatNo} 號（僅能點擊自己的號碼完成任務）`
+            : '🔑 請先點右上角選擇座號並輸入專屬密碼登入';
+        } else {
+          $('student-task-hint-pill').textContent = '🏅 前 10 名完成任務，老師端可加 1 分！';
+        }
 
         const grid = $('tasks-grid');
         const taskCount = Math.max(1, cls.tasks.length);
@@ -1927,8 +1962,9 @@
             const rankIdx = doneList.indexOf(s.no);
             const done = rankIdx >= 0;
             const isTop10 = done && rankIdx < 10;
-            const isMine = !runtime.isTeacher && runtime.studentSeatNo === s.no;
-            const isLockedForStudent = !runtime.isTeacher && runtime.studentSeatNo !== s.no;
+            const allowed = canOperateSeat(s.no);
+            const isMine = !runtime.isTeacher && allowed;
+            const isLockedForStudent = !runtime.isTeacher && !allowed;
             const rankBadge = isTop10
               ? `<span class="inline-block ml-0.5 px-1 rounded-full bg-amber-300 text-amber-950 text-[9px] font-black leading-none">🏅${rankIdx + 1}</span>`
               : '';
@@ -2565,8 +2601,8 @@
 
         grid.innerHTML = list.map(s => {
           const ani = getStudentAnimal(s);
-          const isMine = !runtime.isTeacher && runtime.studentSeatNo === s.no;
-          const canEditAvatar = runtime.isTeacher || isMine;
+          const canEditAvatar = canOperateSeat(s.no);
+          const isMine = !runtime.isTeacher && canEditAvatar;
 
           const avatarInner = s.photoData
             ? `<img src="${s.photoData}" alt="${escapeHTML(s.name)}" class="w-full h-full object-cover" />`
@@ -2593,7 +2629,11 @@
       }
 
       function openAnimalPicker(seatNo) {
-        if (!runtime.isTeacher && seatNo !== runtime.studentSeatNo) {
+        if (!runtime.isTeacher && !runtime.studentAuthenticated) {
+          openTabletModal();
+          return toast('請先選擇座號並輸入專屬密碼登入！', 'warn');
+        }
+        if (!canOperateSeat(seatNo)) {
           return toast(`目前登入為 ${runtime.studentSeatNo} 號，僅能更換自己的頭像相片`, 'warn');
         }
         const cls = getCls();
@@ -2814,7 +2854,27 @@
         if (runtime.pomoInterval) { clearInterval(runtime.pomoInterval); runtime.pomoInterval = null; }
       }
 
-      // ==================== 班級設定彈窗 ====================
+      // ==================== 班級設定彈窗（含每人座號密碼與單一/全班還原） ====================
+      function renderStudentPinsEditor() {
+        const cls = getCls();
+        $('set-student-pins-grid').innerHTML = cls.students.map(s => {
+          const defPin = getDefaultStudentPin(s.no);
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-1.5">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-[#234736] truncate">${s.no}號 ${escapeHTML(s.name)}</div>
+                <div class="text-[10px] text-slate-400 font-bold">預設：${defPin}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <input data-pin-no="${s.no}" type="text" value="${escapeHTML(s.pin || defPin)}" maxlength="12"
+                  class="stu-pin-input w-16 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-mono font-black text-xs text-center focus:outline-none focus:border-emerald-600" />
+                <button type="button" data-reset-pin-no="${s.no}" title="還原此生預設密碼（${defPin}）"
+                  class="stu-reset-pin-btn px-1.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-[11px] transition active:scale-95">↺ 還原</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
       function openSettingsModal() {
         if (!runtime.isTeacher) return;
         if (state.ui.locked) return toast('目前為鎖定狀態，請先解鎖', 'warn');
@@ -2823,6 +2883,7 @@
         $('set-seat-rows').value = cls.seatRows;
         $('set-seat-cols').value = cls.seatCols;
         $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('\n');
+        renderStudentPinsEditor();
         renderSettingsAppearance();
         $('modal-settings').classList.remove('hidden');
       }
@@ -2845,12 +2906,13 @@
           }">${h.name}</button>`).join('');
       }
 
-      // ==================== 老師管理者登入／學生座號／Firebase 彈窗 ====================
+      // ==================== 老師管理者登入／學生座號密碼／全班共用連結 ====================
       function openTabletModal() {
         const cls = getCls();
         const sel = $('tablet-student-seat');
         sel.innerHTML = cls.students.map(s => `<option value="${s.no}">${getStudentAnimal(s).emoji} ${s.no}號 ${escapeHTML(s.name)}</option>`).join('');
         if (runtime.studentSeatNo) sel.value = runtime.studentSeatNo;
+        $('student-pin-input').value = '';
 
         $('teacher-login-fields').classList.toggle('hidden', !runtime.isTeacher);
         $('teacher-change-pass-row').classList.toggle('hidden', !runtime.isTeacher);
@@ -2871,10 +2933,9 @@
 
       function updateTabletShareURL() {
         const cls = getCls();
-        const seat = $('tablet-student-seat').value || cls.students[0]?.no || 1;
         const base = location.href.split('?')[0];
         const fbPart = runtime.firebaseDbUrl ? `&fb=${encodeURIComponent(runtime.firebaseDbUrl)}` : '';
-        $('tablet-share-url').value = `${base}?mode=student&class=${encodeURIComponent(cls.id)}&seat=${seat}${fbPart}`;
+        $('tablet-share-url').value = `${base}?mode=student&class=${encodeURIComponent(cls.id)}${fbPart}`;
       }
 
       // ==================== 缺席編輯彈窗 ====================
@@ -2995,16 +3056,31 @@
           $('teacher-new-pass-input').value = '';
           toast('🔑 老師管理密碼已更新！');
         });
-        $('tablet-student-seat').addEventListener('change', updateTabletShareURL);
+        $('tablet-student-seat').addEventListener('change', () => {
+          $('student-pin-input').value = '';
+          updateTabletShareURL();
+        });
         $('btn-confirm-student-login').addEventListener('click', () => {
+          const seatNo = parseInt($('tablet-student-seat').value, 10);
+          const inputPin = $('student-pin-input').value.trim();
+          const stu = getCls().students.find(s => s.no === seatNo);
+          if (!stu) return toast('找不到該座號資料', 'error');
+          const expectedPin = String(stu.pin || getDefaultStudentPin(stu.no)).trim();
+          if (!inputPin || inputPin !== expectedPin) {
+            return toast(`❌ ${seatNo}號座號密碼錯誤，請重新輸入！`, 'error');
+          }
+
           runtime.isTeacher = false;
-          runtime.studentSeatNo = parseInt($('tablet-student-seat').value, 10);
+          runtime.studentSeatNo = seatNo;
+          runtime.studentAuthenticated = true;
           localStorage.setItem(ROLE_KEY, 'student');
-          localStorage.setItem(SEAT_KEY, String(runtime.studentSeatNo));
+          localStorage.setItem(SEAT_KEY, String(seatNo));
+          localStorage.setItem(AUTH_PIN_KEY, expectedPin);
+          $('student-pin-input').value = '';
           $('modal-tablet-sync').classList.add('hidden');
           switchTab('tasks');
           renderAll();
-          toast(`📱 已切換為 ${runtime.studentSeatNo} 號學生端！`);
+          toast(`📱 ${seatNo}號 ${stu.name} 密碼驗證通過，已進入學生端！`);
         });
         $('btn-save-firebase-url').addEventListener('click', () => {
           runtime.firebaseDbUrl = $('firebase-db-url').value.trim();
@@ -3019,8 +3095,9 @@
           }
         });
         $('btn-copy-tablet-url').addEventListener('click', () => {
+          updateTabletShareURL();
           navigator.clipboard?.writeText($('tablet-share-url').value);
-          toast('🔗 已複製學生平板同步連結');
+          toast('🔗 已複製「全班共用學生連結」');
         });
 
         document.querySelectorAll('.dock-btn').forEach(btn => {
@@ -3160,7 +3237,11 @@
           const seatBtn = e.target.closest('.task-seat-btn');
           if (seatBtn) {
             const no = Number(seatBtn.dataset.no);
-            if (!runtime.isTeacher && no !== runtime.studentSeatNo) {
+            if (!runtime.isTeacher && !runtime.studentAuthenticated) {
+              openTabletModal();
+              return toast('請先選擇座號並輸入專屬密碼登入！', 'warn');
+            }
+            if (!canOperateSeat(no)) {
               return toast(`僅能點擊自己的座號（${runtime.studentSeatNo}號）！`, 'warn');
             }
             const t = cls.tasks.find(x => x.id === seatBtn.dataset.tid);
@@ -3738,8 +3819,29 @@
               b.className = 'settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500';
             });
             btn.className = 'settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm bg-white text-[#234736] border border-b-0 border-[#E8DEC8]';
-            ['roster', 'appearance', 'backup'].forEach(t => $('stab-' + t).classList.toggle('hidden', t !== btn.dataset.stab));
+            ['roster', 'pins', 'appearance', 'backup'].forEach(t => $('stab-' + t).classList.toggle('hidden', t !== btn.dataset.stab));
           });
+        });
+        $('set-student-pins-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.stu-reset-pin-btn');
+          if (!btn || !runtime.isTeacher) return;
+          const targetNo = Number(btn.dataset.resetPinNo);
+          const cls = getCls();
+          const stu = cls.students.find(s => s.no === targetNo);
+          if (!stu) return;
+          const defPin = getDefaultStudentPin(stu.no);
+          stu.pin = defPin;
+          const inp = $('set-student-pins-grid').querySelector(`.stu-pin-input[data-pin-no="${targetNo}"]`);
+          if (inp) inp.value = defPin;
+          saveState();
+          toast(`↺ 已將 ${stu.no}號 ${stu.name} 密碼還原為預設「${defPin}」`);
+        });
+        $('btn-reset-default-pins').addEventListener('click', () => {
+          const cls = getCls();
+          cls.students.forEach(s => { s.pin = getDefaultStudentPin(s.no); });
+          saveState();
+          renderStudentPinsEditor();
+          toast('↺ 已將全班密碼還原為雙位座號預設值（例如 0101）');
         });
         $('set-empty-show').addEventListener('click', () => { getCls().appearance.hideEmptySeats = false; renderSettingsAppearance(); });
         $('set-empty-hide').addEventListener('click', () => { getCls().appearance.hideEmptySeats = true; renderSettingsAppearance(); });
@@ -3763,6 +3865,7 @@
           $('set-seat-rows').value = nc.seatRows;
           $('set-seat-cols').value = nc.seatCols;
           $('set-roster-textarea').value = nc.students.map(s => `${s.no} ${s.name}`).join('\n');
+          renderStudentPinsEditor();
           renderSettingsAppearance();
           toast(`已新增 ${nc.name}`);
         });
@@ -3781,6 +3884,13 @@
           cls.seatRows = Math.max(2, Math.min(8, parseInt($('set-seat-rows').value, 10) || 4));
           cls.seatCols = Math.max(2, Math.min(9, parseInt($('set-seat-cols').value, 10) || 6));
 
+          const pinInputsMap = new Map();
+          document.querySelectorAll('.stu-pin-input').forEach(inp => {
+            const pNo = Number(inp.dataset.pinNo);
+            const val = inp.value.trim();
+            if (val) pinInputsMap.set(pNo, val);
+          });
+
           const lines = $('set-roster-textarea').value.split('\n').map(l => l.trim()).filter(Boolean);
           if (lines.length) {
             const prevMap = new Map(cls.students.map(s => [s.no, s]));
@@ -3789,9 +3899,11 @@
               const no = m ? parseInt(m[1], 10) : idx + 1;
               const name = m ? m[2].trim() : line;
               const prev = prevMap.get(no);
+              const nextPin = pinInputsMap.get(no) || (prev && prev.pin) || getDefaultStudentPin(no);
               return {
                 no,
                 name,
+                pin: nextPin,
                 score: prev ? prev.score : 0,
                 avatarSeed: prev ? prev.avatarSeed : idx,
                 animal: prev ? prev.animal : CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id,
@@ -3811,7 +3923,7 @@
           saveState();
           $('modal-settings').classList.add('hidden');
           renderAll();
-          toast('💾 班級設定已儲存');
+          toast('💾 班級設定與座號密碼已儲存');
         });
         $('btn-export-json').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -3859,6 +3971,12 @@
       setInterval(tickClock, 1000);
       if (runtime.firebaseDbUrl) {
         connectFirebase(runtime.firebaseDbUrl);
+      }
+      if (!runtime.isTeacher && !runtime.studentAuthenticated) {
+        setTimeout(() => {
+          openTabletModal();
+          toast('🔑 請先選擇座號並輸入專屬密碼登入', 'warn');
+        }, 300);
       }
     })();
   </script>
