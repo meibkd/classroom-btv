@@ -1337,6 +1337,7 @@
         const APP_VERSION = 'v1.0';
         const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
+        const DEFAULT_FB_URL = ''; // 若要寫死預設值，請填入完整 https://... 資料庫網址
         const ROLE_KEY = 'smart_classroom_role_v1';
         const SEAT_KEY = 'smart_classroom_student_seat_v1';
         const AUTH_PIN_KEY = 'smart_classroom_student_authed_pin_v1';
@@ -1361,6 +1362,30 @@
           return `${d.getMonth() + 1}月${d.getDate()}日 星期${weeks[d.getDay()]}`;
         };
         const escapeHTML = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+        function normalizeFirebaseUrl(rawUrl) {
+          if (!rawUrl || typeof rawUrl !== 'string') return '';
+          const trimmed = rawUrl.trim().replace(/\/+$/, '');
+          if (!trimmed) return '';
+          const valid =
+            /^https:\/\/[a-zA-Z0-9-]+-default-rtdb\.[a-zA-Z0-9.-]+\.firebasedatabase\.app$/i.test(trimmed) ||
+            /^https:\/\/[a-zA-Z0-9-]+\.firebaseio\.com$/i.test(trimmed);
+          return valid ? trimmed : '';
+        }
+
+        function resolveFirebaseUrl() {
+          const sp = new URLSearchParams(location.search);
+          const fromQuery = normalizeFirebaseUrl(sp.get('fb'));
+          if (fromQuery) {
+            try { localStorage.setItem(FB_URL_KEY, fromQuery); } catch (_) {}
+            return fromQuery;
+          }
+          try {
+            const fromStorage = normalizeFirebaseUrl(localStorage.getItem(FB_URL_KEY));
+            if (fromStorage) return fromStorage;
+          } catch (_) {}
+          return normalizeFirebaseUrl(DEFAULT_FB_URL);
+        }
 
         function toast(msg, type = 'info') {
           const box = $('toast-container');
@@ -1637,7 +1662,7 @@
           studentSeatNo: initialSeatNo,
           studentAuthenticated: initialSeatAuthed,
           teacherPasscode: state.teacherPasscode || localStorage.getItem(PASS_KEY) || '8888',
-          firebaseDbUrl: localStorage.getItem(FB_URL_KEY) || '',
+          firebaseDbUrl: resolveFirebaseUrl(),
           firebaseRef: null,
           isReceivingRemote: false,
           clockMode: 'clock',
@@ -1735,12 +1760,13 @@
 
         // ==================== Firebase Realtime Database 跨裝置即時同步 ====================
         function connectFirebase(dbUrl) {
-          const cleanUrl = (dbUrl || '').trim().replace(/\/+$/, '');
+          const cleanUrl = normalizeFirebaseUrl(dbUrl);
           if (!cleanUrl) {
             runtime.firebaseRef = null;
             updateFirebaseStatusUI(false);
             return;
           }
+          runtime.firebaseDbUrl = cleanUrl;
           try {
             if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
               firebase.apps.forEach(app => app.delete().catch(() => {}));
@@ -1830,10 +1856,9 @@
             const found = state.classes.find(c => c.id === cParam || c.name === cParam);
             state.currentClassId = found.id;
           }
-          const fbParam = sp.get('fb');
-          if (fbParam) {
-            runtime.firebaseDbUrl = fbParam;
-            localStorage.setItem(FB_URL_KEY, fbParam);
+          const resolvedFb = resolveFirebaseUrl();
+          if (resolvedFb) {
+            runtime.firebaseDbUrl = resolvedFb;
           }
           if (sp.get('mode') === 'student') {
             runtime.isTeacher = false;
@@ -3062,7 +3087,8 @@
           if (!shareInp) return;
           const cls = getCls();
           const base = location.href.split('?')[0];
-          const fbPart = runtime.firebaseDbUrl ? `&fb=${encodeURIComponent(runtime.firebaseDbUrl)}` : '';
+          const fbUrl = normalizeFirebaseUrl(runtime.firebaseDbUrl || resolveFirebaseUrl());
+          const fbPart = fbUrl ? `&fb=${encodeURIComponent(fbUrl)}` : '';
           shareInp.value = `${base}?mode=student&class=${encodeURIComponent(cls.id)}${fbPart}`;
         }
 
@@ -3224,11 +3250,19 @@
             toast(`📱 ${seatNo}號 ${stu.name} 密碼驗證通過，已進入學生端！`);
           });
           on('btn-save-firebase-url', 'click', () => {
-            runtime.firebaseDbUrl = ($('firebase-db-url')?.value || '').trim();
-            localStorage.setItem(FB_URL_KEY, runtime.firebaseDbUrl);
+            const raw = ($('firebase-db-url')?.value || '').trim();
+            const clean = normalizeFirebaseUrl(raw);
+            if (raw && !clean) {
+              return toast('❌ Firebase 資料庫網址格式不正確', 'error');
+            }
+            runtime.firebaseDbUrl = clean;
+            try {
+              if (clean) localStorage.setItem(FB_URL_KEY, clean);
+              else localStorage.removeItem(FB_URL_KEY);
+            } catch (_) {}
             updateTabletShareURL();
-            connectFirebase(runtime.firebaseDbUrl);
-            if (runtime.firebaseDbUrl) {
+            connectFirebase(clean);
+            if (clean) {
               setTimeout(() => saveState(true), 400);
               toast('🔥 已連線 Firebase 跨裝置即時同步！');
             } else {
