@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v1.0</title>
+  <title>班級經營互動大螢幕系統 v1.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -435,6 +435,16 @@
 
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(120, 130, 125, 0.35); border-radius: 999px; }
+
+    /* 大螢幕遠距離可視性增強 */
+    .chalkboard-frame h2, .chalkboard-frame h3, #exam-live-countdown, #clock-hm, #timer-display {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+    .wake-active {
+      background-color: rgba(251, 191, 36, 0.28) !important;
+      border-color: rgba(251, 191, 36, 0.7) !important;
+      color: #fde68a !important;
+    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
@@ -448,7 +458,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">第1版 v1.0</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.1 導師優化版</span>
 
       <div class="teacher-only relative flex items-center">
         <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
@@ -484,6 +494,12 @@
       </button>
       <button id="btn-toggle-sound" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
         <span id="sound-icon">🔊</span><span id="sound-label" class="hidden sm:inline">音效開</span>
+      </button>
+      <button id="btn-screen-mask" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="一鍵黑屏遮罩（快捷鍵 B，按 Esc 解除）">
+        <span>🙈</span><span class="hidden xl:inline">暫時遮罩</span>
+      </button>
+      <button id="btn-wake-lock" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="防止教室大螢幕自動休眠">
+        <span id="wake-icon">☀️</span><span id="wake-label" class="hidden xl:inline">防休眠</span>
       </button>
       <button id="btn-fullscreen" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
         <span>⛶</span><span id="fullscreen-label" class="hidden lg:inline">全螢幕</span>
@@ -1098,8 +1114,10 @@
         <button id="btn-close-settings" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
 
-      <div class="bg-[#FBF7F0] px-5 pt-3 border-b border-[#E8DEC8] flex gap-2">
+      <div class="bg-[#FBF7F0] px-5 pt-3 border-b border-[#E8DEC8] flex flex-wrap gap-1.5">
         <button data-stab="roster" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm bg-white text-[#234736] border border-b-0 border-[#E8DEC8]">👥 名單與座位</button>
+        <button data-stab="pins" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">🔑 座號密碼</button>
+        <button data-stab="schedule" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">⏰ 作息鐘聲</button>
         <button data-stab="appearance" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">🎨 外觀</button>
         <button data-stab="backup" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">💾 備份還原</button>
       </div>
@@ -1127,6 +1145,31 @@
             <label class="text-xs font-black text-slate-600">學生名單（每行一位，格式：座號 姓名，例如：1 王小明）</label>
             <textarea id="set-roster-textarea" rows="8" class="w-full mt-1.5 p-3 rounded-2xl border border-slate-300 font-bold text-sm font-mono"></textarea>
           </div>
+        </div>
+
+        <div id="stab-pins" class="hidden space-y-3 bg-white border border-[#E8DEC8] rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-black text-[#234736]">🔑 每位學生專屬座號密碼（預設為雙位座號，例如 1 號為 0101）</div>
+            <button type="button" id="btn-reset-default-pins" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition active:scale-95">
+              ↺ 全班還原預設密碼
+            </button>
+          </div>
+          <p class="text-xs font-bold text-slate-500">學生忘記自訂密碼時，可按該生右側「↺ 還原」立即恢復預設值，或直接輸入新密碼後按下方「儲存設定」。</p>
+          <div id="set-student-pins-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+
+        <div id="stab-schedule" class="hidden space-y-3 bg-white border border-[#E8DEC8] rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-black text-[#234736]">⏰ 學校作息鐘聲表（全校各班共用・支援第八節與自訂時段）</div>
+              <div class="text-xs font-bold text-slate-500">距離上課／下課剩 3 分鐘時，大時鐘進度條會自動轉為琥珀色預備提醒。</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-schedule-add" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs transition active:scale-95">＋ 新增時段</button>
+              <button type="button" id="btn-schedule-reset" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 font-black text-xs transition active:scale-95">↺ 還原預設</button>
+            </div>
+          </div>
+          <div id="set-schedule-list" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
         </div>
 
         <div id="stab-appearance" class="hidden space-y-5">
@@ -1240,7 +1283,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.0）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.1）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -1266,12 +1309,18 @@
         </div>
 
         <div id="student-login-fields" class="space-y-3 bg-amber-50 border border-amber-200 rounded-2xl p-4">
-          <div class="text-xs font-bold text-amber-900">學生選擇自己的座號後，僅能在「任務區」點擊自己的號碼，以及在「個人加分」上傳自己的頭像相片，其餘按鈕皆自動隱藏鎖定。</div>
+          <div class="text-xs font-bold text-amber-900">學生選擇自己的座號並輸入密碼後，僅能在「任務區」點擊自己的號碼，以及在「個人加分」上傳自己的頭像相片，其餘按鈕皆自動隱藏鎖定。</div>
           <div>
             <label class="text-xs font-black text-slate-600">選擇我的座號</label>
             <select id="tablet-student-seat" class="w-full mt-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-black text-base"></select>
           </div>
-          <button id="btn-confirm-student-login" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm shadow">🚀 確認座號並進入學生端</button>
+          <div id="student-pin-wrap" class="space-y-1.5">
+            <label for="student-pin-input" class="block text-xs font-black text-[#234736]">🔑 學生專屬密碼（預設為雙位座號，例如 1號為 0101）</label>
+            <input id="student-pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="請輸入座號密碼"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 bg-white font-mono font-black text-base text-slate-900 focus:outline-none focus:border-[#234736]" />
+          </div>
+          <button id="btn-confirm-student-login" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm shadow transition active:scale-95">🚀 確認座號並進入學生端</button>
+          <button type="button" id="btn-student-change-pin" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs transition active:scale-95">✏️ 修改目前座號密碼（會同步到雲端）</button>
         </div>
 
         <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-3.5 space-y-2">
@@ -1324,6 +1373,17 @@
     <div id="cb-proj-body" class="flex-1 overflow-auto custom-scroll"></div>
   </div>
 
+  <!-- ==================== 一鍵黑屏遮罩／午休護眼模式 ==================== -->
+  <div id="overlay-screen-mask" class="hidden fixed inset-0 z-[70] bg-slate-950/98 text-white flex flex-col items-center justify-center p-6 cursor-pointer select-none">
+    <div id="mask-meta" class="text-lg md:text-2xl font-bold text-emerald-300/90 tracking-wide mb-3">--月--日 • 702班</div>
+    <div class="flex items-baseline justify-center leading-none tabular-nums">
+      <span id="mask-clock-hm" class="text-[6rem] sm:text-[9rem] md:text-[12rem] font-black tracking-tight text-slate-100">00:00</span>
+      <span id="mask-clock-s" class="text-3xl sm:text-5xl md:text-6xl font-bold text-slate-400 ml-3">:00</span>
+    </div>
+    <div id="mask-reminder" class="mt-6 px-6 py-2.5 rounded-full bg-white/10 border border-white/15 text-amber-200 font-black text-lg md:text-2xl text-center max-w-2xl"></div>
+    <div class="fixed bottom-8 text-xs md:text-sm font-bold text-slate-400/80">🙈 遮罩模式中・點擊畫面任意處或按 Esc / B 鍵解除</div>
+  </div>
+
   <!-- ==================== 提示 Toast ==================== -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2 items-center"></div>
 <!-- ===== 第 2 段結束 ===== -->
@@ -1334,10 +1394,10 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v1.0';
+        const APP_VERSION = 'v1.1';
         const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
-        const DEFAULT_FB_URL = ''; // 若要寫死預設值，請填入完整 https://... 資料庫網址
+        const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app/'; // 若要寫死預設值，請填入完整 https://... 資料庫網址
         const ROLE_KEY = 'smart_classroom_role_v1';
         const SEAT_KEY = 'smart_classroom_student_seat_v1';
         const AUTH_PIN_KEY = 'smart_classroom_student_authed_pin_v1';
@@ -1367,11 +1427,27 @@
           if (!rawUrl || typeof rawUrl !== 'string') return '';
           const trimmed = rawUrl.trim().replace(/\/+$/, '');
           if (!trimmed) return '';
-          const valid =
-            /^https:\/\/[a-zA-Z0-9-]+-default-rtdb\.[a-zA-Z0-9.-]+\.firebasedatabase\.app$/i.test(trimmed) ||
-            /^https:\/\/[a-zA-Z0-9-]+\.firebaseio\.com$/i.test(trimmed);
+          const valid = /^https:\/\/[a-zA-Z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(trimmed);
           return valid ? trimmed : '';
         }
+
+        const DEFAULT_SCHEDULE = [
+          { name: '早自習', s: '07:30', e: '08:15' },
+          { name: '第一節', s: '08:15', e: '09:00' },
+          { name: '下課',   s: '09:00', e: '09:10' },
+          { name: '第二節', s: '09:10', e: '09:55' },
+          { name: '下課',   s: '09:55', e: '10:05' },
+          { name: '第三節', s: '10:05', e: '10:50' },
+          { name: '下課',   s: '10:50', e: '11:00' },
+          { name: '第四節', s: '11:00', e: '11:45' },
+          { name: '午餐午休', s: '11:45', e: '13:05' },
+          { name: '第五節', s: '13:05', e: '13:50' },
+          { name: '下課',   s: '13:50', e: '14:00' },
+          { name: '第六節', s: '14:00', e: '14:45' },
+          { name: '下課',   s: '14:45', e: '14:55' },
+          { name: '第七節', s: '14:55', e: '15:40' },
+          { name: '放學整理', s: '15:40', e: '16:10' }
+        ];
 
         function resolveFirebaseUrl() {
           const sp = new URLSearchParams(location.search);
@@ -1568,8 +1644,9 @@
           })();
           return {
             version: APP_VERSION,
-            updatedAt: Date.now(),
+            updatedAt: 0,
             teacherPasscode: savedPass,
+            schedule: DEFAULT_SCHEDULE.map(p => ({ ...p })),
             currentClassId: 'c702',
             classes: [
               createDefaultClass('c702', '702班'),
@@ -1600,6 +1677,9 @@
           raw.teacherPasscode = (typeof raw.teacherPasscode === 'string' && raw.teacherPasscode.trim())
             ? raw.teacherPasscode.trim()
             : base.teacherPasscode;
+          raw.schedule = Array.isArray(raw.schedule) && raw.schedule.length
+            ? raw.schedule.filter(p => p && p.name && p.s && p.e).map(p => ({ name: String(p.name), s: String(p.s), e: String(p.e) }))
+            : DEFAULT_SCHEDULE.map(p => ({ ...p }));
           raw.ui = Object.assign(base.ui, raw.ui || {});
           raw.classes.forEach((cls) => {
             const def = createDefaultClass(cls.id || 'c_' + Date.now(), cls.name || '班級');
@@ -1615,6 +1695,7 @@
             cls.tasks.forEach(t => {
               if (!Array.isArray(t.doneNos)) t.doneNos = [];
               if (typeof t.top10Rewarded !== 'boolean') t.top10Rewarded = false;
+              if (typeof t.allDoneRewarded !== 'boolean') t.allDoneRewarded = false;
             });
             cls.homeworks = Array.isArray(cls.homeworks) ? cls.homeworks : [];
             cls.homeworks.forEach(hw => {
@@ -1687,7 +1768,10 @@
           pomoRemainSec: 25 * 60,
           pomoRunning: false,
           pomoInterval: null,
-          pomoFastMode: false
+          pomoFastMode: false,
+          screenMasked: false,
+          wakeLockEnabled: true,
+          wakeLockSentinel: null
         };
 
         // ==================== 密碼同步與學生密碼輸入框自動補齊 ====================
@@ -1727,30 +1811,6 @@
             chgBtn.className = 'mt-2 w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs transition active:scale-95';
             chgBtn.textContent = '✏️ 修改目前座號密碼（會同步到雲端）';
             confirmBtn.parentElement.appendChild(chgBtn);
-
-            chgBtn.addEventListener('click', () => {
-              const seatNo = parseInt($('tablet-student-seat')?.value || runtime.studentSeatNo, 10);
-              const stu = getCls().students.find(s => s.no === seatNo);
-              if (!stu) return toast('找不到該座號資料', 'error');
-              const curPin = String(stu.pin || getDefaultStudentPin(stu.no)).trim();
-              const inputPin = ($('student-pin-input')?.value || '').trim();
-              if (!runtime.studentAuthenticated && inputPin !== curPin) {
-                return toast('請先在上方輸入正確的「目前密碼」才能修改！', 'warn');
-              }
-              const nextPin = prompt(`請輸入 ${seatNo}號 ${stu.name} 的新密碼（至少 4 碼）：`, '');
-              if (nextPin === null) return;
-              const cleanPin = nextPin.trim();
-              if (cleanPin.length < 4) return toast('新密碼至少需要 4 個字元', 'warn');
-              stu.pin = cleanPin;
-              localStorage.setItem(SEAT_KEY, String(seatNo));
-              localStorage.setItem(AUTH_PIN_KEY, cleanPin);
-              runtime.studentSeatNo = seatNo;
-              runtime.studentAuthenticated = true;
-              if ($('student-pin-input')) $('student-pin-input').value = '';
-              saveState(true);
-              renderAll();
-              toast(`✅ ${seatNo}號 ${stu.name} 新密碼已儲存並同步！`);
-            });
           }
         }
 
@@ -1779,10 +1839,23 @@
                 const ref = db.ref('smart_classroom_v1');
                 runtime.firebaseRef = ref;
 
+                let firstSnapshotHandled = false;
                 ref.on('value', (snap) => {
                   const remote = snap.val();
-                  if (!remote || !Array.isArray(remote.classes)) return;
-                  if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+                  const isFirst = !firstSnapshotHandled;
+                  firstSnapshotHandled = true;
+
+                  if (!remote || !Array.isArray(remote.classes)) {
+                    // 雲端資料庫尚無資料，且本地已有修改或是老師首次連線時，將本地資料初始化上傳
+                    if (isFirst && (runtime.isTeacher || (state.updatedAt || 0) > 0)) {
+                      saveState(true);
+                    }
+                    return;
+                  }
+
+                  const remoteTs = Number(remote.updatedAt || 0);
+                  const localTs = Number(state.updatedAt || 0);
+                  if (remoteTs > localTs) {
                     runtime.isReceivingRemote = true;
                     const keepLocalTab = !runtime.isTeacher ? state.ui.activeTab : null;
                     state = normalizeState(remote);
@@ -1793,6 +1866,9 @@
                     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
                     renderAll();
                     runtime.isReceivingRemote = false;
+                    if (isFirst) toast('☁️ 已從雲端同步最新班級資料與密碼');
+                  } else if (isFirst && localTs > remoteTs && runtime.isTeacher) {
+                    ref.set(state).catch(() => {});
                   }
                 });
 
@@ -1931,13 +2007,13 @@
           }
         }
 
-        function switchTab(tab) {
+        function switchTab(tab, silent = false) {
           const studentAllowed = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points'];
           if (!runtime.isTeacher && !studentAllowed.includes(tab)) {
             tab = 'tasks';
           }
           state.ui.activeTab = tab;
-          if (runtime.isTeacher) saveState(true);
+          if (runtime.isTeacher && !silent) saveState(true);
           const views = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'gacha', 'checkin', 'pomodoro'];
           views.forEach(v => {
             const el = $('view-' + v);
@@ -1963,51 +2039,68 @@
         }
 
         // ==================== 模組 1：大時鐘與作息進度 ====================
-        const SCHEDULE = [
-          { name: '早自習', s: '07:30', e: '08:15' },
-          { name: '第一節', s: '08:15', e: '09:00' },
-          { name: '下課',   s: '09:00', e: '09:10' },
-          { name: '第二節', s: '09:10', e: '09:55' },
-          { name: '下課',   s: '09:55', e: '10:05' },
-          { name: '第三節', s: '10:05', e: '10:50' },
-          { name: '下課',   s: '10:50', e: '11:00' },
-          { name: '第四節', s: '11:00', e: '11:45' },
-          { name: '午餐午休', s: '11:45', e: '13:05' },
-          { name: '第五節', s: '13:05', e: '13:50' },
-          { name: '下課',   s: '13:50', e: '14:00' },
-          { name: '第六節', s: '14:00', e: '14:45' },
-          { name: '下課',   s: '14:45', e: '14:55' },
-          { name: '第七節', s: '14:55', e: '15:40' },
-          { name: '放學整理', s: '15:40', e: '16:10' }
-        ];
-        const hmToMin = (hm) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+        const hmToMin = (hm) => {
+          const parts = String(hm || '00:00').split(':').map(Number);
+          return (parts[0] || 0) * 60 + (parts[1] || 0);
+        };
 
         function tickClock() {
           const now = new Date();
           const hm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
           const sec = `:${pad2(now.getSeconds())}`;
+          const twDate = formatTWDate(now);
           if ($('clock-hm')) $('clock-hm').textContent = hm;
           if ($('clock-s')) $('clock-s').textContent = sec;
-          if ($('display-date')) $('display-date').textContent = formatTWDate(now);
+          if ($('display-date')) $('display-date').textContent = twDate;
           if ($('header-date-time')) $('header-date-time').textContent = `${now.getMonth() + 1}/${now.getDate()} ${hm}`;
 
           const curMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-          const slot = SCHEDULE.find(p => curMin >= hmToMin(p.s) && curMin < hmToMin(p.e));
+          const scheduleList = Array.isArray(state.schedule) && state.schedule.length ? state.schedule : DEFAULT_SCHEDULE;
+          const slot = scheduleList.find(p => curMin >= hmToMin(p.s) && curMin < hmToMin(p.e));
+          const barEl = $('period-progress-bar');
+          const rightEl = $('progress-right-label');
+          let periodLabel = '課後時間';
           if (slot) {
             const sM = hmToMin(slot.s), eM = hmToMin(slot.e);
-            const pct = Math.max(0, Math.min(100, ((curMin - sM) / (eM - sM)) * 100));
+            const pct = Math.max(0, Math.min(100, ((curMin - sM) / Math.max(1, eM - sM)) * 100));
             const leftMin = Math.ceil(eM - curMin);
+            const isSoon = leftMin <= 3;
+            periodLabel = `${slot.name} (${slot.s}–${slot.e})`;
             if ($('header-period-badge')) $('header-period-badge').textContent = slot.name;
-            if ($('display-period-sub')) $('display-period-sub').textContent = `${slot.name} (${slot.s}–${slot.e})`;
+            if ($('display-period-sub')) $('display-period-sub').textContent = periodLabel;
             if ($('progress-left-label')) $('progress-left-label').textContent = `${slot.name} 進行中`;
-            if ($('progress-right-label')) $('progress-right-label').textContent = `距離結束還有 ${leftMin} 分鐘`;
-            if ($('period-progress-bar')) $('period-progress-bar').style.width = `${pct.toFixed(1)}%`;
+            if (rightEl) {
+              rightEl.textContent = isSoon ? `🔔 即將鐘響・剩 ${leftMin} 分鐘` : `距離結束還有 ${leftMin} 分鐘`;
+              rightEl.className = isSoon ? 'text-amber-700 font-black animate-pulse' : '';
+            }
+            if (barEl) {
+              barEl.style.width = `${pct.toFixed(1)}%`;
+              barEl.className = `h-full rounded-full transition-all duration-1000 ${isSoon ? 'bg-amber-500' : 'bg-[#2D6A4F]'}`;
+            }
           } else {
             if ($('header-period-badge')) $('header-period-badge').textContent = '課後時間';
             if ($('display-period-sub')) $('display-period-sub').textContent = '課後／自由時段';
             if ($('progress-left-label')) $('progress-left-label').textContent = '目前非正課時段';
-            if ($('progress-right-label')) $('progress-right-label').textContent = hm;
-            if ($('period-progress-bar')) $('period-progress-bar').style.width = '100%';
+            if (rightEl) {
+              rightEl.textContent = hm;
+              rightEl.className = '';
+            }
+            if (barEl) {
+              barEl.style.width = '100%';
+              barEl.className = 'h-full rounded-full bg-[#2D6A4F] transition-all duration-1000';
+            }
+          }
+
+          if (runtime.screenMasked) {
+            const cls = getCls();
+            if ($('mask-clock-hm')) $('mask-clock-hm').textContent = hm;
+            if ($('mask-clock-s')) $('mask-clock-s').textContent = sec;
+            if ($('mask-meta')) $('mask-meta').textContent = `${twDate} • ${cls.name} • ${periodLabel}`;
+            if ($('mask-reminder')) {
+              const rem = (cls.reminder || '').trim();
+              $('mask-reminder').textContent = rem || '請保持安靜，專心自習';
+              $('mask-reminder').classList.toggle('hidden', !rem);
+            }
           }
 
           updateExamLive();
@@ -2056,28 +2149,37 @@
           const seatRows = Math.max(1, Math.ceil(stuCount / seatCols));
           const compactTiles = taskRows >= 2 || seatRows >= 4;
 
+          const absentSet = new Set(cls.absentNos || []);
+          const activeStudents = cls.students.filter(s => !absentSet.has(s.no));
+          const absentCount = cls.students.length - activeStudents.length;
+
           grid.innerHTML = cls.tasks.map(t => {
-            const doneList = t.doneNos || [];
+            const doneList = (t.doneNos || []).filter(no => !absentSet.has(no));
             const top10Nos = doneList.slice(0, 10);
-            const pct = cls.students.length ? Math.round((doneList.length / cls.students.length) * 100) : 0;
+            const denom = activeStudents.length;
+            const pct = denom ? Math.round((doneList.length / denom) * 100) : 0;
 
             const tiles = cls.students.map(s => {
-              const rankIdx = doneList.indexOf(s.no);
+              const isAbsent = absentSet.has(s.no);
+              const rankIdx = isAbsent ? -1 : doneList.indexOf(s.no);
               const done = rankIdx >= 0;
               const isTop10 = done && rankIdx < 10;
               const allowed = canOperateSeat(s.no);
               const isMine = !runtime.isTeacher && allowed;
               const isLockedForStudent = !runtime.isTeacher && !allowed;
-              const rankBadge = isTop10
-                ? `<span class="inline-block ml-0.5 px-1 rounded-full bg-amber-300 text-amber-950 text-[9px] font-black leading-none">🏅${rankIdx + 1}</span>`
-                : '';
-              return `<button data-tid="${t.id}" data-no="${s.no}" ${isLockedForStudent ? 'disabled' : ''} class="task-seat-btn w-full h-full min-h-0 px-1 py-0.5 rounded-lg font-black ${compactTiles ? 'text-xs' : 'text-xs md:text-sm'} leading-none transition active:scale-95 border flex items-center justify-center overflow-hidden truncate ${
-                isTop10
+              const rankBadge = isAbsent
+                ? `<span class="inline-block ml-0.5 px-1 rounded bg-slate-300 text-slate-600 text-[9px] font-black leading-none">假</span>`
+                : isTop10
+                  ? `<span class="inline-block ml-0.5 px-1 rounded-full bg-amber-300 text-amber-950 text-[9px] font-black leading-none">🏅${rankIdx + 1}</span>`
+                  : '';
+              const tileStyle = isAbsent
+                ? 'bg-slate-100 text-slate-400 border-slate-200 line-through opacity-65'
+                : isTop10
                   ? 'bg-emerald-600 text-white border-amber-300 shadow-2xs'
                   : done
                     ? 'bg-emerald-500 text-white border-emerald-600 shadow-2xs'
-                    : 'bg-[#FBF7F0] text-slate-700 border-[#E8DEC8] hover:border-amber-400'
-              } ${isMine ? 'ring-2 ring-amber-400 z-10' : ''} ${isLockedForStudent ? 'student-locked-seat' : ''}">
+                    : 'bg-[#FBF7F0] text-slate-700 border-[#E8DEC8] hover:border-amber-400';
+              return `<button data-tid="${t.id}" data-no="${s.no}" ${isLockedForStudent ? 'disabled' : ''} title="${isAbsent ? '今日請假（不計入未完成）' : ''}" class="task-seat-btn w-full h-full min-h-0 px-1 py-0.5 rounded-lg font-black ${compactTiles ? 'text-xs' : 'text-xs md:text-sm'} leading-none transition active:scale-95 border flex items-center justify-center overflow-hidden truncate ${tileStyle} ${isMine ? 'ring-2 ring-amber-400 z-10' : ''} ${isLockedForStudent ? 'student-locked-seat' : ''}">
                 <span class="truncate">${state.ui.taskShowName ? `${s.no} ${escapeHTML(s.name)}` : `${s.no}`}</span>${rankBadge}
               </button>`;
             }).join('');
@@ -2091,7 +2193,7 @@
                 <div class="flex items-center justify-between gap-1.5 shrink-0">
                   <div class="min-w-0 flex items-baseline gap-2">
                     <h3 class="${compactTiles ? 'text-sm md:text-base' : 'text-base md:text-lg'} font-black text-[#234736] truncate">${escapeHTML(t.title)}</h3>
-                    <span class="text-[11px] font-bold text-slate-500 shrink-0">${doneList.length}/${cls.students.length}（${pct}%）</span>
+                    <span class="text-[11px] font-bold text-slate-500 shrink-0">${doneList.length}/${denom}（${pct}%）${absentCount ? `・假${absentCount}` : ''}</span>
                   </div>
                   <div class="teacher-only flex items-center gap-1 shrink-0">
                     <button data-tid="${t.id}" class="task-reward-top10-btn px-2 py-0.5 rounded-lg font-black text-[11px] transition active:scale-95 ${
@@ -2241,7 +2343,9 @@
 
           const grid = $('hw-cl-grid');
           if (!grid) return;
+          const absentSet = new Set(cls.absentNos || []);
           grid.innerHTML = cls.students.map(s => {
+            const isAbsent = absentSet.has(s.no);
             const isMissing = (hw.missingNos || []).includes(s.no) && !(hw.struckMissing || []).includes(s.no);
             const isCorr = (hw.corrNos || []).includes(s.no) && !(hw.struckCorr || []).includes(s.no);
             const status = isMissing ? 'missing' : isCorr ? 'corr' : 'done';
@@ -2251,9 +2355,10 @@
                 ? 'bg-amber-50 border-amber-400 text-amber-900'
                 : 'bg-emerald-50 border-emerald-400 text-emerald-900';
             const badge = status === 'missing' ? '🔴 缺交' : status === 'corr' ? '🟡 需訂正' : '🟢 已完成';
+            const absentTag = isAbsent ? '<span class="ml-1 px-1 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px]">請假</span>' : '';
             return `
-              <button data-no="${s.no}" class="hw-cl-student-btn p-2.5 rounded-2xl border-2 ${clsStyle} flex flex-col items-center justify-center gap-0.5 font-black transition active:scale-95">
-                <div class="text-lg leading-none">${s.no}號</div>
+              <button data-no="${s.no}" class="hw-cl-student-btn p-2.5 rounded-2xl border-2 ${clsStyle} ${isAbsent ? 'opacity-70' : ''} flex flex-col items-center justify-center gap-0.5 font-black transition active:scale-95">
+                <div class="text-lg leading-none flex items-center">${s.no}號${absentTag}</div>
                 <div class="text-xs truncate max-w-full">${escapeHTML(s.name)}</div>
                 <div class="text-[11px] mt-0.5">${badge}</div>
               </button>`;
@@ -2727,8 +2832,10 @@
           grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
           grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
 
+          const absentSet = new Set(cls.absentNos || []);
           grid.innerHTML = list.map(s => {
             const ani = getStudentAnimal(s);
+            const isAbsent = absentSet.has(s.no);
             const canEditAvatar = canOperateSeat(s.no);
             const isMine = !runtime.isTeacher && canEditAvatar;
 
@@ -2737,9 +2844,9 @@
               : `<span class="text-2xl md:text-3xl leading-none">${ani.emoji}</span>`;
 
             return `
-              <div class="w-full h-full min-h-0 bg-white border ${isMine ? 'border-amber-400 ring-2 ring-amber-300' : 'border-[#E8DEC8]'} rounded-2xl p-1.5 flex flex-col items-center justify-between shadow-2xs overflow-hidden">
+              <div class="w-full h-full min-h-0 bg-white border ${isMine ? 'border-amber-400 ring-2 ring-amber-300' : 'border-[#E8DEC8]'} ${isAbsent ? 'opacity-65' : ''} rounded-2xl p-1.5 flex flex-col items-center justify-between shadow-2xs overflow-hidden">
                 <div class="w-full flex items-center justify-between text-[11px] font-black text-slate-500 leading-none shrink-0">
-                  <span>${s.no}號</span>
+                  <span>${s.no}號${isAbsent ? '<span class="ml-0.5 px-1 rounded bg-slate-200 text-slate-600 text-[9px]">假</span>' : ''}</span>
                   <span class="px-1.5 py-0.5 rounded-full ${s.score >= 5 ? 'bg-amber-300 text-amber-950' : 'bg-emerald-50 text-emerald-800'}">★${s.score}</span>
                 </div>
                 <button data-no="${s.no}" class="pt-animal-btn relative overflow-hidden flex-1 min-h-0 w-12 h-12 md:w-14 md:h-14 my-0.5 rounded-xl border ${ani.bg} flex items-center justify-center transition ${canEditAvatar ? 'hover:scale-105 active:scale-95 cursor-pointer' : 'cursor-default'}">
@@ -3015,6 +3122,22 @@
           }).join('');
         }
 
+        function renderScheduleEditor() {
+          const listEl = $('set-schedule-list');
+          if (!listEl) return;
+          const sched = Array.isArray(state.schedule) && state.schedule.length ? state.schedule : DEFAULT_SCHEDULE;
+          listEl.innerHTML = sched.map((p, idx) => `
+            <div class="sched-row flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" data-idx="${idx}">
+              <input type="text" value="${escapeHTML(p.name)}" placeholder="時段名稱" class="sched-name flex-1 min-w-[100px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-black text-xs text-[#234736]" />
+              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                <input type="time" value="${escapeHTML(p.s)}" class="sched-start px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-xs" />
+                <span>～</span>
+                <input type="time" value="${escapeHTML(p.e)}" class="sched-end px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-xs" />
+              </div>
+              <button type="button" data-idx="${idx}" class="sched-del-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs">✕</button>
+            </div>`).join('');
+        }
+
         function openSettingsModal() {
           if (!runtime.isTeacher) return;
           if (state.ui.locked) return toast('目前為鎖定狀態，請先解鎖', 'warn');
@@ -3024,6 +3147,7 @@
           if ($('set-seat-cols')) $('set-seat-cols').value = cls.seatCols;
           if ($('set-roster-textarea')) $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('\n');
           renderStudentPinsEditor();
+          renderScheduleEditor();
           renderSettingsAppearance();
           if ($('modal-settings')) $('modal-settings').classList.remove('hidden');
         }
@@ -3187,15 +3311,121 @@
 
           on('btn-tablet-sync', 'click', openTabletModal);
           on('btn-close-tablet', 'click', () => { if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden'); });
+          // 一鍵黑屏遮罩／防誤觸護眼模式
+          function toggleScreenMask(forceState) {
+            const next = typeof forceState === 'boolean' ? forceState : !runtime.screenMasked;
+            runtime.screenMasked = next;
+            if ($('overlay-screen-mask')) $('overlay-screen-mask').classList.toggle('hidden', !next);
+            if (next) tickClock();
+          }
+          on('btn-screen-mask', 'click', () => { if (runtime.isTeacher) toggleScreenMask(true); });
+          on('overlay-screen-mask', 'click', () => toggleScreenMask(false));
+
+          // 防止大螢幕休眠（Screen Wake Lock API）
+          function updateWakeLockUI(active) {
+            const btn = $('btn-wake-lock');
+            if (btn) btn.classList.toggle('wake-active', active);
+            if ($('wake-icon')) $('wake-icon').textContent = active ? '☀️' : '🌙';
+            if ($('wake-label')) $('wake-label').textContent = active ? '防休眠開' : '防休眠關';
+          }
+          async function syncWakeLock(showToast = false) {
+            if (!('wakeLock' in navigator)) {
+              updateWakeLockUI(false);
+              if (showToast) toast('此瀏覽器不支援自動防休眠 API', 'warn');
+              return;
+            }
+            if (!runtime.wakeLockEnabled) {
+              try {
+                if (runtime.wakeLockSentinel) {
+                  await runtime.wakeLockSentinel.release();
+                  runtime.wakeLockSentinel = null;
+                }
+              } catch (_) {}
+              updateWakeLockUI(false);
+              if (showToast) toast('🌙 已關閉大螢幕防休眠');
+              return;
+            }
+            try {
+              runtime.wakeLockSentinel = await navigator.wakeLock.request('screen');
+              runtime.wakeLockSentinel.addEventListener('release', () => {
+                runtime.wakeLockSentinel = null;
+                updateWakeLockUI(false);
+              });
+              updateWakeLockUI(true);
+              if (showToast) toast('☀️ 已開啟大螢幕防休眠（投影不黑屏）');
+            } catch (_) {
+              updateWakeLockUI(false);
+            }
+          }
+          on('btn-wake-lock', 'click', () => {
+            if (!runtime.isTeacher) return;
+            runtime.wakeLockEnabled = !runtime.wakeLockEnabled;
+            syncWakeLock(true);
+          });
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && runtime.wakeLockEnabled && runtime.isTeacher) {
+              syncWakeLock(false);
+            }
+          });
+          window.addEventListener('pointerdown', () => {
+            if (runtime.wakeLockEnabled && !runtime.wakeLockSentinel && runtime.isTeacher) {
+              syncWakeLock(false);
+            }
+          }, { passive: true });
+
+          // 教室大螢幕快捷鍵（B 鍵遮罩、Esc 鍵關閉遮罩與視窗）
+          document.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+            const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+            if (e.key === 'Escape') {
+              if (runtime.screenMasked) { toggleScreenMask(false); return; }
+              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
+                if ($(id)) $(id).classList.add('hidden');
+              });
+              return;
+            }
+            if (!isTyping && runtime.isTeacher && (e.key === 'b' || e.key === 'B')) {
+              e.preventDefault();
+              toggleScreenMask();
+            }
+          });
+
           on('btn-role-teacher', 'click', () => {
             if ($('teacher-login-fields')) $('teacher-login-fields').classList.remove('hidden');
             if ($('student-login-fields')) $('student-login-fields').classList.add('hidden');
+            if ($('btn-role-teacher')) $('btn-role-teacher').className = 'p-3 rounded-2xl border-2 text-center font-black transition border-[#234736] bg-emerald-50';
+            if ($('btn-role-student')) $('btn-role-student').className = 'p-3 rounded-2xl border-2 text-center font-black transition border-slate-200 bg-white';
           });
           on('btn-role-student', 'click', () => {
             ensureStudentPinUI();
             if ($('student-login-fields')) $('student-login-fields').classList.remove('hidden');
             if ($('teacher-login-fields')) $('teacher-login-fields').classList.add('hidden');
+            if ($('btn-role-student')) $('btn-role-student').className = 'p-3 rounded-2xl border-2 text-center font-black transition border-amber-500 bg-amber-50';
+            if ($('btn-role-teacher')) $('btn-role-teacher').className = 'p-3 rounded-2xl border-2 text-center font-black transition border-slate-200 bg-white';
             updateTabletShareURL();
+          });
+          on('btn-student-change-pin', 'click', () => {
+            const seatNo = parseInt($('tablet-student-seat')?.value || runtime.studentSeatNo, 10);
+            const stu = getCls().students.find(s => s.no === seatNo);
+            if (!stu) return toast('找不到該座號資料', 'error');
+            const curPin = String(stu.pin || getDefaultStudentPin(stu.no)).trim();
+            const inputPin = ($('student-pin-input')?.value || '').trim();
+            if (!(runtime.studentAuthenticated && runtime.studentSeatNo === seatNo) && inputPin !== curPin) {
+              return toast('請先在上方輸入正確的「目前密碼」才能修改！', 'warn');
+            }
+            const nextPin = prompt(`請輸入 ${seatNo}號 ${stu.name} 的新密碼（至少 4 碼）：`, '');
+            if (nextPin === null) return;
+            const cleanPin = nextPin.trim();
+            if (cleanPin.length < 4) return toast('新密碼至少需要 4 個字元', 'warn');
+            stu.pin = cleanPin;
+            localStorage.setItem(SEAT_KEY, String(seatNo));
+            localStorage.setItem(AUTH_PIN_KEY, cleanPin);
+            runtime.studentSeatNo = seatNo;
+            runtime.studentAuthenticated = true;
+            if ($('student-pin-input')) $('student-pin-input').value = '';
+            saveState(true);
+            renderAll();
+            toast(`✅ ${seatNo}號 ${stu.name} 新密碼已儲存並同步！`);
           });
           on('btn-confirm-teacher-login', 'click', () => {
             const pwd = ($('teacher-passcode-input')?.value || '').trim();
@@ -3210,7 +3440,7 @@
             if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
-            toast('👩‍🏫 已以老師管理者身分登入（v1.0）！');
+            toast('👩‍🏫 已以老師管理者身分登入（v1.1）！');
           });
           on('btn-save-new-passcode', 'click', () => {
             const np = ($('teacher-new-pass-input')?.value || '').trim();
@@ -3263,8 +3493,7 @@
             updateTabletShareURL();
             connectFirebase(clean);
             if (clean) {
-              setTimeout(() => saveState(true), 400);
-              toast('🔥 已連線 Firebase 跨裝置即時同步！');
+              toast('🔥 正在連線並同步 Firebase 雲端資料...');
             } else {
               toast('已清除 Firebase 網址');
             }
@@ -3382,13 +3611,13 @@
             if (!runtime.isTeacher) return;
             const title = prompt('請輸入新任務名稱（例如：繳交回條）：');
             if (!title?.trim()) return;
-            getCls().tasks.push({ id: 't_' + Date.now(), title: title.trim(), doneNos: [], top10Rewarded: false });
+            getCls().tasks.push({ id: 't_' + Date.now(), title: title.trim(), doneNos: [], top10Rewarded: false, allDoneRewarded: false });
             saveState(); renderTasks();
           });
           on('btn-reset-all-tasks', 'click', () => {
             if (!runtime.isTeacher) return;
             if (!confirm('確定要清空本班所有任務打勾進度？')) return;
-            getCls().tasks.forEach(t => { t.doneNos = []; t.top10Rewarded = false; });
+            getCls().tasks.forEach(t => { t.doneNos = []; t.top10Rewarded = false; t.allDoneRewarded = false; });
             saveState(); renderTasks();
           });
           on('tasks-grid', 'click', (e) => {
@@ -3422,20 +3651,27 @@
               if (!canOperateSeat(no)) {
                 return toast(`僅能點擊自己的座號（${runtime.studentSeatNo}號）！`, 'warn');
               }
+              if ((cls.absentNos || []).includes(no)) {
+                return toast(`${no}號今日已標記請假，不計入任務進度（可於上方「出席」修改）`, 'warn');
+              }
               const t = cls.tasks.find(x => x.id === seatBtn.dataset.tid);
               if (!t) return;
+              const absentSet = new Set(cls.absentNos || []);
               const idx = t.doneNos.indexOf(no);
               if (idx >= 0) {
                 t.doneNos.splice(idx, 1);
               } else {
                 t.doneNos.push(no);
-                const rank = t.doneNos.length;
+                const activeDone = t.doneNos.filter(n => !absentSet.has(n));
+                const activeStudents = cls.students.filter(s => !absentSet.has(s.no));
+                const rank = activeDone.length;
                 playSound('pop');
                 if (rank <= 10) toast(`🏅 ${no}號完成「${t.title}」！目前第 ${rank} 名（前10名）`);
-                if (t.doneNos.length === cls.students.length) {
+                if (activeStudents.length > 0 && activeDone.length >= activeStudents.length && !t.allDoneRewarded) {
+                  t.allDoneRewarded = true;
                   cls.gacha.coins++;
                   playSound('chime');
-                  toast(`🎉 「${t.title}」全班完成！獲得 1 枚扭蛋幣！`);
+                  toast(`🎉 「${t.title}」全班實到同學皆完成！獲得 1 枚扭蛋幣！`);
                 }
               }
               saveState(); renderTasks();
@@ -3444,7 +3680,7 @@
             const rst = e.target.closest('.task-reset-btn');
             if (rst && runtime.isTeacher) {
               const t = cls.tasks.find(x => x.id === rst.dataset.tid);
-              if (t) { t.doneNos = []; t.top10Rewarded = false; saveState(); renderTasks(); }
+              if (t) { t.doneNos = []; t.top10Rewarded = false; t.allDoneRewarded = false; saveState(); renderTasks(); }
               return;
             }
             const del = e.target.closest('.task-del-btn');
@@ -4005,7 +4241,7 @@
                 b.className = 'settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500';
               });
               btn.className = 'settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm bg-white text-[#234736] border border-b-0 border-[#E8DEC8]';
-              ['roster', 'pins', 'appearance', 'backup'].forEach(t => {
+              ['roster', 'pins', 'schedule', 'appearance', 'backup'].forEach(t => {
                 if ($('stab-' + t)) $('stab-' + t).classList.toggle('hidden', t !== btn.dataset.stab);
               });
             });
@@ -4030,6 +4266,28 @@
             saveState(true);
             renderStudentPinsEditor();
             toast('↺ 已將全班密碼還原為雙位座號預設值（例如 0101）');
+          });
+          on('btn-schedule-add', 'click', () => {
+            if (!Array.isArray(state.schedule)) state.schedule = DEFAULT_SCHEDULE.map(p => ({ ...p }));
+            state.schedule.push({ name: '第八節輔導', s: '15:50', e: '16:35' });
+            renderScheduleEditor();
+          });
+          on('btn-schedule-reset', 'click', () => {
+            if (!confirm('確定要還原預設作息鐘聲表？')) return;
+            state.schedule = DEFAULT_SCHEDULE.map(p => ({ ...p }));
+            renderScheduleEditor();
+            toast('↺ 已還原預設作息時間（請按「儲存設定」生效）');
+          });
+          on('set-schedule-list', 'click', (e) => {
+            const del = e.target.closest('.sched-del-btn');
+            if (!del) return;
+            const idx = Number(del.dataset.idx);
+            if (Array.isArray(state.schedule) && state.schedule.length > 1) {
+              state.schedule.splice(idx, 1);
+              renderScheduleEditor();
+            } else {
+              toast('至少需保留一個作息時段', 'warn');
+            }
           });
           on('set-empty-show', 'click', () => { getCls().appearance.hideEmptySeats = false; renderSettingsAppearance(); });
           on('set-empty-hide', 'click', () => { getCls().appearance.hideEmptySeats = true; renderSettingsAppearance(); });
@@ -4108,10 +4366,22 @@
                 }
               });
             }
+            const schedRows = document.querySelectorAll('#set-schedule-list .sched-row');
+            if (schedRows.length) {
+              const nextSched = [];
+              schedRows.forEach(row => {
+                const nm = (row.querySelector('.sched-name')?.value || '').trim();
+                const st = (row.querySelector('.sched-start')?.value || '').trim();
+                const en = (row.querySelector('.sched-end')?.value || '').trim();
+                if (nm && st && en) nextSched.push({ name: nm, s: st, e: en });
+              });
+              if (nextSched.length) state.schedule = nextSched;
+            }
             saveState(true);
             if ($('modal-settings')) $('modal-settings').classList.add('hidden');
             renderAll();
-            toast('💾 班級設定與座號密碼已儲存並同步');
+            tickClock();
+            toast('💾 班級設定、座號密碼與作息鐘聲已儲存並同步');
           });
           on('btn-export-json', 'click', () => {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -4156,7 +4426,7 @@
         runtime.pomoRemainSec = (getCls().pomodoro.presetMins || 25) * 60;
         bindEvents();
         renderAll();
-        switchTab(state.ui.activeTab || 'clock');
+        switchTab(state.ui.activeTab || 'clock', true);
         tickClock();
         setInterval(tickClock, 1000);
         if (runtime.firebaseDbUrl) {
