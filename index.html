@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v1.3</title>
+  <title>班級經營互動大螢幕系統 v1.4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -161,6 +161,25 @@
       background-color: rgba(250, 204, 21, 0.28);
       border-radius: 0.75rem;
       box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.75);
+    }
+    /* 聯絡簿四色分類貼紙（寫、考、帶、其） */
+    .cb-sticker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: horizontal-tb;
+      text-orientation: mixed;
+      font-weight: 900;
+      line-height: 1;
+      border-radius: 0.55rem;
+      border-width: 2px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transform: rotate(-3deg);
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .writing-vertical .cb-sticker {
+      margin: 0.15em 0;
     }
 
     /* ==================== 立體場景教室核心（v1.2 全景佈景＋超大清晰姓名） ==================== */
@@ -539,7 +558,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.3 繪本立體佈景版</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.4 聯絡簿貼紙＋任務比例版</span>
 
       <div class="teacher-only relative flex items-center">
         <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
@@ -692,7 +711,7 @@
         </div>
       </div>
 
-      <div id="tasks-grid" class="flex-1 min-h-0 grid gap-2 overflow-hidden pb-1"></div>
+      <div id="tasks-grid" class="flex-1 min-h-0 grid gap-3 overflow-y-auto custom-scroll pb-2 content-start"></div>
     </section>
 
     <!-- 模組 3：缺交與訂正作業區 -->
@@ -775,10 +794,28 @@
               <button id="cb-subtab-free" class="px-3.5 py-1.5 rounded-lg transition">自由書寫</button>
             </div>
           </div>
-          <div class="teacher-only flex flex-wrap items-center gap-2">
-            <div id="cb-dir-group" class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-bold">
-              <button id="cb-dir-h" class="px-3 py-1 rounded-lg transition">橫書</button>
-              <button id="cb-dir-v" class="px-3 py-1 rounded-lg transition">直書</button>
+          <div class="teacher-only flex flex-wrap items-center gap-1.5 md:gap-2">
+            <div id="cb-layout-tools" class="flex flex-wrap items-center gap-1.5">
+              <div id="cb-dir-group" class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-bold">
+                <button id="cb-dir-h" class="px-2.5 py-1 rounded-lg transition">橫書</button>
+                <button id="cb-dir-v" class="px-2.5 py-1 rounded-lg transition">直書</button>
+              </div>
+              <div id="cb-cols-group" class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-bold" title="項目多時可改雙欄同頁顯示">
+                <button id="cb-cols-1" class="px-2.5 py-1 rounded-lg transition">單欄</button>
+                <button id="cb-cols-2" class="px-2.5 py-1 rounded-lg transition">雙欄</button>
+              </div>
+              <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex items-center gap-0.5 text-xs font-black" title="調整聯絡簿項目行距">
+                <span class="px-1.5 text-slate-600">間距</span>
+                <button id="cb-gap-dec" class="px-2 py-0.5 rounded-lg bg-white/75 hover:bg-white transition">－</button>
+                <span id="cb-gap-label" class="px-1.5 tabular-nums text-[#234736] min-w-[34px] text-center">12</span>
+                <button id="cb-gap-inc" class="px-2 py-0.5 rounded-lg bg-white/75 hover:bg-white transition">＋</button>
+              </div>
+              <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex items-center gap-0.5 text-xs font-black" title="調整投影字體大小">
+                <button id="cb-font-dec" class="px-2 py-0.5 rounded-lg bg-white/75 hover:bg-white transition">A-</button>
+                <span id="cb-font-label" class="px-1 tabular-nums text-[#234736] min-w-[38px] text-center">100%</span>
+                <button id="cb-font-inc" class="px-2 py-0.5 rounded-lg bg-white/75 hover:bg-white transition">A+</button>
+              </div>
+              <button id="cb-btn-autofit" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-black text-xs transition active:scale-95" title="依項目數量自動調整間距與字級塞進同一個畫面">📐 一頁適配</button>
             </div>
             <button id="btn-cb-project" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm shadow transition active:scale-95">📺 投影大字版</button>
           </div>
@@ -793,9 +830,14 @@
                 <button id="cb-next-day" class="px-2.5 py-1 rounded-lg bg-white border font-bold text-xs hover:bg-slate-100">後一天 ▶</button>
                 <button id="cb-today-btn" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-xs">今天</button>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button id="cb-btn-copy-prev" class="px-3 py-1 rounded-lg bg-white border border-slate-300 font-bold text-xs hover:bg-amber-50">📋 複製前一天</button>
-                <button id="cb-btn-add-item" class="px-3 py-1 rounded-lg bg-[#234736] text-white font-bold text-xs">＋ 新增項目</button>
+              <div class="flex flex-wrap items-center gap-1">
+                <button id="cb-btn-copy-prev" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-xs hover:bg-amber-50">📋 複製前一天</button>
+                <span class="hidden sm:inline opacity-30">|</span>
+                <button type="button" data-qtag="write" class="cb-quick-add-btn px-2 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-black text-xs transition active:scale-95" title="新增「寫」項目">＋寫</button>
+                <button type="button" data-qtag="exam" class="cb-quick-add-btn px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-black text-xs transition active:scale-95" title="新增「考」項目">＋考</button>
+                <button type="button" data-qtag="bring" class="cb-quick-add-btn px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs transition active:scale-95" title="新增「帶」項目">＋帶</button>
+                <button type="button" data-qtag="other" class="cb-quick-add-btn px-2 py-1 rounded-lg bg-violet-500 hover:bg-violet-600 text-white font-black text-xs transition active:scale-95" title="新增「其」項目">＋其</button>
+                <button id="cb-btn-add-item" class="px-2.5 py-1 rounded-lg bg-[#234736] text-white font-bold text-xs">＋ 無貼紙</button>
               </div>
             </div>
 
@@ -1452,7 +1494,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.3）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.4）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -1534,12 +1576,31 @@
   </div>
 
   <!-- ==================== 投影覆蓋層：聯絡簿／自由黑板大字版 ==================== -->
-  <div id="overlay-cb-project" class="hidden fixed inset-0 z-50 chalkboard-frame p-6 md:p-10 flex flex-col">
-    <div class="flex items-center justify-between border-b border-white/20 pb-3 mb-4 shrink-0">
+  <div id="overlay-cb-project" class="hidden fixed inset-0 z-50 chalkboard-frame p-5 md:p-8 flex flex-col overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-3 mb-3 shrink-0">
       <div id="cb-proj-header" class="text-2xl md:text-4xl font-black text-amber-300"></div>
-      <button id="btn-close-cb-project" class="px-5 py-2 rounded-2xl bg-amber-400 text-slate-900 font-black text-base shadow">✕ 結束投影</button>
+      <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+        <div id="cb-proj-controls" class="teacher-only flex flex-wrap items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-2xl border border-white/15 text-xs md:text-sm font-black">
+          <div class="inline-flex items-center gap-1">
+            <span class="text-emerald-200">間距</span>
+            <button id="cb-proj-gap-dec" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/30 text-white">－</button>
+            <span id="cb-proj-gap-label" class="tabular-nums text-amber-300 min-w-[28px] text-center">12</span>
+            <button id="cb-proj-gap-inc" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/30 text-white">＋</button>
+          </div>
+          <span class="opacity-30">|</span>
+          <div class="inline-flex items-center gap-1">
+            <button id="cb-proj-font-dec" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/30 text-white">A-</button>
+            <span id="cb-proj-font-label" class="tabular-nums text-amber-300 min-w-[42px] text-center">100%</span>
+            <button id="cb-proj-font-inc" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/30 text-white">A+</button>
+          </div>
+          <span class="opacity-30">|</span>
+          <button id="cb-proj-cols-toggle" class="px-2.5 py-0.5 rounded-lg bg-white/15 hover:bg-white/30 text-emerald-100">單欄</button>
+          <button id="cb-proj-autofit" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/80 hover:bg-emerald-400 text-slate-950">📐 一頁適配</button>
+        </div>
+        <button id="btn-close-cb-project" class="px-4 md:px-5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm md:text-base shadow transition active:scale-95">✕ 結束投影</button>
+      </div>
     </div>
-    <div id="cb-proj-body" class="flex-1 overflow-auto custom-scroll"></div>
+    <div id="cb-proj-body" class="flex-1 min-h-0 overflow-auto custom-scroll"></div>
   </div>
 
   <!-- ==================== 一鍵黑屏遮罩／午休護眼模式 ==================== -->
@@ -1563,7 +1624,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v1.3';
+        const APP_VERSION = 'v1.4';
         const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
         const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app/'; // 若要寫死預設值，請填入完整 https://... 資料庫網址
@@ -1770,9 +1831,9 @@
                 cdDate: shiftISO(today, 14),
                 showAttendance: true,
                 items: [
-                  { id: 'ci1', text: '數學習作 P.26-27' },
-                  { id: 'ci2', text: '背英文單字 L3' },
-                  { id: 'ci3', text: '帶直尺與圓規' }
+                  { id: 'ci1', text: '數學習作 P.26-27', tag: 'write' },
+                  { id: 'ci2', text: '背英文單字 L3', tag: 'exam' },
+                  { id: 'ci3', text: '帶直尺與圓規', tag: 'bring' }
                 ]
               }
             },
@@ -1839,6 +1900,9 @@
               hwClickToDone: true,
               cbSubTab: 'book',
               cbDir: 'h',
+              cbGap: 12,
+              cbFontScale: 1.0,
+              cbCols: 1,
               seatViewMode: 'scene',
               seatFontScale: 1.2,
               pointsSortByScore: false
@@ -2294,7 +2358,7 @@
           }
         }
 
-        // ==================== 模組 2：任務完成區 ====================
+        // ==================== 模組 2：任務完成區（比例自適應・不變形） ====================
         function renderTasks() {
           const cls = getCls();
           if ($('tasks-gacha-coin-badge')) $('tasks-gacha-coin-badge').textContent = `${cls.gacha.coins} 枚`;
@@ -2317,14 +2381,33 @@
           const taskCols = taskCount === 1 ? 1 : taskCount <= 4 ? 2 : 3;
           const taskRows = Math.max(1, Math.ceil(taskCount / taskCols));
           grid.style.gridTemplateColumns = `repeat(${taskCols}, minmax(0, 1fr))`;
-          grid.style.gridTemplateRows = `repeat(${taskRows}, minmax(0, 1fr))`;
+          // 不強制拉滿整頁高度造成嚴重變形；多列任務時自動均分避免溢出
+          grid.style.gridTemplateRows = taskRows >= 2 ? `repeat(${taskRows}, minmax(0, 1fr))` : 'auto';
 
           const stuCount = Math.max(1, cls.students.length);
-          const seatCols = state.ui.taskShowName
-            ? (taskCols >= 2 ? 3 : 5)
-            : (stuCount <= 24 ? 8 : 10);
+          // 依任務欄數選擇最適合的座號欄數，讓按鈕接近方正／橫長黃金比例
+          let seatCols;
+          if (state.ui.taskShowName) {
+            seatCols = taskCols === 1 ? (stuCount <= 24 ? 6 : 7) : (taskCols === 2 ? 4 : 3);
+          } else {
+            seatCols = taskCols === 1
+              ? (stuCount <= 24 ? 8 : 10)
+              : taskCols === 2
+                ? (stuCount <= 30 ? 6 : 7)
+                : (stuCount <= 20 ? 5 : 6);
+          }
           const seatRows = Math.max(1, Math.ceil(stuCount / seatCols));
-          const compactTiles = taskRows >= 2 || seatRows >= 4;
+          const compactTiles = taskRows >= 2;
+
+          // 上限高度控制：防止只有 1～2 個任務時格子被拉成細長條，空間不足時仍可自動縮小
+          const maxRowH = taskRows === 1
+            ? (state.ui.taskShowName ? 64 : (seatRows <= 3 ? 86 : seatRows === 4 ? 76 : 64))
+            : (state.ui.taskShowName ? 44 : (seatRows <= 4 ? 54 : 44));
+          const minRowH = taskRows === 1 ? (state.ui.taskShowName ? 46 : 56) : 0;
+
+          const tileTextCls = state.ui.taskShowName
+            ? (compactTiles ? 'text-xs' : 'text-sm md:text-base')
+            : (compactTiles ? 'text-sm md:text-base' : 'text-xl md:text-2xl');
 
           const absentSet = new Set(cls.absentNos || []);
           const activeStudents = cls.students.filter(s => !absentSet.has(s.no));
@@ -2345,19 +2428,19 @@
               const isMine = !runtime.isTeacher && allowed;
               const isLockedForStudent = !runtime.isTeacher && !allowed;
               const rankBadge = isAbsent
-                ? `<span class="inline-block ml-0.5 px-1 rounded bg-slate-300 text-slate-600 text-[9px] font-black leading-none">假</span>`
+                ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-300 text-slate-600 text-[10px] font-black leading-none">假</span>`
                 : isTop10
-                  ? `<span class="inline-block ml-0.5 px-1 rounded-full bg-amber-300 text-amber-950 text-[9px] font-black leading-none">🏅${rankIdx + 1}</span>`
+                  ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 ${compactTiles ? 'text-[9px]' : 'text-[11px]'} font-black leading-none shadow-2xs">🏅${rankIdx + 1}</span>`
                   : '';
               const tileStyle = isAbsent
                 ? 'bg-slate-100 text-slate-400 border-slate-200 line-through opacity-65'
                 : isTop10
-                  ? 'bg-emerald-600 text-white border-amber-300 shadow-2xs'
+                  ? 'bg-emerald-600 text-white border-amber-300 shadow-xs'
                   : done
-                    ? 'bg-emerald-500 text-white border-emerald-600 shadow-2xs'
-                    : 'bg-[#FBF7F0] text-slate-700 border-[#E8DEC8] hover:border-amber-400';
-              return `<button data-tid="${t.id}" data-no="${s.no}" ${isLockedForStudent ? 'disabled' : ''} title="${isAbsent ? '今日請假（不計入未完成）' : ''}" class="task-seat-btn w-full h-full min-h-0 px-1 py-0.5 rounded-lg font-black ${compactTiles ? 'text-xs' : 'text-xs md:text-sm'} leading-none transition active:scale-95 border flex items-center justify-center overflow-hidden truncate ${tileStyle} ${isMine ? 'ring-2 ring-amber-400 z-10' : ''} ${isLockedForStudent ? 'student-locked-seat' : ''}">
-                <span class="truncate">${state.ui.taskShowName ? `${s.no} ${escapeHTML(s.name)}` : `${s.no}`}</span>${rankBadge}
+                    ? 'bg-emerald-500 text-white border-emerald-600 shadow-xs'
+                    : 'bg-[#FBF7F0] text-slate-800 border-[#E8DEC8] hover:border-amber-400 hover:bg-amber-50/50';
+              return `<button data-tid="${t.id}" data-no="${s.no}" ${isLockedForStudent ? 'disabled' : ''} title="${isAbsent ? '今日請假（不計入未完成）' : ''}" class="task-seat-btn w-full h-full min-h-0 px-1.5 py-1 rounded-xl font-black ${tileTextCls} leading-none transition active:scale-95 border-2 flex items-center justify-center overflow-hidden ${tileStyle} ${isMine ? 'ring-2 ring-amber-400 z-10' : ''} ${isLockedForStudent ? 'student-locked-seat' : ''}">
+                <span class="truncate tabular-nums">${state.ui.taskShowName ? `${s.no} ${escapeHTML(s.name)}` : `${s.no}`}</span>${rankBadge}
               </button>`;
             }).join('');
 
@@ -2366,24 +2449,24 @@
               : '尚無人完成（前 10 名可獲加 1 分）';
 
             return `
-              <div class="w-full h-full min-h-0 bg-white border-2 border-[#E8DEC8] rounded-2xl p-2 md:p-2.5 shadow-2xs flex flex-col gap-1 overflow-hidden">
+              <div class="w-full ${taskRows >= 2 ? 'h-full' : 'h-fit'} max-h-full min-h-0 bg-white border-2 border-[#E8DEC8] rounded-2xl p-2.5 md:p-3.5 shadow-sm flex flex-col gap-2 overflow-hidden">
                 <div class="flex items-center justify-between gap-1.5 shrink-0">
                   <div class="min-w-0 flex items-baseline gap-2">
-                    <h3 class="${compactTiles ? 'text-sm md:text-base' : 'text-base md:text-lg'} font-black text-[#234736] truncate">${escapeHTML(t.title)}</h3>
-                    <span class="text-[11px] font-bold text-slate-500 shrink-0">${doneList.length}/${denom}（${pct}%）${absentCount ? `・假${absentCount}` : ''}</span>
+                    <h3 class="${compactTiles ? 'text-base md:text-lg' : 'text-lg md:text-2xl'} font-black text-[#234736] truncate">${escapeHTML(t.title)}</h3>
+                    <span class="text-xs md:text-sm font-bold text-slate-500 shrink-0 tabular-nums">${doneList.length}/${denom}（${pct}%）${absentCount ? `・假${absentCount}` : ''}</span>
                   </div>
                   <div class="teacher-only flex items-center gap-1 shrink-0">
-                    <button data-tid="${t.id}" class="task-reward-top10-btn px-2 py-0.5 rounded-lg font-black text-[11px] transition active:scale-95 ${
+                    <button data-tid="${t.id}" class="task-reward-top10-btn px-2.5 py-1 rounded-lg font-black text-xs transition active:scale-95 ${
                       t.top10Rewarded
                         ? 'bg-slate-100 text-slate-500 border border-slate-200'
                         : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
                     }">${t.top10Rewarded ? '✅ 已加分' : `🏆 前10(${top10Nos.length})+1`}</button>
-                    <button data-tid="${t.id}" class="task-reset-btn px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-amber-100 text-[11px] font-bold" title="重置任務">↺</button>
-                    <button data-tid="${t.id}" class="task-del-btn px-1.5 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold" title="刪除任務">🗑</button>
+                    <button data-tid="${t.id}" class="task-reset-btn px-2 py-1 rounded-md bg-slate-100 hover:bg-amber-100 text-xs font-bold" title="重置任務">↺</button>
+                    <button data-tid="${t.id}" class="task-del-btn px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="刪除任務">🗑</button>
                   </div>
                 </div>
-                <div class="text-[10px] font-black text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-lg px-2 py-0.5 truncate shrink-0">${top10Summary}</div>
-                <div class="flex-1 min-h-0 grid gap-1" style="grid-template-columns:repeat(${seatCols},minmax(0,1fr));grid-template-rows:repeat(${seatRows},minmax(0,1fr));">${tiles}</div>
+                <div class="text-xs font-black text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-lg px-2.5 py-1 truncate shrink-0">${top10Summary}</div>
+                <div class="flex-1 min-h-0 grid gap-1.5 md:gap-2 content-start" style="grid-template-columns:repeat(${seatCols},minmax(0,1fr));grid-template-rows:repeat(${seatRows},minmax(${minRowH}px,${maxRowH}px));">${tiles}</div>
               </div>`;
           }).join('') || `<div class="col-span-full flex items-center justify-center font-black text-slate-400">尚無任務</div>`;
         }
@@ -2542,7 +2625,24 @@
           }).join('');
         }
 
-        // ==================== 模組 4：聯絡簿與自由黑板 ====================
+        // ==================== 模組 4：聯絡簿與自由黑板（四色貼紙 寫/考/帶/其 ＋ 可調間距與一頁適配） ====================
+        const CB_STICKERS = [
+          { id: 'write', label: '寫', title: '寫（作業／功課）', boardCls: 'bg-sky-400 text-slate-950 border-sky-100', btnOn: 'bg-sky-500 text-white border-sky-600 shadow-2xs', btnOff: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50' },
+          { id: 'exam',  label: '考', title: '考（考試／背誦）', boardCls: 'bg-rose-500 text-white border-rose-200',    btnOn: 'bg-rose-500 text-white border-rose-600 shadow-2xs', btnOff: 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50' },
+          { id: 'bring', label: '帶', title: '帶（物品／簽名）', boardCls: 'bg-amber-400 text-slate-950 border-amber-100', btnOn: 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs', btnOff: 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50' },
+          { id: 'other', label: '其', title: '其（其他／提醒）', boardCls: 'bg-violet-500 text-white border-violet-200', btnOn: 'bg-violet-500 text-white border-violet-600 shadow-2xs', btnOff: 'bg-white text-violet-700 border-violet-200 hover:bg-violet-50' }
+        ];
+        function getCbStickerMeta(tagId) {
+          return CB_STICKERS.find(s => s.id === tagId) || null;
+        }
+        function renderCbStickerBadge(tagId, sizePx, compact = false) {
+          const st = getCbStickerMeta(tagId);
+          if (!st) return '';
+          const boxPx = Math.max(18, Math.round(sizePx * (compact ? 1.08 : 1.05)));
+          const fontPx = Math.max(11, Math.round(sizePx * (compact ? 0.68 : 0.66)));
+          return `<span class="cb-sticker ${st.boardCls}" style="width:${boxPx}px;height:${boxPx}px;font-size:${fontPx}px;" title="${st.title}">${st.label}</span>`;
+        }
+
         function getContactDay(cls, iso) {
           if (!cls.contactBooks[iso]) {
             cls.contactBooks[iso] = {
@@ -2554,6 +2654,63 @@
           return cls.contactBooks[iso];
         }
 
+        function autoFitContactBook() {
+          const day = getContactDay(getCls(), runtime.cbDate);
+          const n = (day.items || []).length;
+          if (n <= 4) {
+            state.ui.cbCols = 1; state.ui.cbFontScale = 1.05; state.ui.cbGap = 16;
+          } else if (n <= 6) {
+            state.ui.cbCols = 1; state.ui.cbFontScale = 0.9; state.ui.cbGap = 10;
+          } else if (n <= 8) {
+            state.ui.cbCols = 1; state.ui.cbFontScale = 0.75; state.ui.cbGap = 6;
+          } else if (n <= 12) {
+            state.ui.cbCols = state.ui.cbDir === 'v' ? 1 : 2;
+            state.ui.cbFontScale = 0.85; state.ui.cbGap = 8;
+          } else {
+            state.ui.cbCols = state.ui.cbDir === 'v' ? 1 : 2;
+            state.ui.cbFontScale = 0.68; state.ui.cbGap = 4;
+          }
+          saveState(false);
+          renderContact();
+          refreshContactProjection();
+          toast(`📐 已依 ${n} 項內容自動適配為單頁顯示！`);
+        }
+
+        function syncContactControlsUI() {
+          const gapVal = Number.isFinite(state.ui.cbGap) ? state.ui.cbGap : 12;
+          const fScale = Number.isFinite(state.ui.cbFontScale) ? state.ui.cbFontScale : 1.0;
+          const colsVal = state.ui.cbCols === 2 ? 2 : 1;
+          const isV = state.ui.cbDir === 'v';
+
+          if ($('cb-gap-label')) $('cb-gap-label').textContent = `${gapVal}`;
+          if ($('cb-proj-gap-label')) $('cb-proj-gap-label').textContent = `${gapVal}`;
+          if ($('cb-font-label')) $('cb-font-label').textContent = `${Math.round(fScale * 100)}%`;
+          if ($('cb-proj-font-label')) $('cb-proj-font-label').textContent = `${Math.round(fScale * 100)}%`;
+
+          if ($('cb-cols-group')) $('cb-cols-group').classList.toggle('hidden', isV);
+          if ($('cb-cols-1')) $('cb-cols-1').className = `px-2.5 py-1 rounded-lg transition ${colsVal === 1 ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          if ($('cb-cols-2')) $('cb-cols-2').className = `px-2.5 py-1 rounded-lg transition ${colsVal === 2 ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          if ($('cb-proj-cols-toggle')) {
+            $('cb-proj-cols-toggle').classList.toggle('hidden', isV);
+            $('cb-proj-cols-toggle').textContent = colsVal === 2 ? '雙欄排版' : '單欄排版';
+          }
+        }
+
+        function refreshContactProjection() {
+          const ov = $('overlay-cb-project');
+          if (!ov || ov.classList.contains('hidden')) return;
+          const cls = getCls();
+          const isBook = state.ui.cbSubTab === 'book';
+          if ($('cb-proj-controls')) $('cb-proj-controls').classList.toggle('hidden', !isBook);
+          syncContactControlsUI();
+          if ($('cb-proj-header')) $('cb-proj-header').textContent = isBook ? `📒 ${cls.name} 聯絡簿投影` : `📢 ${cls.freeBoard.title || '黑板公告'}`;
+          if ($('cb-proj-body')) {
+            $('cb-proj-body').innerHTML = isBook
+              ? buildContactBoardHTML(cls, getContactDay(cls, runtime.cbDate), true)
+              : ($('fb-preview-board')?.innerHTML || '');
+          }
+        }
+
         function renderContact() {
           const cls = getCls();
           const isBook = !runtime.isTeacher ? true : (state.ui.cbSubTab === 'book');
@@ -2561,10 +2718,11 @@
           if ($('cb-subtab-free')) $('cb-subtab-free').className = `px-3.5 py-1.5 rounded-lg transition ${!isBook ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('cb-panel-book')) $('cb-panel-book').classList.toggle('hidden', !isBook);
           if ($('cb-panel-free')) $('cb-panel-free').classList.toggle('hidden', isBook);
-          if ($('cb-dir-group')) $('cb-dir-group').classList.toggle('hidden', !isBook);
+          if ($('cb-layout-tools')) $('cb-layout-tools').classList.toggle('hidden', !isBook);
 
-          if ($('cb-dir-h')) $('cb-dir-h').className = `px-3 py-1 rounded-lg transition ${state.ui.cbDir === 'h' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
-          if ($('cb-dir-v')) $('cb-dir-v').className = `px-3 py-1 rounded-lg transition ${state.ui.cbDir === 'v' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          if ($('cb-dir-h')) $('cb-dir-h').className = `px-2.5 py-1 rounded-lg transition ${state.ui.cbDir === 'h' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          if ($('cb-dir-v')) $('cb-dir-v').className = `px-2.5 py-1 rounded-lg transition ${state.ui.cbDir === 'v' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          syncContactControlsUI();
 
           const day = getContactDay(cls, runtime.cbDate);
           if ($('cb-date-picker')) $('cb-date-picker').value = runtime.cbDate;
@@ -2576,13 +2734,20 @@
           if ($('cb-chk-attendance')) $('cb-chk-attendance').checked = !!day.showAttendance;
 
           if ($('cb-items-list')) {
-            $('cb-items-list').innerHTML = day.items.map((it, idx) => `
-              <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                <span class="w-6 h-6 rounded-full bg-[#234736] text-white text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
-                <input data-id="${it.id}" type="text" value="${escapeHTML(it.text)}" class="cb-item-input flex-1 bg-transparent font-bold text-sm focus:outline-none" />
-                <button data-id="${it.id}" class="cb-item-del text-rose-500 hover:text-rose-700 font-black text-sm px-1">✕</button>
-              </div>
-            `).join('') || `<div class="text-center py-8 text-slate-400 font-bold text-sm">尚無聯絡簿項目</div>`;
+            $('cb-items-list').innerHTML = day.items.map((it, idx) => {
+              const tagBtns = CB_STICKERS.map(st => {
+                const on = it.tag === st.id;
+                return `<button type="button" data-id="${it.id}" data-tag="${st.id}" title="${st.title}（再點一次可取消）"
+                  class="cb-tag-btn w-7 h-7 rounded-lg border font-black text-xs transition active:scale-95 shrink-0 ${on ? st.btnOn : st.btnOff}">${st.label}</button>`;
+              }).join('');
+              return `
+                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                  <span class="w-6 h-6 rounded-full bg-[#234736] text-white text-xs font-black flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
+                  <div class="flex items-center gap-1 shrink-0">${tagBtns}</div>
+                  <input data-id="${it.id}" type="text" value="${escapeHTML(it.text)}" class="cb-item-input flex-1 min-w-0 bg-white/80 focus:bg-white rounded-lg px-2 py-1 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
+                  <button data-id="${it.id}" class="cb-item-del text-rose-500 hover:text-rose-700 font-black text-sm px-1 shrink-0">✕</button>
+                </div>`;
+            }).join('') || `<div class="text-center py-8 text-slate-400 font-bold text-sm">尚無聯絡簿項目，點上方「＋寫／＋考／＋帶／＋其」快速新增</div>`;
           }
 
           if ($('cb-preview-board')) $('cb-preview-board').innerHTML = buildContactBoardHTML(cls, day, false);
@@ -2597,6 +2762,7 @@
                 <div class="text-xl md:text-2xl font-bold whitespace-pre-line leading-relaxed">${escapeHTML(cls.freeBoard.content || '')}</div>
               </div>`;
           }
+          refreshContactProjection();
         }
 
         function buildContactBoardHTML(cls, day, isBig) {
@@ -2612,20 +2778,48 @@
           }
 
           const isV = state.ui.cbDir === 'v';
+          const gapVal = Number.isFinite(state.ui.cbGap) ? state.ui.cbGap : 12;
+          const fScale = Number.isFinite(state.ui.cbFontScale) ? state.ui.cbFontScale : 1.0;
+          const colsVal = (!isV && state.ui.cbCols === 2) ? 2 : 1;
+
+          const baseFontPx = isBig ? (colsVal === 2 ? 36 : 44) : (colsVal === 2 ? 15 : 18);
+          const fontPx = Math.max(isBig ? 20 : 12, Math.round(baseFontPx * fScale));
+          const itemGapPx = isBig ? gapVal : Math.max(2, Math.round(gapVal * 0.55));
+          const padYPx = isBig ? Math.max(2, Math.round(gapVal * 0.32)) : Math.max(1, Math.round(gapVal * 0.18));
+
           const itemsHTML = day.items.map((it, idx) => {
             const hl = runtime.cbHighlighted.has(it.id) ? 'cb-item-highlight' : '';
-            return `<div data-cbid="${it.id}" class="cb-proj-item cursor-pointer px-3 py-1.5 transition ${hl} ${isBig ? 'text-3xl md:text-5xl leading-snug' : 'text-lg leading-relaxed'} font-black">
-              ${idx + 1}. ${escapeHTML(it.text)}
+            const stickerHTML = renderCbStickerBadge(it.tag, fontPx, !isBig);
+            if (isV) {
+              return `<div data-cbid="${it.id}" style="font-size:${fontPx}px; line-height:1.25; padding:4px ${Math.max(4, padYPx)}px;" class="cb-proj-item cursor-pointer transition font-black flex items-center gap-2 ${hl}">
+                <span class="tabular-nums text-amber-200">${idx + 1}.</span>${stickerHTML}<span>${escapeHTML(it.text)}</span>
+              </div>`;
+            }
+            return `<div data-cbid="${it.id}" style="font-size:${fontPx}px; line-height:1.24; padding:${padYPx}px 10px;" class="cb-proj-item cursor-pointer transition font-black flex items-start gap-2.5 ${hl}">
+              <span class="tabular-nums text-amber-200 shrink-0">${idx + 1}.</span>${stickerHTML}<span class="min-w-0 break-words">${escapeHTML(it.text)}</span>
             </div>`;
           }).join('');
 
+          const listContainerStyle = isV
+            ? `gap:${Math.max(6, itemGapPx)}px;`
+            : colsVal === 2
+              ? `display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:22px; row-gap:${itemGapPx}px; align-content:start;`
+              : `display:flex; flex-direction:column; gap:${itemGapPx}px;`;
+
+          const legendHTML = `<div class="flex items-center gap-1.5 shrink-0">${CB_STICKERS.map(st =>
+            `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md border text-[11px] font-black ${st.boardCls}">${st.label}</span>`
+          ).join('')}</div>`;
+
           return `
-            <div class="h-full flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-2">
-                <div class="${isBig ? 'text-2xl md:text-3xl' : 'text-base'} font-black text-amber-300">${formatTWDate(dObj)} • ${escapeHTML(cls.name)}</div>
-                <div class="${isBig ? 'text-lg md:text-xl' : 'text-xs'} font-bold text-emerald-200">${metaParts.join(' ｜ ')}</div>
+            <div class="h-full flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-2 shrink-0">
+                <div class="${isBig ? 'text-xl md:text-3xl' : 'text-sm md:text-base'} font-black text-amber-300">${formatTWDate(dObj)} • ${escapeHTML(cls.name)}</div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <div class="${isBig ? 'text-base md:text-xl' : 'text-xs'} font-bold text-emerald-200">${metaParts.join(' ｜ ')}</div>
+                  ${isBig ? legendHTML : ''}
+                </div>
               </div>
-              <div class="flex-1 ${isV ? 'writing-vertical flex flex-col gap-4 items-start overflow-x-auto' : 'space-y-2.5'}">${itemsHTML || '<div class="opacity-50 font-bold">尚無內容</div>'}</div>
+              <div class="flex-1 min-h-0 ${isV ? 'writing-vertical flex flex-col items-start overflow-x-auto' : 'overflow-y-auto custom-scroll'}" style="${listContainerStyle}">${itemsHTML || '<div class="opacity-50 font-bold">尚無內容</div>'}</div>
             </div>`;
         }
 
@@ -3766,7 +3960,7 @@
 
           // 學生視角上方立式黑板（對照 image_26df4a.jpg）
           const cbToday = getContactDay(cls, todayISO());
-          const cbPreviewLines = (cbToday.items || []).slice(0, 3).map((it, i) => `<div class="truncate">${i + 1}. ${escapeHTML(it.text)}</div>`).join('') || '<div>專心上課・快樂學習</div>';
+          const cbPreviewLines = (cbToday.items || []).slice(0, 3).map((it, i) => { const st = getCbStickerMeta(it.tag); const b = st ? `<span class="inline-block px-1 mr-1 rounded text-[9px] font-black ${st.boardCls}">${st.label}</span>` : ''; return `<div class="truncate">${i + 1}. ${b}${escapeHTML(it.text)}</div>`; }).join('') || '<div>專心上課・快樂學習</div>';
           const chalkboardTopHTML = `
             <div class="bg-[#234736] border-[5px] border-[#8b5a2b] rounded-xl px-5 py-2 shadow-xl max-w-[540px] w-full text-left text-emerald-50">
               <div class="flex items-center justify-between text-xs font-black text-amber-300 border-b border-white/15 pb-0.5 mb-1">
@@ -4575,7 +4769,7 @@
             if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
-            toast('👩‍🏫 已以老師管理者身分登入（v1.3）！');
+            toast('👩‍🏫 已以老師管理者身分登入（v1.4）！');
           });
           on('btn-save-new-passcode', 'click', () => {
             const np = ($('teacher-new-pass-input')?.value || '').trim();
@@ -4960,6 +5154,36 @@
           on('cb-subtab-free', 'click', () => { state.ui.cbSubTab = 'free'; saveState(false); renderContact(); });
           on('cb-dir-h', 'click', () => { state.ui.cbDir = 'h'; saveState(false); renderContact(); });
           on('cb-dir-v', 'click', () => { state.ui.cbDir = 'v'; saveState(false); renderContact(); });
+          const adjustCbGap = (delta) => {
+            const cur = Number.isFinite(state.ui.cbGap) ? state.ui.cbGap : 12;
+            state.ui.cbGap = Math.max(0, Math.min(40, cur + delta));
+            saveState(false);
+            renderContact();
+          };
+          const adjustCbFont = (delta) => {
+            const cur = Number.isFinite(state.ui.cbFontScale) ? state.ui.cbFontScale : 1.0;
+            state.ui.cbFontScale = Math.max(0.5, Math.min(1.5, +(cur + delta).toFixed(2)));
+            saveState(false);
+            renderContact();
+          };
+          on('cb-gap-dec', 'click', () => adjustCbGap(-2));
+          on('cb-gap-inc', 'click', () => adjustCbGap(2));
+          on('cb-proj-gap-dec', 'click', () => adjustCbGap(-2));
+          on('cb-proj-gap-inc', 'click', () => adjustCbGap(2));
+          on('cb-font-dec', 'click', () => adjustCbFont(-0.08));
+          on('cb-font-inc', 'click', () => adjustCbFont(0.08));
+          on('cb-proj-font-dec', 'click', () => adjustCbFont(-0.08));
+          on('cb-proj-font-inc', 'click', () => adjustCbFont(0.08));
+          on('cb-cols-1', 'click', () => { state.ui.cbCols = 1; saveState(false); renderContact(); });
+          on('cb-cols-2', 'click', () => { state.ui.cbCols = 2; saveState(false); renderContact(); });
+          on('cb-proj-cols-toggle', 'click', () => {
+            state.ui.cbCols = state.ui.cbCols === 2 ? 1 : 2;
+            saveState(false);
+            renderContact();
+          });
+          on('cb-btn-autofit', 'click', autoFitContactBook);
+          on('cb-proj-autofit', 'click', autoFitContactBook);
+
           on('cb-prev-day', 'click', () => { runtime.cbDate = shiftISO(runtime.cbDate, -1); renderContact(); });
           on('cb-next-day', 'click', () => { runtime.cbDate = shiftISO(runtime.cbDate, 1); renderContact(); });
           on('cb-today-btn', 'click', () => { runtime.cbDate = todayISO(); renderContact(); });
@@ -4971,10 +5195,19 @@
             cls.contactBooks[runtime.cbDate] = JSON.parse(JSON.stringify(prev));
             saveState(); renderContact(); toast('📋 已複製前一天聯絡簿');
           });
-          on('cb-btn-add-item', 'click', () => {
+          const addContactItemWithTag = (tagId = '') => {
+            if (!runtime.isTeacher) return;
             const day = getContactDay(getCls(), runtime.cbDate);
-            day.items.push({ id: 'ci_' + Date.now(), text: '新聯絡事項' });
+            const placeholders = { write: '寫作／習作項目', exam: '考試／背誦範圍', bring: '記得攜帶物品', other: '其他提醒事項' };
+            const newId = 'ci_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+            day.items.push({ id: newId, text: placeholders[tagId] || '新聯絡事項', tag: tagId });
             saveState(); renderContact();
+            const inp = $('cb-items-list')?.querySelector(`.cb-item-input[data-id="${newId}"]`);
+            if (inp) { inp.focus(); inp.select(); }
+          };
+          on('cb-btn-add-item', 'click', () => addContactItemWithTag(''));
+          document.querySelectorAll('.cb-quick-add-btn').forEach(b => {
+            b.addEventListener('click', () => addContactItemWithTag(b.dataset.qtag || ''));
           });
           on('cb-btn-edit-absent', 'click', openAttendanceModal);
           ['cb-chk-duty', 'cb-input-duty', 'cb-chk-countdown', 'cb-input-cd-title', 'cb-input-cd-date', 'cb-chk-attendance'].forEach(id => {
@@ -4998,10 +5231,23 @@
               it.text = e.target.value;
               saveState();
               if ($('cb-preview-board')) $('cb-preview-board').innerHTML = buildContactBoardHTML(getCls(), day, false);
+              refreshContactProjection();
             }
           });
           on('cb-items-list', 'click', (e) => {
             if (!runtime.isTeacher) return;
+            const tagBtn = e.target.closest('.cb-tag-btn');
+            if (tagBtn) {
+              const day = getContactDay(getCls(), runtime.cbDate);
+              const it = day.items.find(x => x.id === tagBtn.dataset.id);
+              if (it) {
+                it.tag = (it.tag === tagBtn.dataset.tag) ? '' : tagBtn.dataset.tag;
+                playSound('pop');
+                saveState();
+                renderContact();
+              }
+              return;
+            }
             const del = e.target.closest('.cb-item-del');
             if (!del) return;
             const day = getContactDay(getCls(), runtime.cbDate);
@@ -5014,14 +5260,8 @@
             if (runtime.isTeacher) { getCls().freeBoard.chalk = b.dataset.chalk; saveState(); renderContact(); }
           }));
           on('btn-cb-project', 'click', () => {
-            const cls = getCls();
-            if ($('cb-proj-header')) $('cb-proj-header').textContent = state.ui.cbSubTab === 'book' ? `📒 ${cls.name} 聯絡簿投影` : `📢 ${cls.freeBoard.title || '黑板公告'}`;
-            if ($('cb-proj-body')) {
-              $('cb-proj-body').innerHTML = state.ui.cbSubTab === 'book'
-                ? buildContactBoardHTML(cls, getContactDay(cls, runtime.cbDate), true)
-                : ($('fb-preview-board')?.innerHTML || '');
-            }
             if ($('overlay-cb-project')) $('overlay-cb-project').classList.remove('hidden');
+            refreshContactProjection();
           });
           on('cb-proj-body', 'click', (e) => {
             const item = e.target.closest('.cb-proj-item');
@@ -5029,7 +5269,7 @@
             const id = item.dataset.cbid;
             if (runtime.cbHighlighted.has(id)) runtime.cbHighlighted.delete(id);
             else runtime.cbHighlighted.add(id);
-            if ($('cb-proj-body')) $('cb-proj-body').innerHTML = buildContactBoardHTML(getCls(), getContactDay(getCls(), runtime.cbDate), true);
+            refreshContactProjection();
           });
           on('btn-close-cb-project', 'click', () => { if ($('overlay-cb-project')) $('overlay-cb-project').classList.add('hidden'); });
 
