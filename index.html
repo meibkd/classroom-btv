@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v1.4</title>
+  <title>班級經營互動大螢幕系統 v1.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -545,6 +545,17 @@
       border-color: rgba(251, 191, 36, 0.7) !important;
       color: #fde68a !important;
     }
+    /* 小組爬格子競賽樣式 */
+    @keyframes mascotHop {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.06); }
+    }
+    .gr-mascot-hop {
+      animation: mascotHop 1.8s ease-in-out infinite;
+    }
+    .gr-ladder-track {
+      background-image: linear-gradient(90deg, rgba(148,163,184,0.22) 3px, transparent 3px, transparent calc(100% - 3px), rgba(148,163,184,0.22) calc(100% - 3px));
+    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
@@ -558,7 +569,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.4 聯絡簿貼紙＋任務比例版</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.5 小組爬格子＋學期排班行事曆</span>
 
       <div class="teacher-only relative flex items-center">
         <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
@@ -665,8 +676,26 @@
           </div>
         </div>
 
-        <div class="reminder-scale-target w-full max-w-3xl mt-1">
-          <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl px-6 py-4 shadow-sm text-center">
+        <!-- 當日看板：今日值日生 ＋ 當日行事曆 -->
+        <div id="clock-daily-board" class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="bg-white/95 border-2 border-[#E8DEC8] rounded-2xl px-4 py-2.5 shadow-xs flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl shrink-0">🧹</span>
+            <div class="min-w-0 flex-1 text-left">
+              <div class="text-[11px] font-black text-amber-800 tracking-wide">今日值日生</div>
+              <div id="clock-today-duty" class="text-base md:text-xl font-black text-[#2B241D] truncate">尚未排班</div>
+            </div>
+          </div>
+          <div class="bg-white/95 border-2 border-[#E8DEC8] rounded-2xl px-4 py-2.5 shadow-xs flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-xl shrink-0">📆</span>
+            <div class="min-w-0 flex-1 text-left">
+              <div class="text-[11px] font-black text-sky-800 tracking-wide">今日行事曆</div>
+              <div id="clock-today-calendar" class="text-base md:text-xl font-black text-[#234736] truncate">今日無特別行事</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reminder-scale-target w-full max-w-3xl mt-0.5">
+          <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl px-6 py-3.5 shadow-sm text-center">
             <div class="teacher-only text-xs font-bold text-[#6E6256] mb-1 hide-in-minimal">📌 課堂大字提醒（點擊文字可直接編輯）</div>
             <input id="reminder-input" type="text"
               class="w-full bg-transparent text-center text-2xl sm:text-3xl md:text-4xl font-black text-[#2B241D] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 rounded-xl px-2 py-1" />
@@ -860,6 +889,14 @@
               </label>
             </div>
 
+            <div id="cb-next-cal-bar" class="hidden flex-wrap items-center justify-between gap-2 bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-2 text-xs font-bold shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0 text-sky-950">
+                <span class="shrink-0">📆</span>
+                <span id="cb-next-cal-text" class="truncate"></span>
+              </div>
+              <button type="button" id="cb-btn-import-next-cal" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-black text-[11px] shrink-0 transition active:scale-95">＋ 帶入聯絡簿項目</button>
+            </div>
+
             <div id="cb-items-list" class="space-y-2 overflow-y-auto custom-scroll flex-1 pr-1"></div>
           </div>
 
@@ -993,6 +1030,7 @@
           </select>
 
           <button id="btn-seat-view-toggle" class="px-2.5 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] text-xs font-black" title="切換立體場景或純大字名牌">🎨 場景</button>
+          <button id="btn-seat-toggle-bulletin" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-black" title="顯示或隱藏上方學習園地公佈欄">📌 學習園地</button>
           <button id="btn-seat-hide-score" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-black" title="隱藏或顯示座位分數">👁️ 隱藏分數</button>
 
           <div class="inline-flex items-center bg-[#EFE6D5] rounded-xl p-0.5 text-xs font-black" title="放大或縮小學生姓名（最高 200%）">
@@ -1051,6 +1089,41 @@
       <div id="points-grid" class="flex-1 min-h-0 grid gap-1.5 md:gap-2 overflow-hidden pb-1"></div>
     </section>
 
+    <!-- 模組 11：小組競賽（爬格子加分・同步個人分數） -->
+    <section id="view-groups" class="stage-pad hidden w-full h-full flex-col px-2.5 md:px-5 pt-2 pb-16 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-xl md:text-2xl font-black font-rounded flex items-center gap-1.5">
+            <span>🏆</span><span class="bg-amber-300/80 px-2.5 py-0.5 rounded-xl text-[#234736]">小組爬格子競賽</span>
+          </h2>
+          <span class="bg-white border border-dashed border-emerald-400 px-3 py-1 rounded-full text-xs md:text-sm font-bold text-emerald-900 shadow-2xs">
+            ✨ 小組爬格加分會自動同步至組員個人分數！（點動物可換代表物）
+          </span>
+        </div>
+
+        <div class="teacher-only flex flex-wrap items-center gap-1.5">
+          <label class="flex items-center gap-1 bg-white border border-[#E8DEC8] px-2.5 py-1 rounded-xl text-xs font-black text-slate-700">
+            <span>🎯 終點</span>
+            <select id="gr-max-steps" class="bg-transparent text-[#234736] font-black focus:outline-none cursor-pointer">
+              <option value="8">8 格</option>
+              <option value="10" selected>10 格</option>
+              <option value="12">12 格</option>
+              <option value="15">15 格</option>
+              <option value="20">20 格</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-1 bg-white border border-[#E8DEC8] px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" title="勾選後，今日標記請假的同學不會同步加減分">
+            <input id="gr-skip-absent" type="checkbox" checked class="accent-emerald-700 w-3.5 h-3.5" />
+            <span>略過請假生</span>
+          </label>
+          <button id="btn-gr-manage" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-xs transition active:scale-95">👥 編輯分組／組員</button>
+          <button id="btn-gr-reset" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 font-bold text-xs transition active:scale-95">↺ 重設本輪格子</button>
+        </div>
+      </div>
+
+      <div id="groups-ladder-board" class="flex-1 min-h-0 grid gap-2 md:gap-3 overflow-x-auto custom-scroll pb-1"></div>
+    </section>
+
     <!-- 模組 8：全班獎勵扭蛋機 -->
     <section id="view-gacha" class="stage-pad hidden w-full h-full flex-col px-4 md:px-8 pt-4 pb-20 overflow-y-auto custom-scroll">
       <div class="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch my-auto">
@@ -1059,7 +1132,8 @@
             <h2 class="text-2xl font-black text-[#234736]">🎰 班級獎勵扭蛋機</h2>
             <div class="flex items-center gap-1.5">
               <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-sm">🪙 扭蛋幣：<span id="gacha-coin-count" class="tabular-nums">3</span></span>
-              <button id="btn-gacha-add-coin" class="teacher-only w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-sm">+</button>
+              <button id="btn-gacha-sub-coin" class="teacher-only w-7 h-7 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-black text-base leading-none flex items-center justify-center shadow-xs transition active:scale-95" title="減少 1 枚扭蛋幣">－</button>
+              <button id="btn-gacha-add-coin" class="teacher-only w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base leading-none flex items-center justify-center shadow-xs transition active:scale-95" title="增加 1 枚扭蛋幣">＋</button>
             </div>
           </div>
 
@@ -1226,6 +1300,7 @@
       <button data-tab="exam" class="dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">📅<span>月考表</span></button>
       <button data-tab="seats" class="dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🪑<span>座位加分</span></button>
       <button data-tab="points" class="dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🌟<span>個人加分</span></button>
+      <button data-tab="groups" class="dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🏆<span>小組競賽</span></button>
       <button data-tab="gacha" class="teacher-only dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🎰<span>扭蛋機</span></button>
       <button data-tab="checkin" class="teacher-only dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🟢<span>到校打卡</span></button>
       <button data-tab="pomodoro" class="teacher-only dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🍅<span>番茄鐘</span></button>
@@ -1256,11 +1331,13 @@
       </div>
 
       <div class="bg-[#FBF7F0] px-5 pt-3 border-b border-[#E8DEC8] flex flex-wrap gap-1.5">
-        <button data-stab="roster" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm bg-white text-[#234736] border border-b-0 border-[#E8DEC8]">👥 名單與座位</button>
-        <button data-stab="pins" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">🔑 座號密碼</button>
-        <button data-stab="schedule" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">⏰ 作息鐘聲</button>
-        <button data-stab="appearance" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">🎨 外觀</button>
-        <button data-stab="backup" class="settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500">💾 備份還原</button>
+        <button data-stab="roster" class="settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm bg-white text-[#234736] border border-b-0 border-[#E8DEC8]">👥 名單與座位</button>
+        <button data-stab="duty" class="settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm text-slate-500">🧹 值日生</button>
+        <button data-stab="calendar" class="settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm text-slate-500">📆 行事曆</button>
+        <button data-stab="pins" class="settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm text-slate-500">🔑 座號密碼</button>
+        <button data-stab="schedule" class="settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm text-slate-500">⏰ 作息鐘聲</button>
+        <button data-stab="appearance" class="settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm text-slate-500">🎨 外觀</button>
+        <button data-stab="backup" class="settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm text-slate-500">💾 備份還原</button>
       </div>
 
       <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-5">
@@ -1285,6 +1362,111 @@
           <div>
             <label class="text-xs font-black text-slate-600">學生名單（每行一位，格式：座號 姓名，例如：1 王小明）</label>
             <textarea id="set-roster-textarea" rows="8" class="w-full mt-1.5 p-3 rounded-2xl border border-slate-300 font-bold text-sm font-mono"></textarea>
+          </div>
+        </div>
+
+        <!-- 整學期值日生排班分頁 -->
+        <div id="stab-duty" class="hidden space-y-4">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-sm text-[#234736]">🪄 一鍵自動排整學期值日生</div>
+                <div class="text-xs font-bold text-slate-500">設定學期起訖日與每日人數，系統自動依座號輪值並顯示在「大時鐘看板」與「聯絡簿」</div>
+              </div>
+              <button type="button" id="btn-duty-auto-gen" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">🪄 產生整學期排班</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-bold">
+              <div>
+                <label class="text-slate-500">開始日期</label>
+                <input id="set-duty-start" type="date" class="w-full mt-0.5 px-2 py-1.5 rounded-xl border bg-white font-bold" />
+              </div>
+              <div>
+                <label class="text-slate-500">結束日期</label>
+                <input id="set-duty-end" type="date" class="w-full mt-0.5 px-2 py-1.5 rounded-xl border bg-white font-bold" />
+              </div>
+              <div>
+                <label class="text-slate-500">每日人數</label>
+                <input id="set-duty-perday" type="number" min="1" max="8" value="2" class="w-full mt-0.5 px-2 py-1.5 rounded-xl border bg-white font-black text-center" />
+              </div>
+              <div>
+                <label class="text-slate-500">起始座號</label>
+                <input id="set-duty-startno" type="number" min="1" max="60" value="1" class="w-full mt-0.5 px-2 py-1.5 rounded-xl border bg-white font-black text-center" />
+              </div>
+              <div>
+                <label class="text-slate-500">顯示格式</label>
+                <select id="set-duty-format" class="w-full mt-0.5 px-2 py-1.5 rounded-xl border bg-white font-bold">
+                  <option value="no">僅座號 (1號、2號)</option>
+                  <option value="both">座號＋姓名</option>
+                </select>
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+              <input id="set-duty-skip-weekend" type="checkbox" checked class="accent-emerald-700 w-4 h-4" />
+              <span>自動跳過週六、週日（上課日才排班）</span>
+            </label>
+          </div>
+
+          <div class="bg-white border border-[#E8DEC8] rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-black text-[#234736]">📋 學期值日生總表（每行：日期 值日生，支援直接貼上 Excel／CSV）</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs cursor-pointer">
+                  ⬆️ 匯入 CSV/TXT
+                  <input id="input-duty-import" type="file" accept=".csv,.txt" class="hidden" />
+                </label>
+                <button type="button" id="btn-duty-sample" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">⬇️ 範例</button>
+                <button type="button" id="btn-duty-clear" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">🗑 清空</button>
+              </div>
+            </div>
+            <textarea id="set-duty-textarea" rows="8" placeholder="範例（支援西元或民國年）：&#10;2026-12-10 1號、2號&#10;2026-12-11 3號、4號&#10;115/12/14 5號、6號"
+              class="w-full p-3 rounded-2xl border border-slate-300 font-bold text-xs font-mono leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <!-- 整學期行事曆分頁 -->
+        <div id="stab-calendar" class="hidden space-y-4">
+          <div class="bg-sky-50/75 border border-sky-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-sm text-[#234736]">📆 匯入一學期行事曆（全校各班共用）</div>
+                <div class="text-xs font-bold text-slate-500">自動顯示於：大時鐘看板（當日）、教室學習園地公佈欄（當日）、聯絡簿（隔天／週五顯示下週一）</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs cursor-pointer shadow-xs">
+                  ⬆️ 匯入 CSV / TXT / ICS
+                  <input id="input-cal-import" type="file" accept=".csv,.txt,.ics" class="hidden" />
+                </label>
+                <button type="button" id="btn-cal-sample" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 hover:bg-sky-100 text-sky-900 font-bold text-xs">⬇️ 範例檔</button>
+                <button type="button" id="btn-cal-clear" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">🗑 清空全部</button>
+              </div>
+            </div>
+
+            <!-- 單筆快速新增 -->
+            <div class="flex flex-wrap items-center gap-2 bg-white border border-sky-200 rounded-xl p-2.5">
+              <input id="set-cal-date" type="date" class="px-2.5 py-1.5 rounded-lg border font-bold text-xs bg-slate-50" />
+              <input id="set-cal-title" type="text" placeholder="輸入行事曆事項（例如：朝會、校慶預演、第一次段考）" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border font-bold text-xs" />
+              <button type="button" id="btn-cal-add" class="px-3.5 py-1.5 rounded-lg bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs">＋ 新增行事</button>
+            </div>
+
+            <!-- 批次貼上匯入 -->
+            <details class="bg-white/90 border border-sky-200 rounded-xl p-2.5">
+              <summary class="text-xs font-black text-sky-900 cursor-pointer select-none">📋 點此展開「批次貼上整學期行事曆」（支援西元 2026/12/10、民國 115/12/10、Excel 兩欄貼上）</summary>
+              <div class="mt-2 space-y-2">
+                <textarea id="set-cal-bulk-text" rows="4" placeholder="每行一筆，例如：&#10;2026-12-10 朝會升旗&#10;115/12/11 英語聽力測驗&#10;12/14 班級模範生選舉"
+                  class="w-full p-2.5 rounded-xl border border-slate-300 font-mono font-bold text-xs"></textarea>
+                <div class="flex justify-end">
+                  <button type="button" id="btn-cal-bulk-import" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">📥 批次加入行事曆</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="bg-white border border-[#E8DEC8] rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black text-[#234736]">📅 已登錄的行事曆清單（可直接修改或刪除）</span>
+              <span id="set-cal-count" class="text-xs font-black text-slate-500">共 0 筆</span>
+            </div>
+            <div id="set-cal-list" class="space-y-1.5 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
           </div>
         </div>
 
@@ -1370,8 +1552,8 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E8DEC8]">
               <div>
-                <div class="font-black text-sm">公佈欄</div>
-                <div class="text-xs text-slate-500">想看清楚後面的戶外景色（如遊樂園、海底、營地），選「藏起來」</div>
+                <div class="font-black text-sm">📌 學習園地（公佈欄）</div>
+                <div class="text-xs text-slate-500">顯示小組分數、當日行事曆與小圖叮嚀；想看清楚後方景色時選「藏起來」</div>
               </div>
               <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-black">
                 <button type="button" id="set-bulletin-show" class="px-3.5 py-1.5 rounded-lg transition">顯示</button>
@@ -1494,7 +1676,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.4）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.5）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -1575,6 +1757,58 @@
     </div>
   </div>
 
+  <!-- ==================== 視窗 6：小組代表物設定（小動物＋老師上傳代表物圖片） ==================== -->
+  <div id="modal-group-icon" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-[#E8DEC8]">
+      <div class="bg-[#234736] text-white px-5 py-3 flex items-center justify-between">
+        <h3 id="gr-icon-title" class="text-lg font-black">🐾 選擇小組代表物</h3>
+        <button id="btn-close-gr-icon" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <label class="teacher-only w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:opacity-95 text-slate-950 font-black text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm transition active:scale-95">
+          <span>📷</span><span>由老師上傳本組代表物圖片</span>
+          <input id="input-upload-group-icon" type="file" accept="image/*" class="hidden" />
+        </label>
+        <div class="text-xs font-black text-slate-500 text-center">— 或選擇可愛小動物代表本組 —</div>
+        <div id="gr-icon-animal-grid" class="grid grid-cols-4 gap-2.5 max-h-[50vh] overflow-y-auto custom-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 視窗 7：小組分組與組員編輯（老師管理） ==================== -->
+  <div id="modal-group-manager" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 md:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
+      <div class="bg-[#234736] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-lg md:text-xl font-black">👥 編輯小組名稱與組員分配（加分同步個人）</h3>
+        <button id="btn-close-gr-manager" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
+      </div>
+
+      <div class="bg-[#FBF7F0] px-5 py-2.5 border-b border-[#E8DEC8] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btn-gr-auto-seatcol" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs">🪑 依座位直排分組</button>
+          <button type="button" id="btn-gr-auto-even" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs">🪄 依座號平均分組</button>
+          <button type="button" id="btn-gr-add-group" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs">＋ 新增小組</button>
+        </div>
+        <div id="gr-mgr-active-hint" class="text-xs font-black text-emerald-900 bg-emerald-100 px-3 py-1 rounded-full">點選左側小組後，點擊右側學生加入／移出</div>
+      </div>
+
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 p-4 overflow-y-auto custom-scroll">
+        <div class="md:col-span-5 space-y-2">
+          <div class="text-xs font-black text-slate-500">1. 選擇或編輯小組</div>
+          <div id="gr-mgr-groups-list" class="space-y-2"></div>
+        </div>
+        <div class="md:col-span-7 space-y-2">
+          <div class="text-xs font-black text-slate-500">2. 點擊同學指派至目前選取的小組</div>
+          <div id="gr-mgr-students-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" id="btn-gr-mgr-done" class="px-6 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-sm shadow">💾 完成分組設定</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 投影覆蓋層：聯絡簿／自由黑板大字版 ==================== -->
   <div id="overlay-cb-project" class="hidden fixed inset-0 z-50 chalkboard-frame p-5 md:p-8 flex flex-col overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-3 mb-3 shrink-0">
@@ -1624,7 +1858,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v1.4';
+        const APP_VERSION = 'v1.5';
         const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
         const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app/'; // 若要寫死預設值，請填入完整 https://... 資料庫網址
@@ -1651,6 +1885,48 @@
           const weeks = ['日', '一', '二', '三', '四', '五', '六'];
           return `${d.getMonth() + 1}月${d.getDate()}日 星期${weeks[d.getDay()]}`;
         };
+        const formatShortTWDate = (iso) => {
+          const d = new Date(iso + 'T00:00:00');
+          const weeks = ['日', '一', '二', '三', '四', '五', '六'];
+          return `${d.getMonth() + 1}/${d.getDate()}（週${weeks[d.getDay()]}）`;
+        };
+        const getNextSchoolDayInfo = (baseISO) => {
+          const d = new Date(baseISO + 'T00:00:00');
+          const wd = d.getDay();
+          const delta = wd === 5 ? 3 : wd === 6 ? 2 : 1;
+          const nextISO = shiftISO(baseISO, delta);
+          const label = (wd === 5 || wd === 6) ? '下週一' : '明日';
+          return { iso: nextISO, label, shortDate: formatShortTWDate(nextISO) };
+        };
+        function parseFlexibleDate(raw, defaultYear = new Date().getFullYear()) {
+          const s = String(raw || '').trim();
+          if (!s) return '';
+          let m = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+          if (m) return `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+          // 民國年（例如 115/12/10 -> 2026-12-10）
+          m = s.match(/^(\d{2,3})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+          if (m) {
+            const y = parseInt(m[1], 10);
+            if (y >= 80 && y <= 200) return `${y + 1911}-${pad2(m[2])}-${pad2(m[3])}`;
+          }
+          // 月/日 或 月月日日
+          m = s.match(/^(\d{1,2})[\/\-\.月](\d{1,2})日?$/);
+          if (m) return `${defaultYear}-${pad2(m[1])}-${pad2(m[2])}`;
+          // ICS YYYYMMDD
+          m = s.match(/^(\d{4})(\d{2})(\d{2})/);
+          if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+          return '';
+        }
+        function getDutyForDate(cls, iso) {
+          if (!cls) return '';
+          const map = cls.dutySchedule && cls.dutySchedule.entries;
+          if (map && map[iso]) return String(map[iso]);
+          return '';
+        }
+        function getCalendarEventsForDate(iso) {
+          const list = Array.isArray(state?.calendarEvents) ? state.calendarEvents : [];
+          return list.filter(ev => ev && ev.date === iso && String(ev.title || '').trim());
+        }
         const escapeHTML = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
         function normalizeFirebaseUrl(rawUrl) {
@@ -1775,6 +2051,26 @@
           '賴彥廷','徐采潔','周承祐','葉品岑','蘇柏宇','江語晨'
         ];
 
+        const GROUP_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+        function createDefaultGroupRace(students) {
+          const count = 6;
+          const per = Math.max(1, Math.ceil(students.length / count));
+          const groups = [];
+          for (let i = 0; i < count; i++) {
+            const members = students.slice(i * per, (i + 1) * per).map(s => s.no);
+            groups.push({
+              id: 'g' + (i + 1),
+              name: `第${i + 1}組`,
+              color: GROUP_COLORS[i % GROUP_COLORS.length],
+              animal: CUTE_ANIMALS[i % CUTE_ANIMALS.length].id,
+              iconData: '',
+              score: 0,
+              memberNos: members
+            });
+          }
+          return { maxSteps: 10, skipAbsent: true, groups };
+        }
+
         function createDefaultClass(id, name) {
           const students = DEFAULT_NAMES.map((nm, i) => {
             const no = i + 1;
@@ -1871,7 +2167,20 @@
               accumulatedSec: 0,
               totalFocusSec: 0,
               bonusAwarded: 0
-            }
+            },
+            dutySchedule: {
+              entries: {
+                [today]: '1號、2號',
+                [shiftISO(today, 1)]: '3號、4號'
+              },
+              perDay: 2,
+              startDate: today,
+              endDate: shiftISO(today, 120),
+              startNo: 1,
+              format: 'no',
+              skipWeekends: true
+            },
+            groupRace: createDefaultGroupRace(students)
           };
         }
 
@@ -1879,11 +2188,17 @@
           const savedPass = (() => {
             try { return localStorage.getItem(PASS_KEY) || '8888'; } catch (_) { return '8888'; }
           })();
+          const today = todayISO();
+          const nextSchool = getNextSchoolDayInfo(today).iso;
           return {
             version: APP_VERSION,
             updatedAt: 0,
             teacherPasscode: savedPass,
             schedule: DEFAULT_SCHEDULE.map(p => ({ ...p })),
+            calendarEvents: [
+              { id: 'cal1', date: today, title: '朝會升旗・服裝儀容檢查' },
+              { id: 'cal2', date: nextSchool, title: '週會・繳交班級回條' }
+            ],
             currentClassId: 'c702',
             classes: [
               createDefaultClass('c702', '702班'),
@@ -1920,6 +2235,12 @@
           raw.schedule = Array.isArray(raw.schedule) && raw.schedule.length
             ? raw.schedule.filter(p => p && p.name && p.s && p.e).map(p => ({ name: String(p.name), s: String(p.s), e: String(p.e) }))
             : DEFAULT_SCHEDULE.map(p => ({ ...p }));
+          raw.calendarEvents = Array.isArray(raw.calendarEvents)
+            ? raw.calendarEvents
+                .filter(ev => ev && ev.date && String(ev.title || '').trim())
+                .map((ev, idx) => ({ id: ev.id || ('cal_' + Date.now() + '_' + idx), date: String(ev.date), title: String(ev.title).trim() }))
+                .sort((a, b) => a.date.localeCompare(b.date))
+            : [];
           raw.ui = Object.assign(base.ui, raw.ui || {});
           raw.classes.forEach((cls) => {
             const def = createDefaultClass(cls.id || 'c_' + Date.now(), cls.name || '班級');
@@ -1958,6 +2279,27 @@
             if (!cls.seatRows) cls.seatRows = 4;
             if (!cls.seatCols) cls.seatCols = 6;
             if (!Array.isArray(cls.absentNos)) cls.absentNos = [];
+            if (!cls.dutySchedule || typeof cls.dutySchedule !== 'object') {
+              cls.dutySchedule = def.dutySchedule;
+            } else {
+              cls.dutySchedule = Object.assign({}, def.dutySchedule, cls.dutySchedule);
+              if (!cls.dutySchedule.entries || typeof cls.dutySchedule.entries !== 'object') cls.dutySchedule.entries = {};
+            }
+            if (!cls.groupRace || !Array.isArray(cls.groupRace.groups) || !cls.groupRace.groups.length) {
+              cls.groupRace = createDefaultGroupRace(cls.students);
+            } else {
+              cls.groupRace.maxSteps = Math.max(4, Math.min(30, parseInt(cls.groupRace.maxSteps, 10) || 10));
+              if (typeof cls.groupRace.skipAbsent !== 'boolean') cls.groupRace.skipAbsent = true;
+              cls.groupRace.groups.forEach((g, gIdx) => {
+                if (!g.id) g.id = 'g_' + (gIdx + 1);
+                if (!g.name) g.name = `第${gIdx + 1}組`;
+                if (!g.color) g.color = GROUP_COLORS[gIdx % GROUP_COLORS.length];
+                if (!g.animal) g.animal = CUTE_ANIMALS[gIdx % CUTE_ANIMALS.length].id;
+                if (typeof g.iconData !== 'string') g.iconData = '';
+                g.score = Number.isFinite(Number(g.score)) ? Math.max(0, Number(g.score)) : 0;
+                if (!Array.isArray(g.memberNos)) g.memberNos = [];
+              });
+            }
           });
           if (!raw.classes.some(c => c.id === raw.currentClassId)) raw.currentClassId = raw.classes[0].id;
           return raw;
@@ -2012,7 +2354,9 @@
           screenMasked: false,
           wakeLockEnabled: true,
           wakeLockSentinel: null,
-          appearanceCat: 'outdoor'
+          appearanceCat: 'outdoor',
+          groupIconTargetId: null,
+          groupMgrActiveId: null
         };
 
         // ==================== 密碼同步與學生密碼輸入框自動補齊 ====================
@@ -2100,7 +2444,7 @@
                     runtime.isReceivingRemote = true;
                     const keepLocalTab = !runtime.isTeacher ? state.ui.activeTab : null;
                     state = normalizeState(remote);
-                    if (keepLocalTab && ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points'].includes(keepLocalTab)) {
+                    if (keepLocalTab && ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups'].includes(keepLocalTab)) {
                       state.ui.activeTab = keepLocalTab;
                     }
                     syncPasscodesFromState();
@@ -2249,13 +2593,13 @@
         }
 
         function switchTab(tab, silent = false) {
-          const studentAllowed = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points'];
+          const studentAllowed = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups'];
           if (!runtime.isTeacher && !studentAllowed.includes(tab)) {
             tab = 'tasks';
           }
           state.ui.activeTab = tab;
           if (runtime.isTeacher && !silent) saveState(true);
-          const views = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'gacha', 'checkin', 'pomodoro'];
+          const views = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups', 'gacha', 'checkin', 'pomodoro'];
           views.forEach(v => {
             const el = $('view-' + v);
             if (!el) return;
@@ -2274,6 +2618,7 @@
           if (tab === 'tasks') renderTasks();
           if (tab === 'seats') renderSeats();
           if (tab === 'points') renderPoints();
+          if (tab === 'groups') renderGroupRace();
           if (tab === 'checkin') renderCheckin();
           if (tab === 'pomodoro') renderPomodoro();
           if (tab === 'exam') updateExamLive();
@@ -2349,12 +2694,27 @@
         }
 
         function renderClockTimer() {
+          const cls = getCls();
+          const today = todayISO();
           const m = Math.floor(runtime.timerRemainSec / 60);
           const s = runtime.timerRemainSec % 60;
           if ($('timer-display')) $('timer-display').textContent = `${pad2(m)}:${pad2(s)}`;
           if ($('btn-timer-start')) $('btn-timer-start').textContent = runtime.timerRunning ? '⏸ 暫停' : '▶ 開始倒數';
           if ($('reminder-input') && document.activeElement !== $('reminder-input')) {
-            $('reminder-input').value = getCls().reminder || '';
+            $('reminder-input').value = cls.reminder || '';
+          }
+          const scheduledDuty = getDutyForDate(cls, today);
+          const fallbackDuty = cls.contactBooks?.[today]?.duty || '';
+          const dutyText = scheduledDuty || fallbackDuty || '尚未排班（請至班級設定排值日生）';
+          if ($('clock-today-duty')) {
+            $('clock-today-duty').textContent = dutyText;
+            $('clock-today-duty').title = dutyText;
+          }
+          const todayCal = getCalendarEventsForDate(today);
+          if ($('clock-today-calendar')) {
+            const calStr = todayCal.length ? todayCal.map(ev => ev.title).join(' ｜ ') : '今日無特別行事';
+            $('clock-today-calendar').textContent = calStr;
+            $('clock-today-calendar').title = calStr;
           }
         }
 
@@ -2644,12 +3004,15 @@
         }
 
         function getContactDay(cls, iso) {
+          const schedDuty = getDutyForDate(cls, iso);
           if (!cls.contactBooks[iso]) {
             cls.contactBooks[iso] = {
-              duty: '1號、2號', showDuty: true, showCountdown: false,
+              duty: schedDuty || '1號、2號', showDuty: true, showCountdown: false,
               cdTitle: '段考', cdDate: shiftISO(iso, 14), showAttendance: true,
-              items: []
+              items: [], dutyManual: false
             };
+          } else if (schedDuty && !cls.contactBooks[iso].dutyManual) {
+            cls.contactBooks[iso].duty = schedDuty;
           }
           return cls.contactBooks[iso];
         }
@@ -2733,6 +3096,16 @@
           if ($('cb-input-cd-date')) $('cb-input-cd-date').value = day.cdDate || '';
           if ($('cb-chk-attendance')) $('cb-chk-attendance').checked = !!day.showAttendance;
 
+          const nextInfo = getNextSchoolDayInfo(runtime.cbDate);
+          const nextEvs = getCalendarEventsForDate(nextInfo.iso);
+          if ($('cb-next-cal-bar')) {
+            $('cb-next-cal-bar').classList.toggle('hidden', !nextEvs.length);
+            $('cb-next-cal-bar').classList.toggle('flex', nextEvs.length > 0);
+            if ($('cb-next-cal-text') && nextEvs.length) {
+              $('cb-next-cal-text').textContent = `${nextInfo.label}行事曆 ${nextInfo.shortDate}：${nextEvs.map(e => e.title).join('、')}`;
+            }
+          }
+
           if ($('cb-items-list')) {
             $('cb-items-list').innerHTML = day.items.map((it, idx) => {
               const tagBtns = CB_STICKERS.map(st => {
@@ -2810,6 +3183,14 @@
             `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md border text-[11px] font-black ${st.boardCls}">${st.label}</span>`
           ).join('')}</div>`;
 
+          const nextInfo = getNextSchoolDayInfo(runtime.cbDate);
+          const nextEvs = getCalendarEventsForDate(nextInfo.iso);
+          const nextCalBannerHTML = nextEvs.length ? `
+            <div class="shrink-0 rounded-xl bg-amber-300/18 border border-amber-300/50 px-3 ${isBig ? 'py-2.5 text-lg md:text-2xl' : 'py-1.5 text-xs md:text-sm'} font-black text-amber-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span class="text-amber-300 shrink-0">📆 ${nextInfo.label}行事曆 ${nextInfo.shortDate}：</span>
+              <span>${nextEvs.map(ev => escapeHTML(ev.title)).join(' ｜ ')}</span>
+            </div>` : '';
+
           return `
             <div class="h-full flex flex-col gap-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-2 shrink-0">
@@ -2820,6 +3201,7 @@
                 </div>
               </div>
               <div class="flex-1 min-h-0 ${isV ? 'writing-vertical flex flex-col items-start overflow-x-auto' : 'overflow-y-auto custom-scroll'}" style="${listContainerStyle}">${itemsHTML || '<div class="opacity-50 font-bold">尚無內容</div>'}</div>
+              ${nextCalBannerHTML}
             </div>`;
         }
 
@@ -3924,38 +4306,54 @@
             $('scene-bg-art').innerHTML = buildSceneBackdropSVG(cls);
           }
 
-          // 參考風格「學習園地」四欄木框公佈欄（老師視角在上方，可於外觀設定中藏起來看清楚景色）
+          // 新版三欄木框「學習園地」：小組分數、當日行事曆、小圖叮嚀（可自訂隱藏或顯示）
+          const grList = (cls.groupRace && Array.isArray(cls.groupRace.groups)) ? cls.groupRace.groups : [];
+          const groupScorePills = grList.map(g => {
+            const ani = CUTE_ANIMALS.find(a => a.id === g.animal) || CUTE_ANIMALS[0];
+            const iconHtml = g.iconData
+              ? `<img src="${g.iconData}" class="w-3.5 h-3.5 rounded-full object-cover inline-block" />`
+              : `<span>${ani.emoji}</span>`;
+            return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white border border-amber-300/70 font-black text-[10px] text-slate-800 whitespace-nowrap">${iconHtml}<span>${escapeHTML(g.name)}</span><strong style="color:${g.color}">${g.score || 0}</strong></span>`;
+          }).join('') || '<span class="text-slate-400">尚未分組</span>';
+
+          const todayCalList = getCalendarEventsForDate(todayISO());
+          const todayCalHTML = todayCalList.length
+            ? todayCalList.slice(0, 3).map(ev => `<div class="truncate">• ${escapeHTML(ev.title)}</div>`).join('')
+            : '<div class="text-slate-400 text-center">今日無特別行事</div>';
+
+          const todayDutyStr = getDutyForDate(cls, todayISO());
+          const reminderText = (cls.reminder || '').trim() || '專心上課，加油！';
+
           const bulletinBoardHTML = hideBulletin ? '' : `
             <div class="flex flex-col items-center w-full">
-              <div class="ref-bulletin-board">
+              <div class="ref-bulletin-board" style="max-width:min(760px, 84%);">
                 <div class="flex items-center justify-center gap-1 mb-1">
                   <span class="w-4 h-4 rounded-full bg-sky-500 text-white text-[9px] font-black flex items-center justify-center">學</span>
                   <span class="w-4 h-4 rounded-full bg-amber-400 text-slate-900 text-[9px] font-black flex items-center justify-center">習</span>
                   <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-black flex items-center justify-center">園</span>
                   <span class="w-4 h-4 rounded-full bg-rose-400 text-white text-[9px] font-black flex items-center justify-center">地</span>
-                  <span class="ml-1.5 text-[11px] font-black text-amber-50 drop-shadow-xs">${escapeHTML(bulletinText || cls.name)}</span>
+                  <span class="ml-1.5 text-[11px] font-black text-amber-50 drop-shadow-xs">${escapeHTML(bulletinText || cls.name + ' 學習園地')}</span>
                 </div>
-                <div class="grid grid-cols-4 gap-1.5 text-[9px] leading-tight">
-                  <div class="bg-[#fffbeb] rounded px-1.5 py-1 text-slate-700 font-bold border border-amber-200/70">
-                    <div class="text-amber-800 font-black text-center mb-0.5">班級公約</div>
-                    <div class="truncate">1.專心聽講</div><div class="truncate">2.友愛同學</div>
+                <div class="grid grid-cols-3 gap-2 text-[10px] leading-snug">
+                  <div class="bg-[#fffbeb] rounded-lg px-2 py-1.5 text-slate-800 font-bold border border-amber-200/80 flex flex-col justify-between">
+                    <div class="text-amber-800 font-black text-center mb-1">🏆 小組分數</div>
+                    <div class="flex flex-wrap items-center justify-center gap-1">${groupScorePills}</div>
                   </div>
-                  <div class="bg-[#fef3c7] rounded px-1.5 py-1 text-slate-700 font-bold border border-amber-300/70">
-                    <div class="text-orange-800 font-black text-center mb-0.5">榮譽榜</div>
-                    <div class="truncate text-center">出席 ${cls.students.length - cls.absentNos.length}/${cls.students.length}</div>
-                    <div class="truncate text-center text-emerald-700">★ 加油！</div>
+                  <div class="bg-[#f0f9ff] rounded-lg px-2 py-1.5 text-slate-800 font-bold border border-sky-200/80">
+                    <div class="text-sky-800 font-black text-center mb-1">📆 當日行事曆</div>
+                    <div class="space-y-0.5 text-[10px]">${todayCalHTML}</div>
                   </div>
-                  <div class="bg-[#f0f9ff] rounded px-1.5 py-1 text-slate-700 font-bold border border-sky-200/80 text-center">
-                    <div class="text-sky-800 font-black mb-0.5">優良作品</div>
-                    <div>☀️ 🏠 🌷</div>
-                  </div>
-                  <div class="bg-[#ffe4e6] rounded px-1.5 py-1 text-slate-700 font-bold border border-rose-200/80">
-                    <div class="text-rose-800 font-black text-center mb-0.5">小叮嚀</div>
-                    <div class="truncate text-center">${escapeHTML((cls.reminder || formatTWDate()).slice(0, 10))}</div>
+                  <div class="bg-[#ffe4e6] rounded-lg px-2 py-1.5 text-slate-800 font-bold border border-rose-200/80 flex flex-col justify-between">
+                    <div class="text-rose-800 font-black text-center mb-0.5">💡 小圖叮嚀</div>
+                    <div class="flex items-center justify-center gap-1.5 text-center">
+                      <span class="text-base leading-none shrink-0">🌟</span>
+                      <span class="line-clamp-2 text-[10px] font-black text-rose-950">${escapeHTML(reminderText)}</span>
+                    </div>
+                    ${todayDutyStr ? `<div class="text-[9px] text-rose-700/90 text-center truncate mt-0.5">🧹 值日生：${escapeHTML(todayDutyStr)}</div>` : ''}
                   </div>
                 </div>
               </div>
-              <div class="ref-bulletin-legs w-full max-w-[640px]"><span></span><span></span></div>
+              <div class="ref-bulletin-legs w-full max-w-[760px]"><span></span><span></span></div>
             </div>`;
 
           // 學生視角上方立式黑板（對照 image_26df4a.jpg）
@@ -4000,6 +4398,12 @@
           if ($('seat-theme-quick')) $('seat-theme-quick').value = app.theme || 'classroom';
           if ($('seat-holiday-quick')) $('seat-holiday-quick').value = app.holiday || 'none';
           if ($('btn-seat-view-toggle')) $('btn-seat-view-toggle').textContent = state.ui.seatViewMode === 'scene' ? '🎨 場景' : '🔤 超大名牌';
+          if ($('btn-seat-toggle-bulletin')) {
+            $('btn-seat-toggle-bulletin').textContent = app.hideBulletin ? '🙈 園地已藏' : '📌 學習園地';
+            $('btn-seat-toggle-bulletin').className = `px-2.5 py-1.5 rounded-xl text-xs font-black transition ${
+              app.hideBulletin ? 'bg-slate-800 text-white' : 'bg-white border border-slate-300 hover:bg-slate-50 text-slate-700'
+            }`;
+          }
           if ($('btn-seat-hide-score')) {
             $('btn-seat-hide-score').textContent = app.hideScores ? '🙈 已藏分數' : '👁️ 隱藏分數';
             $('btn-seat-hide-score').className = `px-2.5 py-1.5 rounded-xl text-xs font-black transition ${
@@ -4202,7 +4606,261 @@
           reader.readAsDataURL(file);
         }
 
-        // ==================== 模組 8：扭蛋機 ====================
+        // ==================== 模組 11：小組競賽（爬格子加分・同步個人分數） ====================
+        function getGroupIconHTML(g, sizeCls = 'w-10 h-10 text-2xl') {
+          if (g.iconData) {
+            return `<img src="${g.iconData}" alt="${escapeHTML(g.name)}" class="w-full h-full object-cover rounded-full" />`;
+          }
+          const ani = CUTE_ANIMALS.find(a => a.id === g.animal) || CUTE_ANIMALS[0];
+          return `<span class="${sizeCls.split(' ').filter(c => c.startsWith('text-')).join(' ') || 'text-2xl'} leading-none">${ani.emoji}</span>`;
+        }
+
+        function renderGroupRace() {
+          const cls = getCls();
+          const gr = cls.groupRace;
+          if (!gr || !Array.isArray(gr.groups)) return;
+          const maxSteps = Math.max(4, Math.min(30, parseInt(gr.maxSteps, 10) || 10));
+
+          if ($('gr-max-steps')) $('gr-max-steps').value = String(maxSteps);
+          if ($('gr-skip-absent')) $('gr-skip-absent').checked = gr.skipAbsent !== false;
+
+          const board = $('groups-ladder-board');
+          if (!board) return;
+          const gCount = Math.max(1, gr.groups.length);
+          board.style.gridTemplateColumns = `repeat(${gCount}, minmax(132px, 1fr))`;
+
+          const absentSet = new Set(cls.absentNos || []);
+          const mascotSize = maxSteps <= 10 ? 'w-11 h-11 md:w-12 md:h-12 text-2xl md:text-3xl' : maxSteps <= 15 ? 'w-9 h-9 md:w-10 md:h-10 text-xl md:text-2xl' : 'w-8 h-8 text-lg';
+
+          board.innerHTML = gr.groups.map(g => {
+            const score = Math.max(0, Number(g.score) || 0);
+            const reachedGoal = score >= maxSteps;
+            const currentRung = Math.min(maxSteps, score);
+            const canPickIcon = runtime.isTeacher || (runtime.studentAuthenticated && (g.memberNos || []).includes(runtime.studentSeatNo));
+
+            // 繪製由上而下的爬格子（maxSteps -> 1）
+            const rungsHTML = [];
+            for (let step = maxSteps; step >= 1; step--) {
+              const filled = score >= step;
+              const isHere = score > 0 && currentRung === step;
+              const isTopGoal = step === maxSteps;
+              rungsHTML.push(`
+                <div class="relative flex-1 min-h-[22px] border-t border-slate-200/90 flex items-center justify-center transition-all duration-300"
+                     style="${filled ? `background: linear-gradient(90deg, ${g.color}28, ${g.color}52, ${g.color}28); border-color:${g.color}66;` : 'background: rgba(255,255,255,0.65);'}">
+                  <span class="absolute left-1.5 text-[10px] font-black tabular-nums ${filled ? 'text-slate-800' : 'text-slate-400'}">${step}</span>
+                  ${isTopGoal && !isHere ? '<span class="text-xs opacity-45 font-black">🏁</span>' : ''}
+                  ${isHere ? `
+                    <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn gr-mascot-hop ${mascotSize} rounded-full bg-white border-[3px] shadow-md flex items-center justify-center overflow-hidden z-10 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition"
+                      style="border-color:${g.color};" title="點擊更換小組小動物或上傳代表物">
+                      ${getGroupIconHTML(g, mascotSize)}
+                    </button>
+                  ` : ''}
+                </div>`);
+            }
+
+            // 起點平台（score === 0 時代表物站在起點）
+            const startPadHTML = `
+              <div class="relative h-10 shrink-0 border-t-2 border-dashed border-slate-300 bg-slate-100/80 flex items-center justify-center">
+                <span class="absolute left-1.5 text-[10px] font-black text-slate-400">起點</span>
+                ${score === 0 ? `
+                  <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn gr-mascot-hop w-9 h-9 rounded-full bg-white border-[3px] shadow-md flex items-center justify-center overflow-hidden z-10 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition"
+                    style="border-color:${g.color};" title="點擊更換小組小動物或上傳代表物">
+                    ${getGroupIconHTML(g, 'text-xl')}
+                  </button>
+                ` : '<span class="text-[10px] font-bold text-slate-400">▲ 已出發</span>'}
+              </div>`;
+
+            const memText = (g.memberNos || []).length
+              ? (g.memberNos || []).map(n => absentSet.has(n) ? `${n}(假)` : `${n}`).join('、') + '號'
+              : '尚未分配組員';
+
+            return `
+              <div class="h-full min-h-0 bg-white border-2 rounded-2xl shadow-sm flex flex-col overflow-hidden transition"
+                   style="border-color:${reachedGoal ? '#f59e0b' : g.color + '88'}; ${reachedGoal ? 'box-shadow: 0 0 0 3px rgba(251,191,36,0.45);' : ''}">
+                <!-- 頂部終點標頭 -->
+                <div class="px-2.5 py-2 text-white flex items-center justify-between gap-1 shrink-0" style="background:${g.color};">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn w-7 h-7 rounded-full bg-white/95 border border-white flex items-center justify-center overflow-hidden shrink-0 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition" title="更換小組代表物">
+                      ${getGroupIconHTML(g, 'text-base')}
+                    </button>
+                    <span class="font-black text-sm md:text-base truncate drop-shadow-xs">${escapeHTML(g.name)}</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-black/25 text-amber-200 font-black text-xs md:text-sm tabular-nums shrink-0">
+                    ${reachedGoal ? '👑 ' : '★ '}${score}
+                  </span>
+                </div>
+
+                <!-- 爬格子賽道 -->
+                <div class="gr-ladder-track flex-1 min-h-0 flex flex-col overflow-hidden">
+                  ${rungsHTML.join('')}
+                  ${startPadHTML}
+                </div>
+
+                <!-- 組員名單與加減分按鈕 -->
+                <div class="p-2 bg-[#FBF7F0] border-t border-[#E8DEC8] space-y-1.5 shrink-0">
+                  <div class="text-[10px] font-bold text-slate-600 text-center truncate" title="${escapeHTML(memText)}">👥 ${escapeHTML(memText)}</div>
+                  <div class="teacher-only grid grid-cols-3 gap-1">
+                    <button type="button" data-gid="${g.id}" data-delta="-1" class="gr-score-btn py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-xs md:text-sm transition active:scale-95">-1</button>
+                    <button type="button" data-gid="${g.id}" data-delta="1" class="gr-score-btn py-1.5 rounded-xl text-white font-black text-xs md:text-sm shadow-xs transition active:scale-95" style="background:${g.color};">+1</button>
+                    <button type="button" data-gid="${g.id}" data-delta="2" class="gr-score-btn py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs md:text-sm shadow-xs transition active:scale-95">+2</button>
+                  </div>
+                </div>
+              </div>`;
+          }).join('');
+        }
+
+        function adjustGroupScore(groupId, delta) {
+          if (!runtime.isTeacher) return;
+          const cls = getCls();
+          const gr = cls.groupRace;
+          const g = gr?.groups?.find(x => x.id === groupId);
+          if (!g) return;
+          const prev = Math.max(0, Number(g.score) || 0);
+          const next = Math.max(0, prev + delta);
+          const applied = next - prev;
+          if (applied === 0) return toast(`${g.name} 目前已是 0 格`, 'warn');
+
+          g.score = next;
+          const absentSet = new Set(cls.absentNos || []);
+          let syncedCount = 0;
+          (g.memberNos || []).forEach(no => {
+            if (gr.skipAbsent !== false && absentSet.has(no)) return;
+            const stu = cls.students.find(s => s.no === no);
+            if (stu) {
+              stu.score = Math.max(0, (stu.score || 0) + applied);
+              syncedCount++;
+            }
+          });
+
+          const maxSteps = parseInt(gr.maxSteps, 10) || 10;
+          if (applied > 0 && prev < maxSteps && next >= maxSteps) {
+            playSound('chime');
+            toast(`👑 恭喜「${g.name}」爬到終點！（同步 ${syncedCount} 位組員 +${applied} 分）`);
+          } else {
+            playSound(applied > 0 ? 'pop' : 'bell');
+            const sign = applied > 0 ? `+${applied}` : `${applied}`;
+            toast(`🏆 ${g.name} ${sign} 格（同步 ${syncedCount} 位組員個人分數 ${sign}）`);
+          }
+          saveState(true);
+          renderGroupRace();
+          renderPoints();
+          renderSeats();
+        }
+
+        function openGroupIconPicker(groupId) {
+          const cls = getCls();
+          const g = cls.groupRace?.groups?.find(x => x.id === groupId);
+          if (!g) return;
+          const isMember = !runtime.isTeacher && runtime.studentAuthenticated && (g.memberNos || []).includes(runtime.studentSeatNo);
+          if (!runtime.isTeacher && !isMember) {
+            return toast('僅限老師或該小組成員可更換本組代表動物！', 'warn');
+          }
+          runtime.groupIconTargetId = groupId;
+          if ($('gr-icon-title')) $('gr-icon-title').textContent = `🐾 ${g.name} 代表物設定`;
+          if ($('gr-icon-animal-grid')) {
+            $('gr-icon-animal-grid').innerHTML = CUTE_ANIMALS.map(a => `
+              <button type="button" data-animal="${a.id}" class="pick-gr-animal-item p-2.5 rounded-2xl border-2 ${a.bg} flex flex-col items-center gap-1 font-black transition hover:scale-105 active:scale-95 ${
+                !g.iconData && g.animal === a.id ? 'ring-4 ring-emerald-500' : ''
+              }">
+                <span class="text-3xl">${a.emoji}</span>
+                <span class="text-xs text-slate-800">${a.name}</span>
+              </button>`).join('');
+          }
+          if ($('modal-group-icon')) $('modal-group-icon').classList.remove('hidden');
+        }
+
+        function compressAndSaveGroupIcon(groupId, file) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const size = 200;
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              const compressed = canvas.toDataURL('image/jpeg', 0.8);
+              const g = getCls().groupRace?.groups?.find(x => x.id === groupId);
+              if (g) {
+                g.iconData = compressed;
+                playSound('chime');
+                saveState(true);
+                renderGroupRace();
+                renderSeats();
+                toast(`📷 「${g.name}」自訂代表物已上傳並同步！`);
+              }
+              if ($('modal-group-icon')) $('modal-group-icon').classList.add('hidden');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        function openGroupManagerModal() {
+          if (!runtime.isTeacher) return;
+          const gr = getCls().groupRace;
+          if (!runtime.groupMgrActiveId || !gr.groups.some(g => g.id === runtime.groupMgrActiveId)) {
+            runtime.groupMgrActiveId = gr.groups[0]?.id || null;
+          }
+          renderGroupManagerModal();
+          if ($('modal-group-manager')) $('modal-group-manager').classList.remove('hidden');
+        }
+
+        function renderGroupManagerModal() {
+          const cls = getCls();
+          const gr = cls.groupRace;
+          const activeG = gr.groups.find(g => g.id === runtime.groupMgrActiveId) || gr.groups[0];
+          if (activeG) runtime.groupMgrActiveId = activeG.id;
+
+          if ($('gr-mgr-active-hint') && activeG) {
+            $('gr-mgr-active-hint').textContent = `目前正在分配：【${activeG.name}】（已有 ${(activeG.memberNos || []).length} 人）`;
+          }
+
+          if ($('gr-mgr-groups-list')) {
+            $('gr-mgr-groups-list').innerHTML = gr.groups.map(g => {
+              const isAct = activeG && g.id === activeG.id;
+              return `
+                <div data-gid="${g.id}" class="gr-mgr-group-row p-2.5 rounded-2xl border-2 cursor-pointer transition flex items-center gap-2 ${
+                  isAct ? 'border-[#234736] bg-emerald-50/80 shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300'
+                }">
+                  <input type="color" data-gid="${g.id}" value="${g.color}" class="gr-mgr-color w-7 h-7 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" title="更換組別顏色" />
+                  <input type="text" data-gid="${g.id}" value="${escapeHTML(g.name)}" class="gr-mgr-name flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 bg-white font-black text-sm text-slate-800" />
+                  <span class="text-xs font-black text-slate-500 shrink-0">${(g.memberNos || []).length}人</span>
+                  <button type="button" data-gid="${g.id}" class="gr-mgr-del px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs shrink-0">✕</button>
+                </div>`;
+            }).join('');
+          }
+
+          if ($('gr-mgr-students-grid')) {
+            const stuToGroup = new Map();
+            gr.groups.forEach(g => (g.memberNos || []).forEach(no => stuToGroup.set(no, g)));
+
+            $('gr-mgr-students-grid').innerHTML = cls.students.map(s => {
+              const owner = stuToGroup.get(s.no);
+              const inActive = owner && activeG && owner.id === activeG.id;
+              const styleStr = owner
+                ? `border-color:${owner.color}; background:${inActive ? owner.color + '26' : '#ffffff'};`
+                : '';
+              return `
+                <button type="button" data-no="${s.no}" class="gr-mgr-stu-btn p-2 rounded-xl border-2 text-left transition active:scale-95 flex flex-col gap-0.5 ${
+                  inActive ? 'ring-2 ring-[#234736]' : 'border-slate-200 bg-slate-50'
+                }" style="${styleStr}">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-black text-sm text-slate-900">${s.no}號</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black text-white truncate max-w-[68px]" style="background:${owner ? owner.color : '#94a3b8'};">${owner ? escapeHTML(owner.name) : '未分組'}</span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-700 truncate">${escapeHTML(s.name)}</div>
+                </button>`;
+            }).join('');
+          }
+        }
+
+        // ==================== 模組 8：扭蛋機 ==================== 
         function renderGacha() {
           const cls = getCls();
           if ($('gacha-coin-count')) $('gacha-coin-count').textContent = cls.gacha.coins;
@@ -4419,6 +5077,92 @@
             </div>`).join('');
         }
 
+        function renderDutyEditor() {
+          const cls = getCls();
+          const ds = cls.dutySchedule || { entries: {}, perDay: 2, startDate: todayISO(), endDate: shiftISO(todayISO(), 120), startNo: 1, format: 'no', skipWeekends: true };
+          if ($('set-duty-start')) $('set-duty-start').value = ds.startDate || todayISO();
+          if ($('set-duty-end')) $('set-duty-end').value = ds.endDate || shiftISO(todayISO(), 120);
+          if ($('set-duty-perday')) $('set-duty-perday').value = ds.perDay || 2;
+          if ($('set-duty-startno')) $('set-duty-startno').value = ds.startNo || 1;
+          if ($('set-duty-format')) $('set-duty-format').value = ds.format || 'no';
+          if ($('set-duty-skip-weekend')) $('set-duty-skip-weekend').checked = ds.skipWeekends !== false;
+          if ($('set-duty-textarea')) {
+            const lines = Object.entries(ds.entries || {})
+              .filter(([d, v]) => d && String(v || '').trim())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([d, v]) => `${d} ${v}`);
+            $('set-duty-textarea').value = lines.join('
+');
+          }
+        }
+
+        function parseDutyTextToEntries(text) {
+          const entries = {};
+          String(text || '').split(/
+?
+/).forEach(rawLine => {
+            const line = rawLine.trim();
+            if (!line || line.startsWith('#')) return;
+            // 支援空白、逗號、Tab 分隔日期與值日生內容
+            const m = line.match(/^([^\s,	]+)[,	\s]+(.+)$/);
+            if (!m) return;
+            const iso = parseFlexibleDate(m[1]);
+            const val = m[2].replace(/^["']|["']$/g, '').trim();
+            if (iso && val) entries[iso] = val;
+          });
+          return entries;
+        }
+
+        function parseCalendarTextToEvents(text) {
+          const out = [];
+          const trimmed = String(text || '').trim();
+          if (!trimmed) return out;
+          // 支援標準 iCalendar (.ics)
+          if (trimmed.includes('BEGIN:VEVENT')) {
+            const blocks = trimmed.split('BEGIN:VEVENT').slice(1);
+            blocks.forEach((blk, idx) => {
+              const dtMatch = blk.match(/DTSTART[^:]*:(\d{8})/);
+              const sumMatch = blk.match(/SUMMARY[^:]*:([^
+]+)/);
+              if (dtMatch && sumMatch) {
+                const iso = parseFlexibleDate(dtMatch[1]);
+                const title = sumMatch[1].trim();
+                if (iso && title) out.push({ id: 'cal_' + Date.now() + '_' + idx, date: iso, title });
+              }
+            });
+            return out;
+          }
+          // 支援 CSV / TXT / Excel 貼上
+          trimmed.split(/
+?
+/).forEach((rawLine, idx) => {
+            const line = rawLine.trim();
+            if (!line || line.startsWith('#')) return;
+            const m = line.match(/^([^\s,	]+)[,	\s]+(.+)$/);
+            if (!m) return;
+            const iso = parseFlexibleDate(m[1]);
+            const title = m[2].replace(/^["']|["']$/g, '').trim();
+            if (iso && title) out.push({ id: 'cal_' + Date.now() + '_' + idx, date: iso, title });
+          });
+          return out;
+        }
+
+        function renderCalendarEditor() {
+          const listEl = $('set-cal-list');
+          if (!listEl) return;
+          if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+          state.calendarEvents.sort((a, b) => a.date.localeCompare(b.date));
+          if ($('set-cal-date') && !$('set-cal-date').value) $('set-cal-date').value = todayISO();
+          if ($('set-cal-count')) $('set-cal-count').textContent = `共 ${state.calendarEvents.length} 筆`;
+
+          listEl.innerHTML = state.calendarEvents.map(ev => `
+            <div class="cal-row flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5" data-id="${ev.id}">
+              <input type="date" data-id="${ev.id}" value="${escapeHTML(ev.date)}" class="cal-edit-date px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-xs" />
+              <input type="text" data-id="${ev.id}" value="${escapeHTML(ev.title)}" class="cal-edit-title flex-1 min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-xs text-slate-800" />
+              <button type="button" data-id="${ev.id}" class="cal-del-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs">✕</button>
+            </div>`).join('') || '<div class="text-center py-6 text-slate-400 font-bold text-xs">尚無行事曆，可由上方單筆新增、批次貼上或匯入整學期檔案</div>';
+        }
+
         function openSettingsModal() {
           if (!runtime.isTeacher) return;
           if (state.ui.locked) return toast('目前為鎖定狀態，請先解鎖', 'warn');
@@ -4426,7 +5170,10 @@
           if ($('set-class-name')) $('set-class-name').value = cls.name;
           if ($('set-seat-rows')) $('set-seat-rows').value = cls.seatRows;
           if ($('set-seat-cols')) $('set-seat-cols').value = cls.seatCols;
-          if ($('set-roster-textarea')) $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('\n');
+          if ($('set-roster-textarea')) $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('
+');
+          renderDutyEditor();
+          renderCalendarEditor();
           renderStudentPinsEditor();
           renderScheduleEditor();
           renderSettingsAppearance();
@@ -4570,6 +5317,7 @@
           renderExam();
           renderSeats();
           renderPoints();
+          renderGroupRace();
           renderGacha();
           renderCheckin();
           renderPomodoro();
@@ -4708,7 +5456,7 @@
             const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
             if (e.key === 'Escape') {
               if (runtime.screenMasked) { toggleScreenMask(false); return; }
-              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
+              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'modal-group-icon', 'modal-group-manager', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
                 if ($(id)) $(id).classList.add('hidden');
               });
               return;
@@ -4769,7 +5517,7 @@
             if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
-            toast('👩‍🏫 已以老師管理者身分登入（v1.4）！');
+            toast('👩‍🏫 已以老師管理者身分登入（v1.5）！');
           });
           on('btn-save-new-passcode', 'click', () => {
             const np = ($('teacher-new-pass-input')?.value || '').trim();
@@ -4923,6 +5671,7 @@
             if (!runtime.isTeacher) return;
             getCls().reminder = e.target.value;
             saveState();
+            renderClassroomLandmarks(getCls());
           });
           document.querySelectorAll('.reminder-tag').forEach(b => {
             b.addEventListener('click', () => {
@@ -4930,6 +5679,7 @@
               getCls().reminder = b.textContent;
               if ($('reminder-input')) $('reminder-input').value = b.textContent;
               saveState();
+              renderClassroomLandmarks(getCls());
             });
           });
 
@@ -5210,11 +5960,28 @@
             b.addEventListener('click', () => addContactItemWithTag(b.dataset.qtag || ''));
           });
           on('cb-btn-edit-absent', 'click', openAttendanceModal);
+          on('cb-btn-import-next-cal', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const nextInfo = getNextSchoolDayInfo(runtime.cbDate);
+            const nextEvs = getCalendarEventsForDate(nextInfo.iso);
+            if (!nextEvs.length) return;
+            const day = getContactDay(getCls(), runtime.cbDate);
+            nextEvs.forEach((ev, idx) => {
+              const txt = `${nextInfo.label}：${ev.title}`;
+              if (!day.items.some(it => it.text === txt)) {
+                day.items.push({ id: 'ci_cal_' + Date.now() + '_' + idx, text: txt, tag: 'other' });
+              }
+            });
+            playSound('pop');
+            saveState(); renderContact();
+            toast(`📆 已將 ${nextInfo.label}行事曆帶入聯絡簿項目！`);
+          });
           ['cb-chk-duty', 'cb-input-duty', 'cb-chk-countdown', 'cb-input-cd-title', 'cb-input-cd-date', 'cb-chk-attendance'].forEach(id => {
             on(id, 'input', () => {
               if (!runtime.isTeacher) return;
               const day = getContactDay(getCls(), runtime.cbDate);
               day.showDuty = !!$('cb-chk-duty')?.checked;
+              if (id === 'cb-input-duty') day.dutyManual = true;
               day.duty = $('cb-input-duty')?.value || '';
               day.showCountdown = !!$('cb-chk-countdown')?.checked;
               day.cdTitle = $('cb-input-cd-title')?.value || '';
@@ -5329,6 +6096,7 @@
           on('seat-theme-quick', 'change', (e) => { if (runtime.isTeacher) { getCls().appearance.theme = e.target.value; saveState(); renderSeats(); } });
           on('seat-holiday-quick', 'change', (e) => { if (runtime.isTeacher) { getCls().appearance.holiday = e.target.value; saveState(); renderSeats(); playSound('pop'); } });
           on('btn-seat-view-toggle', 'click', () => { if (runtime.isTeacher) { state.ui.seatViewMode = state.ui.seatViewMode === 'scene' ? 'text' : 'scene'; saveState(false); renderSeats(); } });
+          on('btn-seat-toggle-bulletin', 'click', () => { if (runtime.isTeacher) { getCls().appearance.hideBulletin = !getCls().appearance.hideBulletin; saveState(); renderSeats(); playSound('pop'); } });
           on('btn-seat-hide-score', 'click', () => { if (runtime.isTeacher) { getCls().appearance.hideScores = !getCls().appearance.hideScores; saveState(); renderSeats(); } });
           on('btn-seat-font-dec', 'click', () => { if (runtime.isTeacher) { state.ui.seatFontScale = Math.max(0.8, +((state.ui.seatFontScale || 1.2) - 0.1).toFixed(2)); saveState(false); renderSeats(); } });
           on('btn-seat-font-inc', 'click', () => { if (runtime.isTeacher) { state.ui.seatFontScale = Math.min(2.0, +((state.ui.seatFontScale || 1.2) + 0.1).toFixed(2)); saveState(false); renderSeats(); } });
@@ -5450,7 +6218,172 @@
             saveState(); renderPoints(); renderSeats();
           });
 
-          on('btn-gacha-add-coin', 'click', () => { if (runtime.isTeacher) { getCls().gacha.coins++; saveState(); renderGacha(); renderTasks(); } });
+          on('btn-gacha-sub-coin', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const g = getCls().gacha;
+            if (g.coins > 0) {
+              g.coins--;
+              playSound('pop');
+              saveState(); renderGacha(); renderTasks();
+            } else {
+              toast('扭蛋幣已經是 0 枚了', 'warn');
+            }
+          });
+          on('btn-gacha-add-coin', 'click', () => { if (runtime.isTeacher) { getCls().gacha.coins++; playSound('pop'); saveState(); renderGacha(); renderTasks(); } });
+
+          // 小組爬格子競賽事件
+          on('gr-max-steps', 'change', (e) => {
+            if (!runtime.isTeacher) return;
+            getCls().groupRace.maxSteps = Math.max(4, Math.min(30, parseInt(e.target.value, 10) || 10));
+            saveState(); renderGroupRace();
+          });
+          on('gr-skip-absent', 'change', (e) => {
+            if (!runtime.isTeacher) return;
+            getCls().groupRace.skipAbsent = !!e.target.checked;
+            saveState();
+          });
+          on('btn-gr-manage', 'click', openGroupManagerModal);
+          on('btn-gr-reset', 'click', () => {
+            if (!runtime.isTeacher) return;
+            if (!confirm('確定要將本輪小組爬格子歸零重新開始？（組員已獲得的個人分數將會保留）')) return;
+            getCls().groupRace.groups.forEach(g => { g.score = 0; });
+            saveState(true); renderGroupRace(); renderSeats();
+            toast('↺ 本輪小組爬格子已歸零（個人分數已保留）');
+          });
+          on('groups-ladder-board', 'click', (e) => {
+            const scoreBtn = e.target.closest('.gr-score-btn');
+            if (scoreBtn) {
+              adjustGroupScore(scoreBtn.dataset.gid, Number(scoreBtn.dataset.delta));
+              return;
+            }
+            const iconBtn = e.target.closest('.gr-pick-icon-btn');
+            if (iconBtn) {
+              openGroupIconPicker(iconBtn.dataset.gid);
+            }
+          });
+          on('btn-close-gr-icon', 'click', () => { if ($('modal-group-icon')) $('modal-group-icon').classList.add('hidden'); });
+          on('input-upload-group-icon', 'change', (e) => {
+            const file = e.target.files?.[0];
+            if (file && runtime.groupIconTargetId) {
+              compressAndSaveGroupIcon(runtime.groupIconTargetId, file);
+            }
+            e.target.value = '';
+          });
+          on('gr-icon-animal-grid', 'click', (e) => {
+            const item = e.target.closest('.pick-gr-animal-item');
+            if (!item || !runtime.groupIconTargetId) return;
+            const g = getCls().groupRace?.groups?.find(x => x.id === runtime.groupIconTargetId);
+            if (g) {
+              g.animal = item.dataset.animal;
+              g.iconData = '';
+              playSound('pop');
+              saveState(true); renderGroupRace(); renderSeats();
+              toast(`🐾 「${g.name}」代表動物已更新！`);
+            }
+            if ($('modal-group-icon')) $('modal-group-icon').classList.add('hidden');
+          });
+
+          // 小組分組管理彈窗事件
+          const closeGrMgr = () => {
+            if ($('modal-group-manager')) $('modal-group-manager').classList.add('hidden');
+            saveState(true); renderGroupRace(); renderSeats();
+          };
+          on('btn-close-gr-manager', 'click', closeGrMgr);
+          on('btn-gr-mgr-done', 'click', closeGrMgr);
+          on('btn-gr-add-group', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const gr = getCls().groupRace;
+            if (gr.groups.length >= 10) return toast('最多支援 10 個小組', 'warn');
+            const idx = gr.groups.length;
+            const ng = {
+              id: 'g_' + Date.now(),
+              name: `第${idx + 1}組`,
+              color: GROUP_COLORS[idx % GROUP_COLORS.length],
+              animal: CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id,
+              iconData: '',
+              score: 0,
+              memberNos: []
+            };
+            gr.groups.push(ng);
+            runtime.groupMgrActiveId = ng.id;
+            renderGroupManagerModal();
+          });
+          on('btn-gr-auto-even', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const cls = getCls();
+            const gr = cls.groupRace;
+            const sorted = [...cls.students].sort((a, b) => a.no - b.no).map(s => s.no);
+            const gCount = Math.max(1, gr.groups.length);
+            const per = Math.ceil(sorted.length / gCount);
+            gr.groups.forEach((g, i) => { g.memberNos = sorted.slice(i * per, (i + 1) * per); });
+            playSound('chime');
+            renderGroupManagerModal();
+            toast('🪄 已依座號平均分組！');
+          });
+          on('btn-gr-auto-seatcol', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const cls = getCls();
+            const gr = cls.groupRace;
+            const cols = cls.seatCols || 6;
+            const rows = cls.seatRows || 4;
+            while (gr.groups.length < cols) {
+              const i = gr.groups.length;
+              gr.groups.push({ id: 'g_' + Date.now() + '_' + i, name: `第${i + 1}組`, color: GROUP_COLORS[i % GROUP_COLORS.length], animal: CUTE_ANIMALS[i % CUTE_ANIMALS.length].id, iconData: '', score: 0, memberNos: [] });
+            }
+            gr.groups.forEach(g => { g.memberNos = []; });
+            for (let c = 0; c < cols; c++) {
+              for (let r = 0; r < rows; r++) {
+                const no = cls.seatOrder[r * cols + c];
+                if (no != null && cls.students.some(s => s.no === no)) {
+                  gr.groups[c].memberNos.push(no);
+                }
+              }
+            }
+            playSound('chime');
+            renderGroupManagerModal();
+            toast(`🪑 已依座位 ${cols} 個直排自動分組！`);
+          });
+          on('gr-mgr-groups-list', 'click', (e) => {
+            const del = e.target.closest('.gr-mgr-del');
+            if (del) {
+              e.stopPropagation();
+              const gr = getCls().groupRace;
+              if (gr.groups.length <= 2) return toast('至少需保留 2 個小組', 'warn');
+              gr.groups = gr.groups.filter(g => g.id !== del.dataset.gid);
+              if (runtime.groupMgrActiveId === del.dataset.gid) runtime.groupMgrActiveId = gr.groups[0].id;
+              renderGroupManagerModal();
+              return;
+            }
+            const row = e.target.closest('.gr-mgr-group-row');
+            if (row && !e.target.classList.contains('gr-mgr-name') && !e.target.classList.contains('gr-mgr-color')) {
+              runtime.groupMgrActiveId = row.dataset.gid;
+              renderGroupManagerModal();
+            }
+          });
+          on('gr-mgr-groups-list', 'input', (e) => {
+            const gr = getCls().groupRace;
+            if (e.target.classList.contains('gr-mgr-name')) {
+              const g = gr.groups.find(x => x.id === e.target.dataset.gid);
+              if (g) g.name = e.target.value;
+            } else if (e.target.classList.contains('gr-mgr-color')) {
+              const g = gr.groups.find(x => x.id === e.target.dataset.gid);
+              if (g) { g.color = e.target.value; renderGroupManagerModal(); }
+            }
+          });
+          on('gr-mgr-students-grid', 'click', (e) => {
+            const btn = e.target.closest('.gr-mgr-stu-btn');
+            if (!btn) return;
+            const no = Number(btn.dataset.no);
+            const gr = getCls().groupRace;
+            const activeG = gr.groups.find(g => g.id === runtime.groupMgrActiveId);
+            if (!activeG) return;
+            const alreadyInActive = (activeG.memberNos || []).includes(no);
+            gr.groups.forEach(g => { g.memberNos = (g.memberNos || []).filter(n => n !== no); });
+            if (!alreadyInActive) activeG.memberNos.push(no);
+            activeG.memberNos.sort((a, b) => a - b);
+            playSound('pop');
+            renderGroupManagerModal();
+          });
           on('btn-gacha-add-prize', 'click', () => {
             if (!runtime.isTeacher) return;
             const p = prompt('請輸入新獎勵項目：');
@@ -5614,10 +6547,10 @@
           document.querySelectorAll('.settings-tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
               document.querySelectorAll('.settings-tab-btn').forEach(b => {
-                b.className = 'settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm text-slate-500';
+                b.className = 'settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm text-slate-500';
               });
-              btn.className = 'settings-tab-btn px-4 py-2 rounded-t-xl font-black text-sm bg-white text-[#234736] border border-b-0 border-[#E8DEC8]';
-              ['roster', 'pins', 'schedule', 'appearance', 'backup'].forEach(t => {
+              btn.className = 'settings-tab-btn px-3.5 py-2 rounded-t-xl font-black text-sm bg-white text-[#234736] border border-b-0 border-[#E8DEC8]';
+              ['roster', 'duty', 'calendar', 'pins', 'schedule', 'appearance', 'backup'].forEach(t => {
                 if ($('stab-' + t)) $('stab-' + t).classList.toggle('hidden', t !== btn.dataset.stab);
               });
             });
@@ -5643,6 +6576,155 @@
             renderStudentPinsEditor();
             toast('↺ 已將全班密碼還原為雙位座號預設值（例如 0101）');
           });
+          // 整學期值日生排班事件
+          on('btn-duty-auto-gen', 'click', () => {
+            const cls = getCls();
+            const startStr = $('set-duty-start')?.value || todayISO();
+            const endStr = $('set-duty-end')?.value || shiftISO(startStr, 120);
+            const perDay = Math.max(1, Math.min(8, parseInt($('set-duty-perday')?.value, 10) || 2));
+            const startNo = parseInt($('set-duty-startno')?.value, 10) || 1;
+            const fmt = $('set-duty-format')?.value || 'no';
+            const skipWk = !!$('set-duty-skip-weekend')?.checked;
+
+            const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
+            if (!sortedStu.length) return toast('班級尚無學生名單', 'warn');
+            let ptr = sortedStu.findIndex(s => s.no >= startNo);
+            if (ptr < 0) ptr = 0;
+
+            const cur = new Date(startStr + 'T00:00:00');
+            const end = new Date(endStr + 'T00:00:00');
+            if (isNaN(cur.getTime()) || isNaN(end.getTime()) || cur > end) {
+              return toast('開始日期不可晚於結束日期', 'warn');
+            }
+
+            const lines = [];
+            let guard = 0;
+            while (cur <= end && guard < 366) {
+              guard++;
+              const wd = cur.getDay();
+              if (!skipWk || (wd !== 0 && wd !== 6)) {
+                const picked = [];
+                for (let k = 0; k < perDay; k++) {
+                  const s = sortedStu[ptr % sortedStu.length];
+                  picked.push(fmt === 'both' ? `${s.no}號 ${s.name}` : `${s.no}號`);
+                  ptr++;
+                }
+                const iso = `${cur.getFullYear()}-${pad2(cur.getMonth() + 1)}-${pad2(cur.getDate())}`;
+                lines.push(`${iso} ${picked.join('、')}`);
+              }
+              cur.setDate(cur.getDate() + 1);
+            }
+            if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('
+');
+            playSound('chime');
+            toast(`🧹 已自動排出 ${lines.length} 天的值日生（請按「儲存設定」生效）`);
+          });
+          on('input-duty-import', 'change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const parsed = parseDutyTextToEntries(reader.result);
+              const count = Object.keys(parsed).length;
+              if (!count) return toast('無法辨識日期與值日生格式，請參考範例檔', 'error');
+              const existing = parseDutyTextToEntries($('set-duty-textarea')?.value || '');
+              const merged = Object.assign(existing, parsed);
+              const lines = Object.entries(merged).sort((a, b) => a[0].localeCompare(b[0])).map(([d, v]) => `${d} ${v}`);
+              if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('
+');
+              toast(`✅ 已匯入 ${count} 天值日生排班（請按「儲存設定」套用）`);
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+          });
+          on('btn-duty-sample', 'click', () => {
+            const t = todayISO();
+            const csv = `﻿日期,值日生
+${t},1號、2號
+${shiftISO(t, 1)},3號、4號
+${shiftISO(t, 2)},5號、6號
+`;
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `值日生排班範例_${t}.csv`;
+            a.click();
+          });
+          on('btn-duty-clear', 'click', () => {
+            if (!confirm('確定要清空本班學期值日生排班表？')) return;
+            if ($('set-duty-textarea')) $('set-duty-textarea').value = '';
+          });
+
+          // 整學期行事曆事件
+          on('btn-cal-add', 'click', () => {
+            const d = ($('set-cal-date')?.value || '').trim();
+            const title = ($('set-cal-title')?.value || '').trim();
+            if (!d || !title) return toast('請選擇日期並輸入行事曆事項', 'warn');
+            if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+            state.calendarEvents.push({ id: 'cal_' + Date.now(), date: d, title });
+            if ($('set-cal-title')) $('set-cal-title').value = '';
+            renderCalendarEditor();
+            playSound('pop');
+          });
+          on('btn-cal-bulk-import', 'click', () => {
+            const raw = $('set-cal-bulk-text')?.value || '';
+            const items = parseCalendarTextToEvents(raw);
+            if (!items.length) return toast('未偵測到有效日期與事項，請確認每行開頭為日期', 'warn');
+            if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+            state.calendarEvents.push(...items);
+            if ($('set-cal-bulk-text')) $('set-cal-bulk-text').value = '';
+            renderCalendarEditor();
+            playSound('chime');
+            toast(`📆 已批次加入 ${items.length} 筆行事曆（請按「儲存設定」同步）`);
+          });
+          on('input-cal-import', 'change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const items = parseCalendarTextToEvents(reader.result);
+              if (!items.length) return toast('檔案中找不到可匯入的行事曆日期與事項', 'error');
+              if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+              state.calendarEvents.push(...items);
+              renderCalendarEditor();
+              playSound('chime');
+              toast(`✅ 已成功匯入 ${items.length} 筆學期行事曆！`);
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+          });
+          on('btn-cal-sample', 'click', () => {
+            const t = todayISO();
+            const csv = `﻿日期,行事曆事項
+${t},朝會升旗
+${shiftISO(t, 1)},英語聽力測驗
+${shiftISO(t, 7)},第一次定期評量
+`;
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `學期行事曆範例_${t}.csv`;
+            a.click();
+          });
+          on('btn-cal-clear', 'click', () => {
+            if (!confirm('確定要清空所有已登錄的行事曆事項？')) return;
+            state.calendarEvents = [];
+            renderCalendarEditor();
+          });
+          on('set-cal-list', 'input', (e) => {
+            const id = e.target.dataset.id;
+            const ev = (state.calendarEvents || []).find(x => x.id === id);
+            if (!ev) return;
+            if (e.target.classList.contains('cal-edit-date')) ev.date = e.target.value;
+            if (e.target.classList.contains('cal-edit-title')) ev.title = e.target.value;
+          });
+          on('set-cal-list', 'click', (e) => {
+            const del = e.target.closest('.cal-del-btn');
+            if (!del) return;
+            state.calendarEvents = (state.calendarEvents || []).filter(x => x.id !== del.dataset.id);
+            renderCalendarEditor();
+          });
+
           on('btn-schedule-add', 'click', () => {
             if (!Array.isArray(state.schedule)) state.schedule = DEFAULT_SCHEDULE.map(p => ({ ...p }));
             state.schedule.push({ name: '第八節輔導', s: '15:50', e: '16:35' });
@@ -5723,7 +6805,7 @@
           on('btn-save-settings', 'click', () => {
             const cls = getCls();
             cls.name = ($('set-class-name')?.value || '').trim() || cls.name;
-            cls.appearance.bulletinText = `${cls.name} 榮譽公佈欄`;
+            cls.appearance.bulletinText = `${cls.name} 學習園地`;
             cls.seatRows = Math.max(2, Math.min(8, parseInt($('set-seat-rows')?.value, 10) || 4));
             cls.seatCols = Math.max(2, Math.min(9, parseInt($('set-seat-cols')?.value, 10) || 6));
 
@@ -5774,11 +6856,33 @@
               });
               if (nextSched.length) state.schedule = nextSched;
             }
+            // 儲存學期值日生排班
+            cls.dutySchedule = {
+              entries: parseDutyTextToEntries($('set-duty-textarea')?.value || ''),
+              perDay: Math.max(1, Math.min(8, parseInt($('set-duty-perday')?.value, 10) || 2)),
+              startDate: $('set-duty-start')?.value || todayISO(),
+              endDate: $('set-duty-end')?.value || shiftISO(todayISO(), 120),
+              startNo: parseInt($('set-duty-startno')?.value, 10) || 1,
+              format: $('set-duty-format')?.value || 'no',
+              skipWeekends: !!$('set-duty-skip-weekend')?.checked
+            };
+            // 同步更新尚未手動覆寫的聯絡簿值日生
+            Object.entries(cls.dutySchedule.entries).forEach(([iso, val]) => {
+              if (cls.contactBooks[iso] && !cls.contactBooks[iso].dutyManual) {
+                cls.contactBooks[iso].duty = val;
+              }
+            });
+            // 清理與排序行事曆
+            if (Array.isArray(state.calendarEvents)) {
+              state.calendarEvents = state.calendarEvents
+                .filter(ev => ev && ev.date && String(ev.title || '').trim())
+                .sort((a, b) => a.date.localeCompare(b.date));
+            }
             saveState(true);
             if ($('modal-settings')) $('modal-settings').classList.add('hidden');
             renderAll();
             tickClock();
-            toast('💾 班級設定、座號密碼與作息鐘聲已儲存並同步');
+            toast('💾 班級設定、值日生、行事曆與密碼已儲存並同步');
           });
           on('btn-export-json', 'click', () => {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
