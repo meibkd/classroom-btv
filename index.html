@@ -5091,20 +5091,17 @@
               .filter(([d, v]) => d && String(v || '').trim())
               .sort((a, b) => a[0].localeCompare(b[0]))
               .map(([d, v]) => `${d} ${v}`);
-            $('set-duty-textarea').value = lines.join('
-');
+            $('set-duty-textarea').value = lines.join('\n');
           }
         }
 
         function parseDutyTextToEntries(text) {
           const entries = {};
-          String(text || '').split(/
-?
-/).forEach(rawLine => {
+          String(text || '').split(/\r?\n/).forEach(rawLine => {
             const line = rawLine.trim();
             if (!line || line.startsWith('#')) return;
             // 支援空白、逗號、Tab 分隔日期與值日生內容
-            const m = line.match(/^([^\s,	]+)[,	\s]+(.+)$/);
+            const m = line.match(/^([^\s,\t]+)[,\t\s]+(.+)$/);
             if (!m) return;
             const iso = parseFlexibleDate(m[1]);
             const val = m[2].replace(/^["']|["']$/g, '').trim();
@@ -5122,8 +5119,7 @@
             const blocks = trimmed.split('BEGIN:VEVENT').slice(1);
             blocks.forEach((blk, idx) => {
               const dtMatch = blk.match(/DTSTART[^:]*:(\d{8})/);
-              const sumMatch = blk.match(/SUMMARY[^:]*:([^
-]+)/);
+              const sumMatch = blk.match(/SUMMARY[^:]*:([^\r\n]+)/);
               if (dtMatch && sumMatch) {
                 const iso = parseFlexibleDate(dtMatch[1]);
                 const title = sumMatch[1].trim();
@@ -5133,12 +5129,10 @@
             return out;
           }
           // 支援 CSV / TXT / Excel 貼上
-          trimmed.split(/
-?
-/).forEach((rawLine, idx) => {
+          trimmed.split(/\r?\n/).forEach((rawLine, idx) => {
             const line = rawLine.trim();
             if (!line || line.startsWith('#')) return;
-            const m = line.match(/^([^\s,	]+)[,	\s]+(.+)$/);
+            const m = line.match(/^([^\s,\t]+)[,\t\s]+(.+)$/);
             if (!m) return;
             const iso = parseFlexibleDate(m[1]);
             const title = m[2].replace(/^["']|["']$/g, '').trim();
@@ -5170,8 +5164,7 @@
           if ($('set-class-name')) $('set-class-name').value = cls.name;
           if ($('set-seat-rows')) $('set-seat-rows').value = cls.seatRows;
           if ($('set-seat-cols')) $('set-seat-cols').value = cls.seatCols;
-          if ($('set-roster-textarea')) $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('
-');
+          if ($('set-roster-textarea')) $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('\n');
           renderDutyEditor();
           renderCalendarEditor();
           renderStudentPinsEditor();
@@ -6614,8 +6607,7 @@
               }
               cur.setDate(cur.getDate() + 1);
             }
-            if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('
-');
+            if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('\n');
             playSound('chime');
             toast(`🧹 已自動排出 ${lines.length} 天的值日生（請按「儲存設定」生效）`);
           });
@@ -6630,8 +6622,7 @@
               const existing = parseDutyTextToEntries($('set-duty-textarea')?.value || '');
               const merged = Object.assign(existing, parsed);
               const lines = Object.entries(merged).sort((a, b) => a[0].localeCompare(b[0])).map(([d, v]) => `${d} ${v}`);
-              if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('
-');
+              if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('\n');
               toast(`✅ 已匯入 ${count} 天值日生排班（請按「儲存設定」套用）`);
             };
             reader.readAsText(file);
@@ -6639,11 +6630,7 @@
           });
           on('btn-duty-sample', 'click', () => {
             const t = todayISO();
-            const csv = `﻿日期,值日生
-${t},1號、2號
-${shiftISO(t, 1)},3號、4號
-${shiftISO(t, 2)},5號、6號
-`;
+            const csv = `\uFEFF日期,值日生\n${t},1號、2號\n${shiftISO(t, 1)},3號、4號\n${shiftISO(t, 2)},5號、6號\n`;
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
@@ -6695,11 +6682,7 @@ ${shiftISO(t, 2)},5號、6號
           });
           on('btn-cal-sample', 'click', () => {
             const t = todayISO();
-            const csv = `﻿日期,行事曆事項
-${t},朝會升旗
-${shiftISO(t, 1)},英語聽力測驗
-${shiftISO(t, 7)},第一次定期評量
-`;
+            const csv = `\uFEFF日期,行事曆事項\n${t},朝會升旗\n${shiftISO(t, 1)},英語聽力測驗\n${shiftISO(t, 7)},第一次定期評量\n`;
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
