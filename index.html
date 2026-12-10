@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v1.5</title>
+  <title>班級經營互動大螢幕系統 v1.5.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +22,7 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
+    .hidden { display: none !important; }
     .font-rounded { font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
@@ -569,7 +570,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.5 小組爬格子＋學期排班行事曆</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.5.1 雲端同步防呆版</span>
 
       <div class="teacher-only relative flex items-center">
         <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
@@ -1676,7 +1677,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.5）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.5.1）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -1838,7 +1839,7 @@
   </div>
 
   <!-- ==================== 一鍵黑屏遮罩／午休護眼模式 ==================== -->
-  <div id="overlay-screen-mask" style="background-color:#020617;z-index:9999;" class="hidden fixed inset-0 bg-slate-950 text-white flex flex-col items-center justify-center p-6 cursor-pointer select-none">
+  <div id="overlay-screen-mask" style="display:none;background-color:#020617;z-index:9999;" class="hidden fixed inset-0 bg-slate-950 text-white flex-col items-center justify-center p-6 cursor-pointer select-none">
     <div id="mask-meta" class="text-lg md:text-2xl font-bold text-emerald-300/90 tracking-wide mb-3">--月--日 • 702班</div>
     <div class="flex items-baseline justify-center leading-none tabular-nums">
       <span id="mask-clock-hm" class="text-[6rem] sm:text-[9rem] md:text-[12rem] font-black tracking-tight text-slate-100">00:00</span>
@@ -1858,10 +1859,10 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v1.5';
+        const APP_VERSION = 'v1.5.1';
         const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
-        const DEFAULT_FB_URL = ''; /https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app// 若要寫死預設值，請填入完整 https://... 資料庫網址
+        const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app';
         const ROLE_KEY = 'smart_classroom_role_v1';
         const SEAT_KEY = 'smart_classroom_student_seat_v1';
         const AUTH_PIN_KEY = 'smart_classroom_student_authed_pin_v1';
@@ -1870,6 +1871,37 @@
 
         // ==================== 工具函式 ====================
         const $ = (id) => document.getElementById(id);
+        const safeGetStorage = (k, fallback = '') => {
+          try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (_) { return fallback; }
+        };
+        const safeSetStorage = (k, v) => {
+          try { localStorage.setItem(k, String(v)); } catch (_) {}
+        };
+        const safeRemoveStorage = (k) => {
+          try { localStorage.removeItem(k); } catch (_) {}
+        };
+        const toArray = (v) => {
+          if (Array.isArray(v)) return v.filter(x => x !== undefined && x !== null);
+          if (v && typeof v === 'object') {
+            return Object.keys(v)
+              .sort((a, b) => Number(a) - Number(b))
+              .map(k => v[k])
+              .filter(x => x !== undefined && x !== null);
+          }
+          return [];
+        };
+        const toSparseArray = (v, minLen = 0) => {
+          const out = new Array(minLen).fill(null);
+          if (Array.isArray(v)) {
+            v.forEach((val, idx) => { out[idx] = val === undefined ? null : val; });
+          } else if (v && typeof v === 'object') {
+            Object.entries(v).forEach(([k, val]) => {
+              const idx = parseInt(k, 10);
+              if (Number.isFinite(idx) && idx >= 0) out[idx] = val === undefined ? null : val;
+            });
+          }
+          return out;
+        };
         const pad2 = (n) => String(n).padStart(2, '0');
         const getDefaultStudentPin = (no) => `${pad2(no)}${pad2(no)}`;
         const todayISO = () => {
@@ -2227,67 +2259,99 @@
 
         function normalizeState(raw) {
           const base = createInitialState();
-          if (!raw || !Array.isArray(raw.classes) || raw.classes.length === 0) return base;
+          if (!raw || typeof raw !== 'object') return base;
+          const rawClasses = toArray(raw.classes);
+          if (!rawClasses.length) return base;
+          raw.classes = rawClasses;
           raw.version = APP_VERSION;
           raw.teacherPasscode = (typeof raw.teacherPasscode === 'string' && raw.teacherPasscode.trim())
             ? raw.teacherPasscode.trim()
             : base.teacherPasscode;
-          raw.schedule = Array.isArray(raw.schedule) && raw.schedule.length
-            ? raw.schedule.filter(p => p && p.name && p.s && p.e).map(p => ({ name: String(p.name), s: String(p.s), e: String(p.e) }))
+          const rawSched = toArray(raw.schedule);
+          raw.schedule = rawSched.length
+            ? rawSched.filter(p => p && p.name && p.s && p.e).map(p => ({ name: String(p.name), s: String(p.s), e: String(p.e) }))
             : DEFAULT_SCHEDULE.map(p => ({ ...p }));
-          raw.calendarEvents = Array.isArray(raw.calendarEvents)
-            ? raw.calendarEvents
-                .filter(ev => ev && ev.date && String(ev.title || '').trim())
-                .map((ev, idx) => ({ id: ev.id || ('cal_' + Date.now() + '_' + idx), date: String(ev.date), title: String(ev.title).trim() }))
-                .sort((a, b) => a.date.localeCompare(b.date))
-            : [];
-          raw.ui = Object.assign(base.ui, raw.ui || {});
+          const rawCal = toArray(raw.calendarEvents);
+          raw.calendarEvents = rawCal
+            .filter(ev => ev && ev.date && String(ev.title || '').trim())
+            .map((ev, idx) => ({ id: ev.id || ('cal_' + Date.now() + '_' + idx), date: String(ev.date), title: String(ev.title).trim() }))
+            .sort((a, b) => a.date.localeCompare(b.date));
+          raw.ui = Object.assign(base.ui, (raw.ui && typeof raw.ui === 'object') ? raw.ui : {});
           raw.classes.forEach((cls) => {
             const def = createDefaultClass(cls.id || 'c_' + Date.now(), cls.name || '班級');
-            cls.appearance = Object.assign(def.appearance, cls.appearance || {});
+            cls.appearance = Object.assign(def.appearance, (cls.appearance && typeof cls.appearance === 'object') ? cls.appearance : {});
             if (typeof cls.appearance.teacherPerspective !== 'boolean') cls.appearance.teacherPerspective = true;
-            cls.students = Array.isArray(cls.students) ? cls.students : def.students;
+            const rawStudents = toArray(cls.students);
+            cls.students = rawStudents.length ? rawStudents : def.students;
             cls.students.forEach((s, idx) => {
+              if (!Number.isFinite(Number(s.no))) s.no = idx + 1;
+              else s.no = Number(s.no);
+              if (!s.name) s.name = `學生${s.no}`;
+              if (!Number.isFinite(Number(s.score))) s.score = 0;
+              else s.score = Number(s.score);
               if (!s.animal) s.animal = CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id;
               if (typeof s.photoData !== 'string') s.photoData = '';
               if (!s.pin) s.pin = getDefaultStudentPin(s.no || idx + 1);
             });
-            cls.tasks = Array.isArray(cls.tasks) ? cls.tasks : [];
-            cls.tasks.forEach(t => {
-              if (!Array.isArray(t.doneNos)) t.doneNos = [];
+            cls.tasks = toArray(cls.tasks);
+            cls.tasks.forEach((t, tIdx) => {
+              if (!t.id) t.id = 't_' + tIdx;
+              if (!t.title) t.title = '任務';
+              t.doneNos = toArray(t.doneNos).map(Number).filter(Number.isFinite);
               if (typeof t.top10Rewarded !== 'boolean') t.top10Rewarded = false;
               if (typeof t.allDoneRewarded !== 'boolean') t.allDoneRewarded = false;
             });
-            cls.homeworks = Array.isArray(cls.homeworks) ? cls.homeworks : [];
-            cls.homeworks.forEach(hw => {
-              hw.missingNos = Array.isArray(hw.missingNos) ? hw.missingNos : [];
-              hw.corrNos = Array.isArray(hw.corrNos) ? hw.corrNos : [];
-              hw.struckMissing = Array.isArray(hw.struckMissing) ? hw.struckMissing : [];
-              hw.struckCorr = Array.isArray(hw.struckCorr) ? hw.struckCorr : [];
+            cls.homeworks = toArray(cls.homeworks);
+            cls.homeworks.forEach((hw, hIdx) => {
+              if (!hw.id) hw.id = 'hw_' + hIdx;
+              if (!hw.title) hw.title = '作業';
+              hw.missingNos = toArray(hw.missingNos).map(Number).filter(Number.isFinite);
+              hw.corrNos = toArray(hw.corrNos).map(Number).filter(Number.isFinite);
+              hw.struckMissing = toArray(hw.struckMissing).map(Number).filter(Number.isFinite);
+              hw.struckCorr = toArray(hw.struckCorr).map(Number).filter(Number.isFinite);
             });
-            if (!cls.checkin) cls.checkin = def.checkin;
-            if (!cls.checkin.records) cls.checkin.records = {};
-            if (!cls.pomodoro) cls.pomodoro = def.pomodoro;
-            if (!cls.gacha) cls.gacha = def.gacha;
-            if (!Array.isArray(cls.gacha.prizes)) cls.gacha.prizes = def.gacha.prizes;
-            if (!Array.isArray(cls.gacha.history)) cls.gacha.history = [];
-            cls.exam = Object.assign(def.exam, cls.exam || {});
-            if (!Array.isArray(cls.exam.slots)) cls.exam.slots = def.exam.slots;
-            if (!cls.contactBooks) cls.contactBooks = def.contactBooks;
-            if (!cls.freeBoard) cls.freeBoard = def.freeBoard;
-            if (!Array.isArray(cls.seatOrder) || !cls.seatOrder.length) cls.seatOrder = cls.students.map(s => s.no);
-            if (!cls.seatRows) cls.seatRows = 4;
-            if (!cls.seatCols) cls.seatCols = 6;
-            if (!Array.isArray(cls.absentNos)) cls.absentNos = [];
+            if (!cls.checkin || typeof cls.checkin !== 'object') cls.checkin = def.checkin;
+            if (!cls.checkin.records || typeof cls.checkin.records !== 'object') cls.checkin.records = {};
+            if (!cls.pomodoro || typeof cls.pomodoro !== 'object') cls.pomodoro = def.pomodoro;
+            if (!cls.gacha || typeof cls.gacha !== 'object') cls.gacha = def.gacha;
+            cls.gacha.coins = Number.isFinite(Number(cls.gacha.coins)) ? Math.max(0, Number(cls.gacha.coins)) : 3;
+            cls.gacha.prizes = toArray(cls.gacha.prizes);
+            cls.gacha.history = toArray(cls.gacha.history);
+            cls.exam = Object.assign(def.exam, (cls.exam && typeof cls.exam === 'object') ? cls.exam : {});
+            cls.exam.slots = toArray(cls.exam.slots);
+            if (!cls.contactBooks || typeof cls.contactBooks !== 'object') cls.contactBooks = def.contactBooks;
+            Object.keys(cls.contactBooks).forEach(iso => {
+              const d = cls.contactBooks[iso];
+              if (d && typeof d === 'object') {
+                d.items = toArray(d.items).map((it, idx) => ({
+                  id: (it && it.id) ? String(it.id) : ('ci_' + iso + '_' + idx),
+                  text: (it && it.text != null) ? String(it.text) : '',
+                  tag: (it && it.tag) ? String(it.tag) : ''
+                }));
+              }
+            });
+            if (!cls.freeBoard || typeof cls.freeBoard !== 'object') cls.freeBoard = def.freeBoard;
+            cls.seatRows = Math.max(2, Math.min(8, parseInt(cls.seatRows, 10) || 4));
+            cls.seatCols = Math.max(2, Math.min(9, parseInt(cls.seatCols, 10) || 6));
+            const totalSlots = cls.seatRows * cls.seatCols;
+            const parsedSeats = toSparseArray(cls.seatOrder, totalSlots).map(n => (n === null || n === undefined ? null : Number(n)));
+            if (!parsedSeats.some(n => n != null)) {
+              cls.seatOrder = cls.students.map(s => s.no);
+            } else {
+              cls.seatOrder = parsedSeats;
+            }
+            cls.absentNos = toArray(cls.absentNos).map(Number).filter(Number.isFinite);
             if (!cls.dutySchedule || typeof cls.dutySchedule !== 'object') {
               cls.dutySchedule = def.dutySchedule;
             } else {
               cls.dutySchedule = Object.assign({}, def.dutySchedule, cls.dutySchedule);
               if (!cls.dutySchedule.entries || typeof cls.dutySchedule.entries !== 'object') cls.dutySchedule.entries = {};
             }
-            if (!cls.groupRace || !Array.isArray(cls.groupRace.groups) || !cls.groupRace.groups.length) {
+            const rawGroups = cls.groupRace ? toArray(cls.groupRace.groups) : [];
+            if (!cls.groupRace || !rawGroups.length) {
               cls.groupRace = createDefaultGroupRace(cls.students);
             } else {
+              cls.groupRace.groups = rawGroups;
               cls.groupRace.maxSteps = Math.max(4, Math.min(30, parseInt(cls.groupRace.maxSteps, 10) || 10));
               if (typeof cls.groupRace.skipAbsent !== 'boolean') cls.groupRace.skipAbsent = true;
               cls.groupRace.groups.forEach((g, gIdx) => {
@@ -2297,7 +2361,7 @@
                 if (!g.animal) g.animal = CUTE_ANIMALS[gIdx % CUTE_ANIMALS.length].id;
                 if (typeof g.iconData !== 'string') g.iconData = '';
                 g.score = Number.isFinite(Number(g.score)) ? Math.max(0, Number(g.score)) : 0;
-                if (!Array.isArray(g.memberNos)) g.memberNos = [];
+                g.memberNos = toArray(g.memberNos).map(Number).filter(Number.isFinite);
               });
             }
           });
@@ -2314,17 +2378,17 @@
         let state = loadState();
         const getCls = () => state.classes.find(c => c.id === state.currentClassId) || state.classes[0];
 
-        const savedSeat = parseInt(localStorage.getItem(SEAT_KEY), 10);
-        const savedAuthedPin = localStorage.getItem(AUTH_PIN_KEY) || '';
+        const savedSeat = parseInt(safeGetStorage(SEAT_KEY, ''), 10);
+        const savedAuthedPin = safeGetStorage(AUTH_PIN_KEY, '');
         const initialSeatNo = Number.isFinite(savedSeat) ? savedSeat : (getCls().students[0]?.no || 1);
         const initialStuObj = getCls().students.find(s => s.no === initialSeatNo);
         const initialSeatAuthed = !!(initialStuObj && savedAuthedPin && savedAuthedPin === String(initialStuObj.pin));
 
         const runtime = {
-          isTeacher: localStorage.getItem(ROLE_KEY) === 'teacher',
+          isTeacher: safeGetStorage(ROLE_KEY, '') === 'teacher',
           studentSeatNo: initialSeatNo,
           studentAuthenticated: initialSeatAuthed,
-          teacherPasscode: state.teacherPasscode || localStorage.getItem(PASS_KEY) || '8888',
+          teacherPasscode: state.teacherPasscode || safeGetStorage(PASS_KEY, '8888') || '8888',
           firebaseDbUrl: resolveFirebaseUrl(),
           firebaseRef: null,
           isReceivingRemote: false,
@@ -2368,7 +2432,7 @@
             state.teacherPasscode = runtime.teacherPasscode || '8888';
           }
           const curStu = getCls().students.find(s => s.no === runtime.studentSeatNo);
-          const curPin = localStorage.getItem(AUTH_PIN_KEY) || '';
+          const curPin = safeGetStorage(AUTH_PIN_KEY, '');
           runtime.studentAuthenticated = !!(curStu && curPin && curPin === String(curStu.pin));
         }
 
@@ -2412,26 +2476,29 @@
             return;
           }
           runtime.firebaseDbUrl = cleanUrl;
-          try {
-            if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
-              firebase.apps.forEach(app => app.delete().catch(() => {}));
-            }
-            setTimeout(() => {
-              try {
-                if (typeof firebase === 'undefined') return;
-                const app = firebase.initializeApp({ databaseURL: cleanUrl });
-                const db = firebase.database(app);
-                const ref = db.ref('smart_classroom_v1');
-                runtime.firebaseRef = ref;
+          if (typeof firebase === 'undefined') {
+            updateFirebaseStatusUI(false);
+            return;
+          }
+          const cleanup = (firebase.apps && firebase.apps.length)
+            ? Promise.all(firebase.apps.map(app => app.delete().catch(() => {})))
+            : Promise.resolve();
+          cleanup.then(() => {
+            try {
+              const app = firebase.initializeApp({ databaseURL: cleanUrl });
+              const db = firebase.database(app);
+              const ref = db.ref('smart_classroom_v1');
+              runtime.firebaseRef = ref;
 
-                let firstSnapshotHandled = false;
-                ref.on('value', (snap) => {
+              let firstSnapshotHandled = false;
+              ref.on('value', (snap) => {
+                try {
                   const remote = snap.val();
                   const isFirst = !firstSnapshotHandled;
                   firstSnapshotHandled = true;
 
-                  if (!remote || !Array.isArray(remote.classes)) {
-                    // 雲端資料庫尚無資料，且本地已有修改或是老師首次連線時，將本地資料初始化上傳
+                  const remoteClasses = remote ? toArray(remote.classes) : [];
+                  if (!remote || !remoteClasses.length) {
                     if (isFirst && (runtime.isTeacher || (state.updatedAt || 0) > 0)) {
                       saveState(true);
                     }
@@ -2448,24 +2515,29 @@
                       state.ui.activeTab = keepLocalTab;
                     }
                     syncPasscodesFromState();
-                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+                    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
                     renderAll();
                     runtime.isReceivingRemote = false;
                     if (isFirst) toast('☁️ 已從雲端同步最新班級資料與密碼');
                   } else if (isFirst && localTs > remoteTs && runtime.isTeacher) {
                     ref.set(state).catch(() => {});
                   }
-                });
-
-                updateFirebaseStatusUI(true);
-              } catch (err) {
+                } catch (snapErr) {
+                  runtime.isReceivingRemote = false;
+                  console.error('Firebase sync snapshot error:', snapErr);
+                }
+              }, (listenErr) => {
+                console.error('Firebase listener error:', listenErr);
                 updateFirebaseStatusUI(false);
-                toast('Firebase 網址連線失敗，請檢查格式', 'error');
-              }
-            }, 120);
-          } catch (_) {
-            updateFirebaseStatusUI(false);
-          }
+              });
+
+              updateFirebaseStatusUI(true);
+            } catch (err) {
+              console.error('Firebase init error:', err);
+              updateFirebaseStatusUI(false);
+              toast('Firebase 網址連線失敗，請檢查格式', 'error');
+            }
+          });
         }
 
         function updateFirebaseStatusUI(connected) {
@@ -2523,13 +2595,13 @@
           }
           if (sp.get('mode') === 'student') {
             runtime.isTeacher = false;
-            localStorage.setItem(ROLE_KEY, 'student');
+            safeSetStorage(ROLE_KEY, 'student');
             const seatNum = parseInt(sp.get('seat'), 10);
             if (Number.isFinite(seatNum)) {
               runtime.studentSeatNo = seatNum;
-              localStorage.setItem(SEAT_KEY, String(seatNum));
+              safeSetStorage(SEAT_KEY, String(seatNum));
               const stu = getCls().students.find(s => s.no === seatNum);
-              const savedPin = localStorage.getItem(AUTH_PIN_KEY) || '';
+              const savedPin = safeGetStorage(AUTH_PIN_KEY, '');
               runtime.studentAuthenticated = !!(stu && savedPin && savedPin === String(stu.pin));
             }
           }
@@ -3004,6 +3076,7 @@
         }
 
         function getContactDay(cls, iso) {
+          if (!cls.contactBooks || typeof cls.contactBooks !== 'object') cls.contactBooks = {};
           const schedDuty = getDutyForDate(cls, iso);
           if (!cls.contactBooks[iso]) {
             cls.contactBooks[iso] = {
@@ -3011,8 +3084,11 @@
               cdTitle: '段考', cdDate: shiftISO(iso, 14), showAttendance: true,
               items: [], dutyManual: false
             };
-          } else if (schedDuty && !cls.contactBooks[iso].dutyManual) {
-            cls.contactBooks[iso].duty = schedDuty;
+          } else {
+            if (!Array.isArray(cls.contactBooks[iso].items)) cls.contactBooks[iso].items = toArray(cls.contactBooks[iso].items);
+            if (schedDuty && !cls.contactBooks[iso].dutyManual) {
+              cls.contactBooks[iso].duty = schedDuty;
+            }
           }
           return cls.contactBooks[iso];
         }
@@ -5302,18 +5378,14 @@
 
         // ==================== 全部畫面重繪 ====================
         function renderAll() {
-          renderHeader();
-          renderClockTimer();
-          renderTasks();
-          renderHomeworks();
-          renderContact();
-          renderExam();
-          renderSeats();
-          renderPoints();
-          renderGroupRace();
-          renderGacha();
-          renderCheckin();
-          renderPomodoro();
+          const steps = [
+            renderHeader, renderClockTimer, renderTasks, renderHomeworks,
+            renderContact, renderExam, renderSeats, renderPoints,
+            renderGroupRace, renderGacha, renderCheckin, renderPomodoro
+          ];
+          steps.forEach(fn => {
+            try { fn(); } catch (err) { console.error('Render error in', fn.name, err); }
+          });
         }
 
         // ==================== 事件綁定 ====================
@@ -5385,7 +5457,11 @@
           function toggleScreenMask(forceState) {
             const next = typeof forceState === 'boolean' ? forceState : !runtime.screenMasked;
             runtime.screenMasked = next;
-            if ($('overlay-screen-mask')) $('overlay-screen-mask').classList.toggle('hidden', !next);
+            const maskEl = $('overlay-screen-mask');
+            if (maskEl) {
+              maskEl.classList.toggle('hidden', !next);
+              maskEl.style.display = next ? 'flex' : 'none';
+            }
             if (next) tickClock();
           }
           on('btn-screen-mask', 'click', () => { if (runtime.isTeacher) toggleScreenMask(true); });
@@ -5510,7 +5586,7 @@
             if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
-            toast('👩‍🏫 已以老師管理者身分登入（v1.5）！');
+            toast('👩‍🏫 已以老師管理者身分登入（v1.5.1）！');
           });
           on('btn-save-new-passcode', 'click', () => {
             const np = ($('teacher-new-pass-input')?.value || '').trim();
@@ -6905,14 +6981,14 @@
         }
 
         // ==================== 啟動初始化 ====================
-        applyURLParams();
-        syncPasscodesFromState();
-        runtime.pomoRemainSec = (getCls().pomodoro.presetMins || 25) * 60;
+        try { applyURLParams(); } catch (e) { console.error(e); }
+        try { syncPasscodesFromState(); } catch (e) { console.error(e); }
+        try { runtime.pomoRemainSec = (getCls().pomodoro.presetMins || 25) * 60; } catch (_) { runtime.pomoRemainSec = 25 * 60; }
         bindEvents();
         renderAll();
-        switchTab(state.ui.activeTab || 'clock', true);
-        tickClock();
-        setInterval(tickClock, 1000);
+        try { switchTab(state.ui.activeTab || 'clock', true); } catch (e) { console.error(e); }
+        try { tickClock(); } catch (e) { console.error(e); }
+        setInterval(() => { try { tickClock(); } catch (e) { console.error(e); } }, 1000);
         if (runtime.firebaseDbUrl) {
           connectFirebase(runtime.firebaseDbUrl);
         }
