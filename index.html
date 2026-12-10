@@ -580,7 +580,7 @@
       <!-- 學生端僅顯示班級名稱徽章 -->
       <div id="student-class-badge" class="hidden bg-white/15 px-3 py-1.5 rounded-xl text-sm font-black text-amber-200 border border-white/15">702班</div>
 
-      <button id="btn-open-settings" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 md:px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
+      <button id="btn-open-settings" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 md:px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
         <span>⚙️</span><span class="hidden md:inline">班級設定</span>
       </button>
 
@@ -600,19 +600,19 @@
         <span id="tablet-mode-icon">📱</span><span id="tablet-mode-label">學生端</span>
         <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-600 ml-0.5" title="畫面同步狀態"></span>
       </button>
-      <button id="btn-toggle-lock" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
+      <button id="btn-toggle-lock" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
         <span id="lock-icon">🔓</span><span id="lock-label" class="hidden sm:inline">未鎖定</span>
       </button>
-      <button id="btn-toggle-sound" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
+      <button id="btn-toggle-sound" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
         <span id="sound-icon">🔊</span><span id="sound-label" class="hidden sm:inline">音效開</span>
       </button>
-      <button id="btn-screen-mask" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="一鍵黑屏遮罩（快捷鍵 B，按 Esc 解除）">
+      <button id="btn-screen-mask" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="一鍵黑屏遮罩（快捷鍵 B，按 Esc 解除）">
         <span>🙈</span><span class="hidden xl:inline">暫時遮罩</span>
       </button>
-      <button id="btn-wake-lock" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="防止教室大螢幕自動休眠">
+      <button id="btn-wake-lock" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="防止教室大螢幕自動休眠">
         <span id="wake-icon">☀️</span><span id="wake-label" class="hidden xl:inline">防休眠</span>
       </button>
-      <button id="btn-fullscreen" class="teacher-only flex items-center gap-1 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
+      <button id="btn-fullscreen" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
         <span>⛶</span><span id="fullscreen-label" class="hidden lg:inline">全螢幕</span>
       </button>
     </div>
@@ -1838,7 +1838,7 @@
   </div>
 
   <!-- ==================== 一鍵黑屏遮罩／午休護眼模式 ==================== -->
-  <div id="overlay-screen-mask" class="hidden fixed inset-0 z-[70] bg-slate-950/98 text-white flex flex-col items-center justify-center p-6 cursor-pointer select-none">
+  <div id="overlay-screen-mask" style="background-color:#020617;z-index:9999;" class="hidden fixed inset-0 bg-slate-950 text-white flex flex-col items-center justify-center p-6 cursor-pointer select-none">
     <div id="mask-meta" class="text-lg md:text-2xl font-bold text-emerald-300/90 tracking-wide mb-3">--月--日 • 702班</div>
     <div class="flex items-baseline justify-center leading-none tabular-nums">
       <span id="mask-clock-hm" class="text-[6rem] sm:text-[9rem] md:text-[12rem] font-black tracking-tight text-slate-100">00:00</span>
@@ -1861,7 +1861,7 @@
         const APP_VERSION = 'v1.5';
         const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
-        const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app/'; // 若要寫死預設值，請填入完整 https://... 資料庫網址
+        const DEFAULT_FB_URL = ''; /https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app// 若要寫死預設值，請填入完整 https://... 資料庫網址
         const ROLE_KEY = 'smart_classroom_role_v1';
         const SEAT_KEY = 'smart_classroom_student_seat_v1';
         const AUTH_PIN_KEY = 'smart_classroom_student_authed_pin_v1';
@@ -3186,7 +3186,7 @@
           const nextInfo = getNextSchoolDayInfo(runtime.cbDate);
           const nextEvs = getCalendarEventsForDate(nextInfo.iso);
           const nextCalBannerHTML = nextEvs.length ? `
-            <div class="shrink-0 rounded-xl bg-amber-300/18 border border-amber-300/50 px-3 ${isBig ? 'py-2.5 text-lg md:text-2xl' : 'py-1.5 text-xs md:text-sm'} font-black text-amber-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <div class="shrink-0 rounded-xl bg-amber-300/20 border border-amber-300/50 px-3 ${isBig ? 'py-2.5 text-lg md:text-2xl' : 'py-1.5 text-xs md:text-sm'} font-black text-amber-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span class="text-amber-300 shrink-0">📆 ${nextInfo.label}行事曆 ${nextInfo.shortDate}：</span>
               <span>${nextEvs.map(ev => escapeHTML(ev.title)).join(' ｜ ')}</span>
             </div>` : '';
