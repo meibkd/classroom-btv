@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v2.1 多校行事曆＋任務跑道立體課桌版</title>
+  <title>班級經營互動大螢幕系統 v2.2 遠端推播公告＋電視遙控版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,6 +84,34 @@
       opacity: 0.42;
       cursor: not-allowed !important;
       pointer-events: none;
+    }
+
+    /* 教室電視純顯示遙控模式（隱藏工具列防誤觸、全幅投影） */
+    body.is-tv-mode #top-bar,
+    body.is-tv-mode #bottom-dock-wrapper,
+    body.is-tv-mode .btn-minimal-sync {
+      display: none !important;
+    }
+    body.is-tv-mode .stage-pad {
+      padding-top: 0.75rem !important;
+      padding-bottom: 1rem !important;
+    }
+    body:not(.is-tv-mode) #tv-mode-bar {
+      display: none !important;
+    }
+    @keyframes bcSlideDown {
+      0% { transform: translate(-50%, -120%); opacity: 0; }
+      100% { transform: translate(-50%, 0%); opacity: 1; }
+    }
+    .bc-banner-in {
+      animation: bcSlideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes bcPopIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .bc-overlay-card {
+      animation: bcPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* 極簡投影模式 */
@@ -605,7 +633,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.1 多校＋動物跑道課桌版</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.2 遠端推播＋電視遙控版</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -631,6 +659,12 @@
       <!-- 左欄／頂部考程列表抽屜開關 -->
       <button id="btn-open-exam-drawer" class="teacher-only flex items-center gap-1 bg-amber-500/25 hover:bg-amber-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-amber-300/40 text-amber-200 transition active:scale-95">
         <span>📅</span><span>考程列表</span>
+      </button>
+
+      <!-- 辦公室遠端推播公告與電視遙控入口 -->
+      <button id="btn-open-broadcast" class="teacher-only relative flex items-center gap-1 bg-rose-500/85 hover:bg-rose-500 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-rose-200/50 text-white shadow-sm transition active:scale-95" title="從辦公室遠端推播即時公告或遙控教室電視畫面">
+        <span>📢</span><span>推播／遙控</span>
+        <span id="broadcast-live-dot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-rose-700 animate-ping ml-0.5"></span>
       </button>
     </div>
 
@@ -959,12 +993,18 @@
               <label class="text-xs font-black text-slate-500">公告內容</label>
               <textarea id="fb-input-content" class="w-full flex-1 mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm resize-none"></textarea>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-black text-slate-500">粉筆顏色：</span>
-              <button data-chalk="white" class="fb-chalk-btn w-7 h-7 rounded-full bg-white border-2 border-slate-400"></button>
-              <button data-chalk="yellow" class="fb-chalk-btn w-7 h-7 rounded-full bg-amber-300 border-2 border-amber-500"></button>
-              <button data-chalk="pink" class="fb-chalk-btn w-7 h-7 rounded-full bg-pink-300 border-2 border-pink-500"></button>
-              <button data-chalk="sky" class="fb-chalk-btn w-7 h-7 rounded-full bg-sky-300 border-2 border-sky-500"></button>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black text-slate-500">粉筆顏色：</span>
+                <button data-chalk="white" class="fb-chalk-btn w-7 h-7 rounded-full bg-white border-2 border-slate-400"></button>
+                <button data-chalk="yellow" class="fb-chalk-btn w-7 h-7 rounded-full bg-amber-300 border-2 border-amber-500"></button>
+                <button data-chalk="pink" class="fb-chalk-btn w-7 h-7 rounded-full bg-pink-300 border-2 border-pink-500"></button>
+                <button data-chalk="sky" class="fb-chalk-btn w-7 h-7 rounded-full bg-sky-300 border-2 border-sky-500"></button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-fb-push-tv" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-xs transition active:scale-95">🚀 推播到教室電視</button>
+                <button type="button" id="btn-fb-recall-tv" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs transition active:scale-95">⏹ 撤回</button>
+              </div>
             </div>
           </div>
           <div id="fb-preview-board" class="lg:col-span-7 chalkboard-frame rounded-2xl p-6 overflow-y-auto custom-scroll flex flex-col justify-center"></div>
@@ -1751,7 +1791,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v2.1）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v2.2）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -1809,10 +1849,18 @@
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-black text-slate-700">🔗 學生平板專用連結（自動帶入班級、座號與 Firebase 連線）</div>
+          <div class="text-xs font-black text-slate-700">🔗 學生平板專用連結（自動帶入老師空間、班級與 Firebase 連線）</div>
           <div class="flex gap-1.5">
             <input id="tablet-share-url" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs font-mono text-slate-600" />
             <button id="btn-copy-tablet-url" class="px-3 py-1.5 rounded-lg bg-[#234736] text-white font-bold text-xs">複製</button>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+          <div class="text-xs font-black text-emerald-950">📺 教室電視純顯示模式連結（防學生誤觸・不彈登入・支援辦公室遠端推播與遙控）</div>
+          <div class="flex gap-1.5">
+            <input id="tv-share-url" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs font-mono text-slate-600" />
+            <button id="btn-copy-tv-url" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs">複製</button>
           </div>
         </div>
       </div>
@@ -1975,6 +2023,164 @@
     </div>
   </div>
 
+
+  <!-- ==================== 視窗 9：辦公室遠端推播公告與教室電視遙控 ==================== -->
+  <div id="modal-remote-broadcast" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 md:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
+      <div class="bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 class="text-lg md:text-xl font-black">📢 辦公室遠端推播公告 &amp; 教室電視遙控</h3>
+          <span id="bc-status-pill" class="px-2.5 py-0.5 rounded-full bg-black/25 text-amber-200 text-xs font-black">目前無推播</span>
+        </div>
+        <button id="btn-close-broadcast" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
+      </div>
+
+      <div class="p-4 md:p-5 space-y-4 overflow-y-auto custom-scroll flex-1">
+        <!-- 區塊 A：即時推播公告 -->
+        <div class="bg-[#FBF7F0] border-2 border-[#E8DEC8] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-black text-base text-[#234736]">📣 1. 即時推播公告至教室電視（跨分頁立即顯示）</div>
+            <div class="bg-[#EFE6D5] p-1 rounded-xl inline-flex text-xs font-black">
+              <button type="button" id="bc-mode-fullscreen" class="px-3 py-1 rounded-lg bg-[#234736] text-white transition">📺 全螢幕大字</button>
+              <button type="button" id="bc-mode-banner" class="px-3 py-1 rounded-lg text-slate-600 transition">📣 頂部醒目橫幅</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5">
+              <label class="text-xs font-black text-slate-500">公告標題</label>
+              <input id="bc-input-title" type="text" placeholder="例如：📢 老師臨時通知" value="📢 老師通知" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-black text-sm focus:outline-none focus:border-rose-500" />
+            </div>
+            <div class="md:col-span-4">
+              <label class="text-xs font-black text-slate-500">公告底色風格</label>
+              <div class="mt-1 flex items-center gap-1.5">
+                <button type="button" data-bctheme="chalk" class="bc-theme-btn flex-1 py-1.5 rounded-xl bg-[#234736] text-amber-200 font-black text-xs border-2 border-amber-400">黑板</button>
+                <button type="button" data-bctheme="amber" class="bc-theme-btn flex-1 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs border-2 border-transparent">暖金</button>
+                <button type="button" data-bctheme="rose" class="bc-theme-btn flex-1 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs border-2 border-transparent">醒目紅</button>
+                <button type="button" data-bctheme="sky" class="bc-theme-btn flex-1 py-1.5 rounded-xl bg-sky-700 text-white font-black text-xs border-2 border-transparent">天空藍</button>
+              </div>
+            </div>
+            <div class="md:col-span-3">
+              <label class="text-xs font-black text-slate-500">推播對象</label>
+              <select id="bc-scope-select" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-black text-xs cursor-pointer">
+                <option value="current">目前班級</option>
+                <option value="all">本空間全部班級</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-black text-slate-500">公告內容（支援換行，教室大電視將以超大字體清晰顯示）</label>
+            <textarea id="bc-input-content" rows="3" placeholder="輸入要通知教室學生的內容，例如：老師 5 分鐘後到教室，請班長先帶大家安靜寫數學習作 P.26！" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-sm resize-none focus:outline-none focus:border-rose-500"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-black text-slate-500">快速範本：</span>
+            <button type="button" class="bc-preset-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-amber-50 text-xs font-bold">老師馬上過去，請先安靜自習！</button>
+            <button type="button" class="bc-preset-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-amber-50 text-xs font-bold">請班長收齊作業放到講桌。</button>
+            <button type="button" class="bc-preset-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-amber-50 text-xs font-bold">下節課改在電腦教室上課，請提早出發！</button>
+            <button type="button" class="bc-preset-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-amber-50 text-xs font-bold">請小老師發下考卷，桌面淨空準備小考。</button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E8DEC8]">
+            <label class="flex items-center gap-1.5 text-xs font-black text-slate-700 cursor-pointer">
+              <input id="bc-chk-chime" type="checkbox" checked class="accent-rose-600 w-4 h-4" />
+              <span>🔔 推播時在教室電視播放提示音</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-bc-preview" class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-black text-xs transition active:scale-95">👁️ 本機預覽</button>
+              <button type="button" id="btn-bc-recall" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-black text-xs transition active:scale-95">⏹ 一鍵撤回教室公告</button>
+              <button type="button" id="btn-bc-send" class="px-5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 hover:opacity-95 text-white font-black text-sm shadow-md transition active:scale-95">🚀 立即推播到教室電視</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 B：教室電視純顯示模式連結 & 遠端畫面遙控 -->
+        <div class="bg-emerald-50/75 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-black text-base text-[#234736]">🎛️ 2. 遠端遙控「教室電視純顯示模式」畫面</div>
+            <label class="flex items-center gap-1.5 bg-white border border-emerald-300 px-2.5 py-1 rounded-xl text-xs font-black text-emerald-900 cursor-pointer">
+              <input id="bc-auto-follow-tv" type="checkbox" class="accent-emerald-700 w-3.5 h-3.5" />
+              <span>📡 我切換分頁時自動遙控電視</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-tv-tab="clock" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">⏰ 大時鐘</button>
+            <button type="button" data-tv-tab="tasks" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">✅ 任務區</button>
+            <button type="button" data-tv-tab="homeworks" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">📝 缺交作業</button>
+            <button type="button" data-tv-tab="contact" data-tv-sub="book" data-tv-proj="0" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">📒 聯絡簿</button>
+            <button type="button" data-tv-tab="contact" data-tv-sub="book" data-tv-proj="1" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-500 font-black text-xs text-slate-950 transition active:scale-95">📺 聯絡簿大字投影</button>
+            <button type="button" data-tv-tab="contact" data-tv-sub="free" data-tv-proj="1" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-500 font-black text-xs text-slate-950 transition active:scale-95">📢 自由黑板大字投影</button>
+            <button type="button" data-tv-tab="exam" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">📅 月考表</button>
+            <button type="button" data-tv-tab="seats" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">🪑 座位加分</button>
+            <button type="button" data-tv-tab="points" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">🌟 個人加分</button>
+            <button type="button" data-tv-tab="groups" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 font-black text-xs text-[#234736] transition active:scale-95">🏆 小組競賽</button>
+            <button type="button" data-tv-mask="1" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-black text-xs transition active:scale-95">🙈 遠端黑屏遮罩</button>
+            <button type="button" data-tv-mask="0" class="tv-remote-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition active:scale-95">☀️ 解除遠端黑屏</button>
+          </div>
+
+          <div class="bg-white border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="text-[11px] font-black text-emerald-900">📺 教室電腦專用連結（在教室大電視開啟此網址，隱藏所有按鈕防誤觸、不彈登入框，並即時聽從辦公室遙控）：</div>
+            <div class="flex gap-1.5">
+              <input id="bc-tv-url-input" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg border bg-slate-50 text-xs font-mono text-slate-700" />
+              <button type="button" id="btn-bc-copy-tv-url" class="px-3 py-1.5 rounded-lg bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shrink-0">複製連結</button>
+              <button type="button" id="btn-bc-open-tv-tab" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0">新分頁試看</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 遠端推播：頂部醒目橫幅 ==================== -->
+  <div id="banner-remote-broadcast" style="display:none;z-index:9980;" class="hidden bc-banner-in fixed top-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-5xl rounded-2xl border-2 px-5 py-3 shadow-2xl flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="text-3xl md:text-4xl shrink-0 animate-bounce">📢</span>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-baseline gap-2">
+          <span id="bc-banner-title" class="text-lg md:text-2xl font-black">老師通知</span>
+          <span id="bc-banner-meta" class="text-xs font-bold opacity-80"></span>
+        </div>
+        <div id="bc-banner-content" class="text-base md:text-2xl font-black break-words leading-snug mt-0.5"></div>
+      </div>
+    </div>
+    <button type="button" id="btn-bc-banner-dismiss" class="px-3 py-1.5 rounded-xl bg-black/20 hover:bg-black/35 text-xs font-black shrink-0">暫時隱藏</button>
+  </div>
+
+  <!-- ==================== 遠端推播：全螢幕大字公告覆蓋層 ==================== -->
+  <div id="overlay-remote-broadcast" style="display:none;z-index:9985;" class="hidden fixed inset-0 p-5 md:p-10 flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-sm">
+    <div id="bc-overlay-card" class="bc-overlay-card w-full max-w-5xl min-h-[58vh] max-h-[88vh] rounded-3xl p-6 md:p-12 flex flex-col justify-between shadow-2xl overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-current/20 pb-4 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="text-4xl md:text-5xl">📢</span>
+          <h2 id="bc-overlay-title" class="text-3xl sm:text-4xl md:text-5xl font-black tracking-wide">老師通知</h2>
+        </div>
+        <div id="bc-overlay-meta" class="px-3.5 py-1 rounded-full bg-black/20 text-sm md:text-base font-black"></div>
+      </div>
+      <div id="bc-overlay-content" class="flex-1 flex items-center justify-center text-center py-6 overflow-y-auto custom-scroll text-3xl sm:text-5xl md:text-6xl font-black whitespace-pre-line leading-snug tracking-wide"></div>
+      <div class="flex items-center justify-between gap-2 pt-4 border-t border-current/20 shrink-0 text-xs md:text-sm font-bold opacity-85">
+        <span>📡 來自老師辦公室即時推播</span>
+        <button type="button" id="btn-bc-overlay-dismiss" class="px-4 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 font-black transition">暫時隱藏</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 老師端浮動推播提示條（避免遮擋辦公室電腦操作） ==================== -->
+  <div id="teacher-bc-live-bar" style="display:none;z-index:45;" class="hidden fixed top-14 right-4 bg-rose-600 text-white border-2 border-amber-300 rounded-2xl px-3.5 py-2 shadow-xl flex items-center gap-2.5 text-xs font-black max-w-[92vw]">
+    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping shrink-0"></span>
+    <span id="teacher-bc-live-text" class="truncate max-w-[220px]">教室電視正在顯示推播公告</span>
+    <button type="button" id="btn-tbc-preview" class="px-2 py-1 rounded-lg bg-white/20 hover:bg-white/30">👁️預覽</button>
+    <button type="button" id="btn-tbc-recall" class="px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950">⏹撤回</button>
+  </div>
+
+  <!-- ==================== 教室電視純顯示模式角落低調控制膠囊 ==================== -->
+  <div id="tv-mode-bar" class="fixed bottom-2.5 right-3 z-40 flex items-center gap-1.5 bg-slate-900/70 hover:bg-slate-900/95 text-white px-3 py-1.5 rounded-full text-xs font-black shadow-lg border border-white/15 opacity-55 hover:opacity-100 transition">
+    <span id="tv-mode-status-text">📺 電視純顯示</span>
+    <button type="button" id="btn-tv-fullscreen" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/30" title="切換全螢幕並啟用推播音效">⛶ 全螢幕</button>
+    <button type="button" id="btn-tv-unlock" class="px-2 py-0.5 rounded-full bg-amber-400/90 hover:bg-amber-300 text-slate-950" title="輸入老師密碼切換回互動管理模式">🔐</button>
+  </div>
+
   <!-- ==================== 投影覆蓋層：聯絡簿／自由黑板大字版 ==================== -->
   <div id="overlay-cb-project" class="hidden fixed inset-0 z-50 chalkboard-frame p-5 md:p-8 flex flex-col overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-3 mb-3 shrink-0">
@@ -2036,7 +2242,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v2.1';
+        const APP_VERSION = 'v2.2';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -2070,7 +2276,16 @@
           try { if (syncChannel) syncChannel.close(); } catch (_) {}
           if ('BroadcastChannel' in window) {
             syncChannel = new BroadcastChannel(`smart_classroom_sync_v2_${activeTeacherId}`);
-            syncChannel.onmessage = (e) => { if (e.data?.type === 'state-updated') handleExternalSync(); };
+            syncChannel.onmessage = (e) => {
+              if (e.data?.type === 'state-updated') handleExternalSync();
+              else if (e.data?.type === 'broadcast-updated' && e.data.map) {
+                runtime.liveBroadcasts = Object.assign({}, runtime.liveBroadcasts, e.data.map);
+                renderRemoteBroadcast();
+              } else if (e.data?.type === 'tv-ctrl-updated' && e.data.clsId && e.data.ctrl) {
+                runtime.liveTvControls[e.data.clsId] = e.data.ctrl;
+                applyRemoteTvControl();
+              }
+            };
           } else {
             syncChannel = null;
           }
@@ -2633,6 +2848,7 @@
 
         const runtime = {
           teacherId: activeTeacherId,
+          isTvMode: false,
           isTeacher: initialIsTeacher,
           studentSeatNo: initialSeatNo,
           studentAuthenticated: initialSeatAuthed,
@@ -2643,6 +2859,8 @@
           liveTasksRef: null,
           liveProfilesRef: null,
           liveGroupIconsRef: null,
+          liveBroadcastRef: null,
+          liveTvCtrlRef: null,
           sharedCalRef: null,
           sharedSchedRef: null,
           schoolsIndexRef: null,
@@ -2651,6 +2869,15 @@
           liveTasks: {},
           liveProfiles: {},
           liveGroupIcons: {},
+          liveBroadcasts: {},
+          liveTvControls: {},
+          lastSeenBroadcastTs: {},
+          dismissedBroadcastTs: {},
+          lastAppliedTvCtrlTs: 0,
+          autoFollowTv: false,
+          bcDraftMode: 'fullscreen',
+          bcDraftTheme: 'chalk',
+          bcForcePreview: false,
           sharedCalendar: [],
           sharedCalendarMeta: '',
           sharedSchedule: [],
@@ -2865,13 +3092,15 @@
         }
 
         function detachWorkspaceListeners() {
-          ['firebaseRef', 'liveTasksRef', 'liveProfilesRef', 'liveGroupIconsRef'].forEach(k => {
+          ['firebaseRef', 'liveTasksRef', 'liveProfilesRef', 'liveGroupIconsRef', 'liveBroadcastRef', 'liveTvCtrlRef'].forEach(k => {
             try { if (runtime[k]) runtime[k].off(); } catch (_) {}
             runtime[k] = null;
           });
           runtime.liveTasks = {};
           runtime.liveProfiles = {};
           runtime.liveGroupIcons = {};
+          runtime.liveBroadcasts = {};
+          runtime.liveTvControls = {};
         }
 
         function attachWorkspaceListeners() {
@@ -2884,11 +3113,15 @@
           const tasksRef = db.ref(`teachers/${tid}/live_tasks`);
           const profilesRef = db.ref(`teachers/${tid}/live_profiles`);
           const groupIconsRef = db.ref(`teachers/${tid}/live_group_icons`);
+          const broadcastRef = db.ref(`teachers/${tid}/live_broadcast`);
+          const tvCtrlRef = db.ref(`teachers/${tid}/live_tv_control`);
 
           runtime.firebaseRef = stateRef;
           runtime.liveTasksRef = tasksRef;
           runtime.liveProfilesRef = profilesRef;
           runtime.liveGroupIconsRef = groupIconsRef;
+          runtime.liveBroadcastRef = broadcastRef;
+          runtime.liveTvCtrlRef = tvCtrlRef;
 
           let firstSnapshotHandled = false;
           stateRef.on('value', (snap) => {
@@ -2969,6 +3202,22 @@
               renderGroupRace();
               renderSeats();
             } catch (err) { console.error('live_group_icons error:', err); }
+          });
+
+          // 監聽辦公室遠端即時推播公告
+          broadcastRef.on('value', (snap) => {
+            try {
+              runtime.liveBroadcasts = snap.val() || {};
+              renderRemoteBroadcast();
+            } catch (err) { console.error('live_broadcast error:', err); }
+          });
+
+          // 監聽教室電視遠端畫面遙控指令
+          tvCtrlRef.on('value', (snap) => {
+            try {
+              runtime.liveTvControls = snap.val() || {};
+              applyRemoteTvControl();
+            } catch (err) { console.error('live_tv_control error:', err); }
           });
         }
 
@@ -3345,6 +3594,294 @@
           toast(`🎉 舊版資料已成功搬移至「${state.workspaceName}」！`);
         }
 
+        // ==================== 辦公室遠端推播公告 & 教室電視遙控核心 ====================
+        function toggleScreenMask(forceState) {
+          const next = typeof forceState === 'boolean' ? forceState : !runtime.screenMasked;
+          runtime.screenMasked = next;
+          const maskEl = $('overlay-screen-mask');
+          if (maskEl) {
+            maskEl.classList.toggle('hidden', !next);
+            maskEl.style.display = next ? 'flex' : 'none';
+          }
+          if (next) tickClock();
+        }
+
+        function getTvModeUrl() {
+          const cls = getCls();
+          const base = location.href.split('?')[0];
+          const fbUrl = normalizeFirebaseUrl(runtime.firebaseDbUrl || resolveFirebaseUrl());
+          const fbPart = fbUrl ? `&fb=${encodeURIComponent(fbUrl)}` : '';
+          return `${base}?mode=tv&t=${encodeURIComponent(runtime.teacherId)}&class=${encodeURIComponent(cls.id)}${fbPart}`;
+        }
+
+        function playBroadcastChime() {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            const now = audioCtx.currentTime;
+            // 校園鐘聲四音提示 (Mi - Do - Re - Sol)
+            [659.25, 523.25, 587.33, 783.99].forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.connect(g); g.connect(audioCtx.destination);
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(freq, now + i * 0.16);
+              g.gain.setValueAtTime(0.2, now + i * 0.16);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.5);
+              o.start(now + i * 0.16); o.stop(now + i * 0.16 + 0.52);
+            });
+          } catch (_) {}
+        }
+
+        function sendRemoteBroadcast(opts = {}) {
+          if (!runtime.isTeacher) return;
+          const cls = getCls();
+          const title = String(opts.title ?? $('bc-input-title')?.value ?? '').trim() || '📢 老師通知';
+          const content = String(opts.content ?? $('bc-input-content')?.value ?? '').trim();
+          if (!content) return toast('請輸入要推播的公告內容！', 'warn');
+
+          const mode = opts.mode || runtime.bcDraftMode || 'fullscreen';
+          const theme = opts.theme || runtime.bcDraftTheme || 'chalk';
+          const chime = opts.chime !== undefined ? !!opts.chime : !!$('bc-chk-chime')?.checked;
+          const scope = opts.scope || $('bc-scope-select')?.value || 'current';
+          const now = new Date();
+          const timeLabel = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+          const targetClasses = scope === 'all' ? state.classes : [cls];
+
+          const localTs = Date.now();
+          const localMap = {};
+          targetClasses.forEach(c => {
+            const payload = {
+              active: true,
+              mode,
+              theme,
+              title,
+              content,
+              chime,
+              sender: state.workspaceName || runtime.teacherId,
+              timeLabel,
+              ts: runtime.firebaseDb ? firebase.database.ServerValue.TIMESTAMP : localTs
+            };
+            if (runtime.firebaseDb) {
+              runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/live_broadcast/${c.id}`).set(payload).catch(err => console.error('Broadcast write error:', err));
+            }
+            localMap[c.id] = Object.assign({}, payload, { ts: localTs });
+            runtime.liveBroadcasts[c.id] = localMap[c.id];
+          });
+
+          if (syncChannel) syncChannel.postMessage({ type: 'broadcast-updated', map: localMap });
+          playSound('chime');
+          renderRemoteBroadcast();
+          toast(scope === 'all' ? `🚀 已同步推播公告至本空間全部 ${targetClasses.length} 個班級！` : `🚀 已即時推播公告至「${cls.name}」教室電視！`);
+        }
+
+        function recallRemoteBroadcast(scopeOverride) {
+          if (!runtime.isTeacher) return;
+          const cls = getCls();
+          const scope = scopeOverride || $('bc-scope-select')?.value || 'current';
+          const targetClasses = scope === 'all' ? state.classes : [cls];
+          const localTs = Date.now();
+          const localMap = {};
+          targetClasses.forEach(c => {
+            const payload = {
+              active: false,
+              ts: runtime.firebaseDb ? firebase.database.ServerValue.TIMESTAMP : localTs
+            };
+            if (runtime.firebaseDb) {
+              runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/live_broadcast/${c.id}`).set(payload).catch(() => {});
+            }
+            localMap[c.id] = { active: false, ts: localTs };
+            runtime.liveBroadcasts[c.id] = localMap[c.id];
+          });
+          runtime.bcForcePreview = false;
+          if (syncChannel) syncChannel.postMessage({ type: 'broadcast-updated', map: localMap });
+          playSound('pop');
+          renderRemoteBroadcast();
+          toast('⏹ 已撤回教室電視上的推播公告！');
+        }
+
+        function sendRemoteTvControl(ctrlPatch) {
+          if (!runtime.isTeacher) return;
+          const cls = getCls();
+          const localTs = Date.now();
+          const payload = Object.assign({}, ctrlPatch, {
+            ts: runtime.firebaseDb ? firebase.database.ServerValue.TIMESTAMP : localTs
+          });
+          if (runtime.firebaseDb) {
+            runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/live_tv_control/${cls.id}`).set(payload).catch(err => console.error('TV ctrl write error:', err));
+          }
+          const localCtrl = Object.assign({}, ctrlPatch, { ts: localTs });
+          runtime.liveTvControls[cls.id] = localCtrl;
+          if (syncChannel) syncChannel.postMessage({ type: 'tv-ctrl-updated', clsId: cls.id, ctrl: localCtrl });
+        }
+
+        function applyRemoteTvControl() {
+          if (!runtime.isTvMode) return;
+          const cls = getCls();
+          const ctrl = runtime.liveTvControls && runtime.liveTvControls[cls.id];
+          if (!ctrl || !ctrl.ts) return;
+          const ts = Number(ctrl.ts || 0);
+          if (ts <= runtime.lastAppliedTvCtrlTs) return;
+          runtime.lastAppliedTvCtrlTs = ts;
+
+          if (typeof ctrl.mask === 'boolean') {
+            toggleScreenMask(ctrl.mask);
+            return;
+          }
+          if (runtime.screenMasked) toggleScreenMask(false);
+
+          if (ctrl.cbSubTab === 'book' || ctrl.cbSubTab === 'free') {
+            state.ui.cbSubTab = ctrl.cbSubTab;
+          }
+          if (ctrl.tab) {
+            switchTab(ctrl.tab, true);
+          }
+          if (ctrl.tab === 'contact') {
+            renderContact();
+          }
+          const ov = $('overlay-cb-project');
+          if (ov) {
+            if (ctrl.cbProject === true) {
+              ov.classList.remove('hidden');
+              refreshContactProjection();
+            } else {
+              ov.classList.add('hidden');
+            }
+          }
+        }
+
+        function renderRemoteBroadcast() {
+          const cls = getCls();
+          const bc = (runtime.liveBroadcasts && runtime.liveBroadcasts[cls.id]) || null;
+          const isActive = !!(bc && bc.active && String(bc.content || '').trim());
+
+          // 更新老師端按鈕紅點、Modal 狀態與浮動撤回提示條
+          if ($('broadcast-live-dot')) $('broadcast-live-dot').classList.toggle('hidden', !isActive);
+          if ($('bc-status-pill')) {
+            $('bc-status-pill').textContent = isActive ? `🔴 教室正在顯示（${bc.timeLabel || ''}）` : '目前無推播';
+          }
+          const tBar = $('teacher-bc-live-bar');
+          if (tBar) {
+            const showTeacherBar = isActive && runtime.isTeacher && !runtime.isTvMode;
+            tBar.classList.toggle('hidden', !showTeacherBar);
+            tBar.style.display = showTeacherBar ? 'flex' : 'none';
+            if (showTeacherBar && $('teacher-bc-live-text')) {
+              $('teacher-bc-live-text').textContent = `教室顯示中：${bc.title || '公告'}`;
+            }
+          }
+
+          const bannerEl = $('banner-remote-broadcast');
+          const overlayEl = $('overlay-remote-broadcast');
+          if (!isActive) {
+            runtime.bcForcePreview = false;
+            if (bannerEl) { bannerEl.classList.add('hidden'); bannerEl.style.display = 'none'; }
+            if (overlayEl) { overlayEl.classList.add('hidden'); overlayEl.style.display = 'none'; }
+            return;
+          }
+
+          const bcTs = Number(bc.ts || 0);
+          const prevSeen = Number(runtime.lastSeenBroadcastTs[cls.id] || 0);
+          if (bcTs > prevSeen) {
+            runtime.lastSeenBroadcastTs[cls.id] = bcTs;
+            // 有全新推播時，自動清除舊的暫時隱藏狀態
+            if (runtime.dismissedBroadcastTs[cls.id] && runtime.dismissedBroadcastTs[cls.id] < bcTs) {
+              delete runtime.dismissedBroadcastTs[cls.id];
+            }
+            if (bc.chime !== false && (!runtime.isTeacher || runtime.isTvMode)) {
+              playBroadcastChime();
+            }
+          }
+
+          // 老師在辦公室編輯畫面時，預設不彈出全螢幕遮住自己（除非點了本機預覽）
+          const isOfficeTeacher = runtime.isTeacher && !runtime.isTvMode;
+          if (isOfficeTeacher && !runtime.bcForcePreview) {
+            if (bannerEl) { bannerEl.classList.add('hidden'); bannerEl.style.display = 'none'; }
+            if (overlayEl) { overlayEl.classList.add('hidden'); overlayEl.style.display = 'none'; }
+            return;
+          }
+
+          if (!runtime.bcForcePreview && runtime.dismissedBroadcastTs[cls.id] === bcTs) {
+            if (bannerEl) { bannerEl.classList.add('hidden'); bannerEl.style.display = 'none'; }
+            if (overlayEl) { overlayEl.classList.add('hidden'); overlayEl.style.display = 'none'; }
+            return;
+          }
+
+          const themeStyles = {
+            chalk: {
+              banner: 'bg-[#234736] text-amber-100 border-amber-400',
+              card: 'chalkboard-frame text-white'
+            },
+            amber: {
+              banner: 'bg-amber-400 text-slate-950 border-amber-700',
+              card: 'bg-gradient-to-br from-amber-300 via-amber-200 to-yellow-100 text-slate-950 border-[8px] border-amber-600'
+            },
+            rose: {
+              banner: 'bg-rose-600 text-white border-amber-300',
+              card: 'bg-gradient-to-br from-rose-700 via-rose-600 to-red-700 text-white border-[8px] border-amber-300'
+            },
+            sky: {
+              banner: 'bg-sky-700 text-white border-sky-300',
+              card: 'bg-gradient-to-br from-sky-800 via-sky-700 to-cyan-800 text-white border-[8px] border-sky-300'
+            }
+          };
+          const st = themeStyles[bc.theme] || themeStyles.chalk;
+          const metaStr = `${bc.sender || ''} • ${bc.timeLabel || ''}`;
+
+          if (bc.mode === 'banner') {
+            if (overlayEl) { overlayEl.classList.add('hidden'); overlayEl.style.display = 'none'; }
+            if (bannerEl) {
+              bannerEl.className = `bc-banner-in fixed top-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-5xl rounded-2xl border-2 px-5 py-3 shadow-2xl flex items-center justify-between gap-3 ${st.banner}`;
+              bannerEl.style.display = 'flex';
+              if ($('bc-banner-title')) $('bc-banner-title').textContent = bc.title || '老師通知';
+              if ($('bc-banner-meta')) $('bc-banner-meta').textContent = metaStr;
+              if ($('bc-banner-content')) $('bc-banner-content').textContent = bc.content || '';
+            }
+          } else {
+            if (bannerEl) { bannerEl.classList.add('hidden'); bannerEl.style.display = 'none'; }
+            if (overlayEl) {
+              overlayEl.classList.remove('hidden');
+              overlayEl.style.display = 'flex';
+              const card = $('bc-overlay-card');
+              if (card) {
+                card.className = `bc-overlay-card w-full max-w-5xl min-h-[58vh] max-h-[88vh] rounded-3xl p-6 md:p-12 flex flex-col justify-between shadow-2xl overflow-hidden ${st.card}`;
+              }
+              if ($('bc-overlay-title')) $('bc-overlay-title').textContent = bc.title || '老師通知';
+              if ($('bc-overlay-meta')) $('bc-overlay-meta').textContent = metaStr;
+              if ($('bc-overlay-content')) $('bc-overlay-content').textContent = bc.content || '';
+            }
+          }
+        }
+
+        function syncBroadcastModalUI() {
+          const isFs = runtime.bcDraftMode !== 'banner';
+          if ($('bc-mode-fullscreen')) $('bc-mode-fullscreen').className = `px-3 py-1 rounded-lg transition ${isFs ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          if ($('bc-mode-banner')) $('bc-mode-banner').className = `px-3 py-1 rounded-lg transition ${!isFs ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          document.querySelectorAll('.bc-theme-btn').forEach(b => {
+            const on = b.dataset.bctheme === runtime.bcDraftTheme;
+            b.classList.toggle('border-amber-400', on);
+            b.classList.toggle('ring-2', on);
+            b.classList.toggle('ring-slate-900', on);
+            b.classList.toggle('border-transparent', !on);
+          });
+          if ($('bc-auto-follow-tv')) $('bc-auto-follow-tv').checked = !!runtime.autoFollowTv;
+          if ($('bc-tv-url-input')) $('bc-tv-url-input').value = getTvModeUrl();
+        }
+
+        function openBroadcastModal() {
+          if (!runtime.isTeacher) return;
+          const cls = getCls();
+          const curBc = runtime.liveBroadcasts && runtime.liveBroadcasts[cls.id];
+          if (curBc && curBc.active) {
+            if ($('bc-input-title')) $('bc-input-title').value = curBc.title || '📢 老師通知';
+            if ($('bc-input-content')) $('bc-input-content').value = curBc.content || '';
+            runtime.bcDraftMode = curBc.mode || 'fullscreen';
+            runtime.bcDraftTheme = curBc.theme || 'chalk';
+          }
+          syncBroadcastModalUI();
+          renderRemoteBroadcast();
+          if ($('modal-remote-broadcast')) $('modal-remote-broadcast').classList.remove('hidden');
+        }
+
         function applyURLParams() {
           const sp = new URLSearchParams(location.search);
           const cParam = sp.get('class');
@@ -3356,8 +3893,15 @@
           if (resolvedFb) {
             runtime.firebaseDbUrl = resolvedFb;
           }
-          if (sp.get('mode') === 'student') {
+          if (sp.get('mode') === 'tv') {
+            runtime.isTvMode = true;
             runtime.isTeacher = false;
+            runtime.wakeLockEnabled = true;
+            document.body.classList.add('is-tv-mode');
+          } else if (sp.get('mode') === 'student') {
+            runtime.isTvMode = false;
+            runtime.isTeacher = false;
+            document.body.classList.remove('is-tv-mode');
             safeSetStorage(getRoleKey(), 'student');
             const seatNum = parseInt(sp.get('seat'), 10);
             if (Number.isFinite(seatNum)) {
@@ -3427,15 +3971,29 @@
           if ($('cb-preview-wrapper')) {
             $('cb-preview-wrapper').className = runtime.isTeacher ? 'lg:col-span-5 flex flex-col overflow-hidden' : 'lg:col-span-12 flex flex-col overflow-hidden';
           }
+          if ($('fb-preview-board')) {
+            $('fb-preview-board').className = runtime.isTeacher
+              ? 'lg:col-span-7 chalkboard-frame rounded-2xl p-6 overflow-y-auto custom-scroll flex flex-col justify-center'
+              : 'lg:col-span-12 chalkboard-frame rounded-2xl p-6 md:p-10 overflow-y-auto custom-scroll flex flex-col justify-center';
+          }
+          document.body.classList.toggle('is-tv-mode', !!runtime.isTvMode);
+          if ($('tv-mode-status-text')) {
+            $('tv-mode-status-text').textContent = `📺 電視純顯示 • ${cls.name}`;
+          }
         }
 
         function switchTab(tab, silent = false) {
           const studentAllowed = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups'];
-          if (!runtime.isTeacher && !studentAllowed.includes(tab)) {
+          if (!runtime.isTeacher && !runtime.isTvMode && !studentAllowed.includes(tab)) {
             tab = 'tasks';
           }
           state.ui.activeTab = tab;
-          if (runtime.isTeacher && !silent) saveState(true);
+          if (runtime.isTeacher && !silent) {
+            saveState(true);
+            if (runtime.autoFollowTv) {
+              sendRemoteTvControl({ tab, cbSubTab: state.ui.cbSubTab || 'book', cbProject: false });
+            }
+          }
           const views = ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups', 'gacha', 'checkin', 'pomodoro'];
           views.forEach(v => {
             const el = $('view-' + v);
@@ -4063,7 +4621,7 @@
 
         function renderContact() {
           const cls = getCls();
-          const isBook = !runtime.isTeacher ? true : (state.ui.cbSubTab === 'book');
+          const isBook = state.ui.cbSubTab !== 'free';
           if ($('cb-subtab-book')) $('cb-subtab-book').className = `px-3.5 py-1.5 rounded-lg transition ${isBook ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('cb-subtab-free')) $('cb-subtab-free').className = `px-3.5 py-1.5 rounded-lg transition ${!isBook ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('cb-panel-book')) $('cb-panel-book').classList.toggle('hidden', !isBook);
@@ -6295,13 +6853,16 @@
         }
 
         function updateTabletShareURL() {
-          const shareInp = $('tablet-share-url');
-          if (!shareInp) return;
           const cls = getCls();
           const base = location.href.split('?')[0];
           const fbUrl = normalizeFirebaseUrl(runtime.firebaseDbUrl || resolveFirebaseUrl());
           const fbPart = fbUrl ? `&fb=${encodeURIComponent(fbUrl)}` : '';
-          shareInp.value = `${base}?mode=student&t=${encodeURIComponent(runtime.teacherId)}&class=${encodeURIComponent(cls.id)}${fbPart}`;
+          if ($('tablet-share-url')) {
+            $('tablet-share-url').value = `${base}?mode=student&t=${encodeURIComponent(runtime.teacherId)}&class=${encodeURIComponent(cls.id)}${fbPart}`;
+          }
+          const tvUrl = getTvModeUrl();
+          if ($('tv-share-url')) $('tv-share-url').value = tvUrl;
+          if ($('bc-tv-url-input')) $('bc-tv-url-input').value = tvUrl;
         }
 
         // ==================== 缺席編輯彈窗 ====================
@@ -6324,7 +6885,7 @@
           const steps = [
             renderHeader, renderClockTimer, renderTasks, renderHomeworks,
             renderContact, renderExam, renderSeats, renderPoints,
-            renderGroupRace, renderGacha, renderCheckin, renderPomodoro
+            renderGroupRace, renderGacha, renderCheckin, renderPomodoro, renderRemoteBroadcast
           ];
           steps.forEach(fn => {
             try { fn(); } catch (err) { console.error('Render error in', fn.name, err); }
@@ -6396,17 +6957,7 @@
 
           on('btn-tablet-sync', 'click', openTabletModal);
           on('btn-close-tablet', 'click', () => { if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden'); });
-          // 一鍵黑屏遮罩／防誤觸護眼模式
-          function toggleScreenMask(forceState) {
-            const next = typeof forceState === 'boolean' ? forceState : !runtime.screenMasked;
-            runtime.screenMasked = next;
-            const maskEl = $('overlay-screen-mask');
-            if (maskEl) {
-              maskEl.classList.toggle('hidden', !next);
-              maskEl.style.display = next ? 'flex' : 'none';
-            }
-            if (next) tickClock();
-          }
+          // 一鍵黑屏遮罩／防誤觸護眼模式（函式已提升至外層供遠端遙控共用）
           on('btn-screen-mask', 'click', () => { if (runtime.isTeacher) toggleScreenMask(true); });
           on('overlay-screen-mask', 'click', () => toggleScreenMask(false));
 
@@ -6452,12 +7003,16 @@
             syncWakeLock(true);
           });
           document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && runtime.wakeLockEnabled && runtime.isTeacher) {
+            if (document.visibilityState === 'visible' && runtime.wakeLockEnabled && (runtime.isTeacher || runtime.isTvMode)) {
               syncWakeLock(false);
             }
           });
           window.addEventListener('pointerdown', () => {
-            if (runtime.wakeLockEnabled && !runtime.wakeLockSentinel && runtime.isTeacher) {
+            // 首次點擊解鎖瀏覽器音訊，讓遠端推播提示音能正常播放
+            if (audioCtx && audioCtx.state === 'suspended') {
+              audioCtx.resume().catch(() => {});
+            }
+            if (runtime.wakeLockEnabled && !runtime.wakeLockSentinel && (runtime.isTeacher || runtime.isTvMode)) {
               syncWakeLock(false);
             }
           }, { passive: true });
@@ -6469,7 +7024,7 @@
             if (e.key === 'Escape') {
               if (runtime.screenMasked) { toggleScreenMask(false); return; }
               stopConfettiCelebration();
-              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'modal-group-icon', 'modal-group-manager', 'modal-workspace', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
+              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'modal-group-icon', 'modal-group-manager', 'modal-workspace', 'modal-remote-broadcast', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
                 if ($(id)) $(id).classList.add('hidden');
               });
               return;
@@ -6527,13 +7082,15 @@
               return toast('❌ 老師管理密碼錯誤！', 'error');
             }
             runtime.isTeacher = true;
+            runtime.isTvMode = false;
+            document.body.classList.remove('is-tv-mode');
             runtime.teacherPasscode = expectedTeacherPin;
             safeSetStorage(getRoleKey(), 'teacher');
             safeSetStorage(getPassKey(), expectedTeacherPin);
             if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
-            toast('👩‍🏫 已以老師管理者身分登入（v2.1）！');
+            toast('👩‍🏫 已以老師管理者身分登入（v2.2）！');
           });
           on('btn-save-new-passcode', 'click', () => {
             const np = ($('teacher-new-pass-input')?.value || '').trim();
@@ -6959,8 +7516,8 @@
             saveState(); renderHwChecklist(); renderHomeworks();
           });
 
-          on('cb-subtab-book', 'click', () => { state.ui.cbSubTab = 'book'; saveState(false); renderContact(); });
-          on('cb-subtab-free', 'click', () => { state.ui.cbSubTab = 'free'; saveState(false); renderContact(); });
+          on('cb-subtab-book', 'click', () => { state.ui.cbSubTab = 'book'; saveState(true); renderContact(); if (runtime.isTeacher && runtime.autoFollowTv) sendRemoteTvControl({ tab: 'contact', cbSubTab: 'book', cbProject: false }); });
+          on('cb-subtab-free', 'click', () => { state.ui.cbSubTab = 'free'; saveState(true); renderContact(); if (runtime.isTeacher && runtime.autoFollowTv) sendRemoteTvControl({ tab: 'contact', cbSubTab: 'free', cbProject: false }); });
           on('cb-dir-h', 'click', () => { state.ui.cbDir = 'h'; saveState(false); renderContact(); });
           on('cb-dir-v', 'click', () => { state.ui.cbDir = 'v'; saveState(false); renderContact(); });
           const adjustCbGap = (delta) => {
@@ -8160,6 +8717,138 @@
             toast(`📥 已載入「${state.schoolName}」作息鐘聲表至編輯區！`);
           });
 
+
+          // ==================== 辦公室遠端推播公告 & 教室電視遙控事件 ====================
+          on('btn-open-broadcast', 'click', openBroadcastModal);
+          on('btn-close-broadcast', 'click', () => { if ($('modal-remote-broadcast')) $('modal-remote-broadcast').classList.add('hidden'); });
+          on('bc-mode-fullscreen', 'click', () => { runtime.bcDraftMode = 'fullscreen'; syncBroadcastModalUI(); });
+          on('bc-mode-banner', 'click', () => { runtime.bcDraftMode = 'banner'; syncBroadcastModalUI(); });
+          document.querySelectorAll('.bc-theme-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              runtime.bcDraftTheme = b.dataset.bctheme || 'chalk';
+              syncBroadcastModalUI();
+            });
+          });
+          document.querySelectorAll('.bc-preset-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              if ($('bc-input-content')) $('bc-input-content').value = b.textContent.trim();
+            });
+          });
+          on('btn-bc-send', 'click', () => {
+            runtime.bcForcePreview = false;
+            sendRemoteBroadcast();
+          });
+          on('btn-bc-recall', 'click', () => recallRemoteBroadcast());
+          on('btn-bc-preview', 'click', () => {
+            const title = ($('bc-input-title')?.value || '').trim() || '📢 老師通知';
+            const content = ($('bc-input-content')?.value || '').trim();
+            if (!content) return toast('請先輸入公告內容再預覽', 'warn');
+            const cls = getCls();
+            const now = new Date();
+            runtime.liveBroadcasts[cls.id] = {
+              active: true,
+              mode: runtime.bcDraftMode || 'fullscreen',
+              theme: runtime.bcDraftTheme || 'chalk',
+              title,
+              content,
+              chime: false,
+              sender: (state.workspaceName || runtime.teacherId) + '（預覽）',
+              timeLabel: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+              ts: Date.now()
+            };
+            runtime.bcForcePreview = true;
+            if ($('modal-remote-broadcast')) $('modal-remote-broadcast').classList.add('hidden');
+            renderRemoteBroadcast();
+          });
+          on('btn-tbc-preview', 'click', () => {
+            runtime.bcForcePreview = true;
+            renderRemoteBroadcast();
+          });
+          on('btn-tbc-recall', 'click', () => recallRemoteBroadcast('current'));
+
+          const dismissBroadcastLocally = () => {
+            const cls = getCls();
+            const bc = runtime.liveBroadcasts && runtime.liveBroadcasts[cls.id];
+            if (bc && bc.ts) runtime.dismissedBroadcastTs[cls.id] = Number(bc.ts);
+            runtime.bcForcePreview = false;
+            if ($('banner-remote-broadcast')) { $('banner-remote-broadcast').classList.add('hidden'); $('banner-remote-broadcast').style.display = 'none'; }
+            if ($('overlay-remote-broadcast')) { $('overlay-remote-broadcast').classList.add('hidden'); $('overlay-remote-broadcast').style.display = 'none'; }
+          };
+          on('btn-bc-banner-dismiss', 'click', dismissBroadcastLocally);
+          on('btn-bc-overlay-dismiss', 'click', dismissBroadcastLocally);
+
+          // 自由黑板快速推播／撤回
+          on('btn-fb-push-tv', 'click', () => {
+            const cls = getCls();
+            const content = (cls.freeBoard.content || '').trim();
+            if (!content) return toast('請先在自由書寫輸入公告內容', 'warn');
+            const themeMap = { white: 'chalk', yellow: 'amber', pink: 'rose', sky: 'sky' };
+            sendRemoteBroadcast({
+              title: (cls.freeBoard.title || '').trim() || '📢 班級重要公告',
+              content,
+              mode: 'fullscreen',
+              theme: themeMap[cls.freeBoard.chalk] || 'chalk',
+              chime: true,
+              scope: 'current'
+            });
+          });
+          on('btn-fb-recall-tv', 'click', () => recallRemoteBroadcast('current'));
+
+          // 遠端遙控教室電視按鈕
+          on('bc-auto-follow-tv', 'change', (e) => {
+            runtime.autoFollowTv = !!e.target.checked;
+            toast(runtime.autoFollowTv ? '📡 已開啟：切換分頁時自動同步遙控教室電視' : '已關閉自動遙控（改為手動點擊按鈕遙控）');
+          });
+          document.querySelectorAll('.tv-remote-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (!runtime.isTeacher) return;
+              if (btn.dataset.tvMask !== undefined) {
+                const maskOn = btn.dataset.tvMask === '1';
+                sendRemoteTvControl({ mask: maskOn });
+                playSound('pop');
+                toast(maskOn ? '🙈 已遙控教室電視進入黑屏護眼遮罩' : '☀️ 已遙控教室電視解除黑屏遮罩');
+                return;
+              }
+              const tab = btn.dataset.tvTab;
+              const cbSubTab = btn.dataset.tvSub || 'book';
+              const cbProject = btn.dataset.tvProj === '1';
+              sendRemoteTvControl({ tab, cbSubTab, cbProject, mask: false });
+              playSound('pop');
+              toast(`🎛️ 已遙控教室電視切換至：${btn.textContent.trim()}`);
+            });
+          });
+
+          // 複製／開啟教室電視純顯示連結
+          const copyTvLink = () => {
+            updateTabletShareURL();
+            const val = getTvModeUrl();
+            if (val) navigator.clipboard?.writeText(val);
+            toast('📺 已複製「教室電視純顯示模式」專屬連結！');
+          };
+          on('btn-copy-tv-url', 'click', copyTvLink);
+          on('btn-bc-copy-tv-url', 'click', copyTvLink);
+          on('btn-bc-open-tv-tab', 'click', () => {
+            window.open(getTvModeUrl(), '_blank', 'noopener');
+          });
+
+          // 電視模式角落控制按鈕
+          on('btn-tv-fullscreen', 'click', () => {
+            if (!audioCtx) {
+              try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen?.().catch(() => {});
+            } else {
+              document.exitFullscreen?.();
+            }
+            syncWakeLock(false);
+          });
+          on('btn-tv-unlock', 'click', () => {
+            openTabletModal();
+            if ($('btn-role-teacher')) $('btn-role-teacher').click();
+          });
+
           on('btn-close-attendance', 'click', () => { if ($('modal-attendance')) $('modal-attendance').classList.add('hidden'); });
           on('btn-att-done', 'click', () => { if ($('modal-attendance')) $('modal-attendance').classList.add('hidden'); saveState(true); renderAll(); });
           on('btn-att-clear-all', 'click', () => { getCls().absentNos = []; openAttendanceModal(); });
@@ -8187,7 +8876,9 @@
         if (runtime.firebaseDbUrl) {
           connectFirebase(runtime.firebaseDbUrl);
         }
-        if (!runtime.isTeacher && !runtime.studentAuthenticated) {
+        if (runtime.isTvMode) {
+          toast(`📺 已進入「${getCls().name}」教室電視純顯示模式（支援辦公室遠端推播與遙控）`);
+        } else if (!runtime.isTeacher && !runtime.studentAuthenticated) {
           setTimeout(() => {
             openTabletModal();
             toast('🔑 請先選擇座號並輸入專屬密碼登入', 'warn');
