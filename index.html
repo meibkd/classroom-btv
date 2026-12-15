@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v1.5.1</title>
+  <title>班級經營互動大螢幕系統 v2.1 多校行事曆＋任務跑道立體課桌版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -387,25 +387,60 @@
       display: block;
     }
 
-    /* 超大高對比清晰名牌（讓老師遠距一眼看清每位學生名字） */
+    /* 超大高對比清晰名牌（坐桌椅時懸浮於桌面頂緣上方，完整露出立體課桌與桌腳） */
     .cute-nameplate {
       position: relative;
       z-index: 9;
-      margin-top: -12px;
-      width: 98%;
+      margin-top: -10px;
+      width: 96%;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 3px 7px 3px 4px;
-      border-radius: 12px;
+      gap: 4px;
+      padding: 2px 7px 2px 4px;
+      border-radius: 999px;
       background: rgba(255, 255, 255, 0.98);
       color: #0f172a;
-      border: 2.2px solid #234736;
-      box-shadow: 0 4px 11px rgba(0, 0, 0, 0.26);
-      line-height: 1.12;
+      border: 2px solid #234736;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.24);
+      line-height: 1.1;
       flex-shrink: 0;
       overflow: hidden;
+    }
+    .cute-seat-cell.has-desk .cute-svg-holder {
+      height: 100%;
+    }
+    .cute-seat-cell.has-desk .cute-nameplate {
+      position: absolute;
+      left: 50%;
+      bottom: 40%;
+      transform: translateX(-50%);
+      margin-top: 0;
+      width: 92%;
+      max-width: 96%;
+    }
+    /* 任務區動物跑道與跳躍動畫 */
+    @keyframes taskRunnerHop {
+      0%, 100% { transform: translate(-50%, 0px) scale(1); }
+      50% { transform: translate(-50%, -4px) scale(1.08); }
+    }
+    .task-runner-sprite {
+      position: absolute;
+      bottom: 2px;
+      transform: translate(-50%, 0px);
+      transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 5;
+    }
+    .task-runner-sprite.is-moving {
+      animation: taskRunnerHop 1.15s ease-in-out infinite;
+    }
+    @keyframes confettiCardPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .confetti-card-pop {
+      animation: confettiCardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
     .cute-nameplate .stu-name-text {
       font-weight: 900;
@@ -570,7 +605,11 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v1.5.1 雲端同步防呆版</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.1 多校＋動物跑道課桌版</span>
+
+      <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
+        <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
+      </button>
 
       <div class="teacher-only relative flex items-center">
         <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
@@ -1426,6 +1465,29 @@
 
         <!-- 整學期行事曆分頁 -->
         <div id="stab-calendar" class="hidden space-y-4">
+          <div class="bg-indigo-50/85 border-2 border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+            <!-- 多校獨立行事曆選擇列 -->
+            <div class="flex flex-wrap items-center gap-2 pb-2.5 border-b border-indigo-200/80">
+              <span class="text-xs font-black text-indigo-950 shrink-0">🏫 所屬學校：</span>
+              <select id="set-school-select" class="px-2.5 py-1 rounded-xl border border-indigo-300 bg-white font-black text-xs text-indigo-950 cursor-pointer max-w-[160px]"></select>
+              <input id="set-school-id-input" type="text" placeholder="學校代碼(英數)" maxlength="24" class="w-28 px-2 py-1 rounded-xl border border-indigo-300 bg-white font-mono font-bold text-xs" />
+              <input id="set-school-name-input" type="text" placeholder="學校名稱(例：鹿港國小)" class="flex-1 min-w-[120px] px-2.5 py-1 rounded-xl border border-indigo-300 bg-white font-bold text-xs" />
+              <button type="button" id="btn-apply-school-id" class="px-3 py-1 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-black text-xs transition active:scale-95 shrink-0">切換／建立學校</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="set-use-shared-cal" type="checkbox" checked class="accent-indigo-700 w-4 h-4" />
+                <span class="font-black text-sm text-indigo-950">🌐 同步顯示「本校共用行事曆」</span>
+                <span id="set-shared-cal-badge" class="px-2 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-700 font-black text-[11px]">雲端 0 筆</span>
+              </label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btn-cal-publish-shared" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs transition active:scale-95">🚀 發佈為本校共用行事曆</button>
+                <button type="button" id="btn-cal-pull-shared" class="px-2.5 py-1.5 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-900 font-bold text-xs transition">📥 複製本校行事曆至個人</button>
+              </div>
+            </div>
+            <div id="set-shared-cal-info" class="text-[11px] font-bold text-indigo-800/80">不同學校設定不同「學校代碼」即可完全分開維護行事曆與作息鐘聲；取消勾選則只顯示個人行事曆。</div>
+          </div>
+
           <div class="bg-sky-50/75 border border-sky-200 rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1483,6 +1545,18 @@
         </div>
 
         <div id="stab-schedule" class="hidden space-y-3 bg-white border border-[#E8DEC8] rounded-2xl p-4">
+          <div class="bg-indigo-50/85 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="set-use-shared-sched" type="checkbox" checked class="accent-indigo-700 w-4 h-4" />
+              <span id="set-shared-sched-title" class="font-black text-xs md:text-sm text-indigo-950">🌐 同步使用「本校共用作息鐘聲表」</span>
+              <span id="set-shared-sched-badge" class="px-2 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-700 font-black text-[11px]">雲端 0 時段</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-sched-publish-shared" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs transition active:scale-95">🚀 發佈為本校共用</button>
+              <button type="button" id="btn-sched-pull-shared" class="px-2.5 py-1 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-900 font-bold text-xs">📥 載入本校鐘聲</button>
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-sm font-black text-[#234736]">⏰ 學校作息鐘聲表（全校各班共用・支援第八節與自訂時段）</div>
@@ -1677,10 +1751,15 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v1.5.1）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入與 Firebase 跨裝置同步（v2.1）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div class="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-2 text-xs font-black text-sky-950">
+          <span>🏫 目前老師空間：<strong id="login-modal-ws-label" class="text-[#234736]">預設空間 (default)</strong></span>
+          <button type="button" id="btn-login-switch-ws" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-black">切換空間</button>
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <button id="btn-role-teacher" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-center font-black">
             <div class="text-2xl">👩‍🏫</div><div class="text-sm mt-1">老師管理者登入</div>
@@ -1810,6 +1889,92 @@
     </div>
   </div>
 
+
+  <!-- ==================== 視窗 8：多師獨立空間切換／建立／舊資料搬移（方案 A） ==================== -->
+  <div id="modal-workspace" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 md:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
+      <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-lg md:text-xl font-black">🏫 老師獨立空間管理（方案 A 多師共用）</h3>
+        <button id="btn-close-workspace" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll flex-1">
+        <!-- 目前空間卡片 -->
+        <div class="bg-emerald-50/85 border-2 border-emerald-300 rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-emerald-700">目前使用中的老師空間</div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="ws-current-name" class="text-xl font-black text-[#234736]">預設教師空間</span>
+                <code id="ws-current-id" class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-xs font-mono font-black text-emerald-800">default</code>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-ws-copy-bookmark" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-xs transition active:scale-95">🔖 複製本空間專屬書籤</button>
+              <button type="button" id="btn-ws-logout-teacher" class="teacher-only px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-black text-xs transition active:scale-95">🚪 登出老師身分</button>
+            </div>
+          </div>
+          <div id="ws-rename-row" class="teacher-only flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-200">
+            <input id="ws-rename-input" type="text" placeholder="修改顯示稱呼（例如：林老師、陳導師）" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl border border-emerald-300 bg-white font-bold text-xs" />
+            <button type="button" id="btn-ws-save-name" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs">更新稱呼</button>
+          </div>
+          <div class="text-[11px] font-bold text-emerald-900/80">
+            ✨ 每位老師的班級名單、座位、分數、聯絡簿與密碼皆獨立隔離；學生在任務區同時點擊已升級「逐座號原子寫入」，30 台平板同時按也不互蓋！
+          </div>
+        </div>
+
+        <!-- 切換現有老師空間 -->
+        <div class="bg-white border border-[#E8DEC8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-black text-[#234736]">🔄 切換老師空間（點擊直接切換）</div>
+            <div class="flex items-center gap-1.5">
+              <input id="ws-manual-id" type="text" placeholder="輸入代碼直接進入" class="w-32 px-2.5 py-1 rounded-lg border border-slate-300 font-mono text-xs font-bold" />
+              <button type="button" id="btn-ws-manual-go" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-black text-xs">前往</button>
+            </div>
+          </div>
+          <div id="ws-directory-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+
+        <!-- 建立全新老師獨立空間 -->
+        <div class="bg-amber-50/80 border border-amber-300 rounded-2xl p-4 space-y-2.5">
+          <div class="text-sm font-black text-amber-950">➕ 新同事首次使用？建立全新獨立空間</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+            <div>
+              <label class="text-[11px] font-black text-slate-600">老師稱呼（顯示名稱）</label>
+              <input id="ws-new-name" type="text" placeholder="例：王小明老師" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-bold text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-black text-slate-600">專屬英文代碼（限英數）</label>
+              <input id="ws-new-id" type="text" placeholder="例：wang01" maxlength="24" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-black text-slate-600">專屬管理密碼（至少4碼）</label>
+              <input id="ws-new-pass" type="password" placeholder="自訂密碼" maxlength="20" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-black text-slate-600">所屬學校代碼（不同校分開）</label>
+              <input id="ws-new-school" type="text" placeholder="例：lkes（可留空）" maxlength="24" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" id="btn-ws-create" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">🚀 檢查代碼並建立我的獨立空間</button>
+          </div>
+        </div>
+
+        <!-- 舊版資料一鍵搬移 -->
+        <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-black text-sky-950">📦 舊版資料一鍵搬移（從 v1.5 雲端／本機移入目前空間）</div>
+              <div id="ws-legacy-status" class="text-[11px] font-bold text-slate-600 mt-0.5">點擊按鈕立即偵測舊版 smart_classroom_v1 資料並無痛匯入目前老師空間。</div>
+            </div>
+            <button type="button" id="btn-ws-migrate-legacy" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs shadow-xs transition active:scale-95 shrink-0">📦 一鍵搬移舊資料到此空間</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 投影覆蓋層：聯絡簿／自由黑板大字版 ==================== -->
   <div id="overlay-cb-project" class="hidden fixed inset-0 z-50 chalkboard-frame p-5 md:p-8 flex flex-col overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-3 mb-3 shrink-0">
@@ -1849,6 +2014,18 @@
     <div class="fixed bottom-8 text-xs md:text-sm font-bold text-slate-400/80">🙈 遮罩模式中・點擊畫面任意處或按 Esc / B 鍵解除</div>
   </div>
 
+  <!-- ==================== 任務全部完成：灑彩帶慶祝覆蓋層 ==================== -->
+  <div id="overlay-confetti" style="display:none;z-index:9990;" class="hidden fixed inset-0 pointer-events-auto cursor-pointer flex items-center justify-center bg-slate-950/35 backdrop-blur-[2px]">
+    <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="confetti-card-pop relative z-10 bg-white/95 border-4 border-amber-400 rounded-3xl px-8 py-6 md:px-12 md:py-8 shadow-2xl text-center max-w-xl mx-4">
+      <div id="confetti-mascot" class="text-6xl md:text-7xl leading-none mb-2">🎉🐶🏆</div>
+      <div class="text-xs md:text-sm font-black tracking-widest text-amber-600 uppercase">Mission Complete! 100%</div>
+      <h2 id="confetti-title" class="text-2xl md:text-4xl font-black text-[#234736] mt-1">全班任務達成！</h2>
+      <p id="confetti-subtitle" class="text-sm md:text-lg font-bold text-slate-600 mt-2">太棒了！全班同學都完成囉！</p>
+      <div class="mt-4 inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">點擊畫面任意處關閉</div>
+    </div>
+  </div>
+
   <!-- ==================== 提示 Toast ==================== -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2 items-center"></div>
 <!-- ===== 第 2 段結束 ===== -->
@@ -1859,15 +2036,45 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v1.5.1';
-        const STORAGE_KEY = 'smart_classroom_bigscreen_v1';
+        const APP_VERSION = 'v2.1';
+        const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
+        const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
         const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app';
-        const ROLE_KEY = 'smart_classroom_role_v1';
-        const SEAT_KEY = 'smart_classroom_student_seat_v1';
-        const AUTH_PIN_KEY = 'smart_classroom_student_authed_pin_v1';
-        const PASS_KEY = 'smart_classroom_teacher_passcode';
-        const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('smart_classroom_sync_v1') : null;
+
+        function sanitizeTeacherId(raw) {
+          const clean = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+          return (clean.length >= 2 && clean.length <= 24) ? clean : '';
+        }
+        function resolveInitialTeacherId() {
+          const sp = new URLSearchParams(location.search);
+          const fromUrl = sanitizeTeacherId(sp.get('t'));
+          if (fromUrl) {
+            try { localStorage.setItem(ACTIVE_TEACHER_KEY, fromUrl); } catch (_) {}
+            return fromUrl;
+          }
+          try {
+            const fromStorage = sanitizeTeacherId(localStorage.getItem(ACTIVE_TEACHER_KEY));
+            if (fromStorage) return fromStorage;
+          } catch (_) {}
+          return 'default';
+        }
+        let activeTeacherId = resolveInitialTeacherId();
+        const getStorageKey = (tid = activeTeacherId) => `smart_classroom_v2_state_${tid}`;
+        const getRoleKey = (tid = activeTeacherId) => `smart_classroom_v2_role_${tid}`;
+        const getSeatKey = (tid = activeTeacherId) => `smart_classroom_v2_seat_${tid}`;
+        const getAuthPinKey = (tid = activeTeacherId) => `smart_classroom_v2_pin_${tid}`;
+        const getPassKey = (tid = activeTeacherId) => `smart_classroom_v2_pass_${tid}`;
+        let syncChannel = null;
+        function resetBroadcastChannel() {
+          try { if (syncChannel) syncChannel.close(); } catch (_) {}
+          if ('BroadcastChannel' in window) {
+            syncChannel = new BroadcastChannel(`smart_classroom_sync_v2_${activeTeacherId}`);
+            syncChannel.onmessage = (e) => { if (e.data?.type === 'state-updated') handleExternalSync(); };
+          } else {
+            syncChannel = null;
+          }
+        }
 
         // ==================== 工具函式 ====================
         const $ = (id) => document.getElementById(id);
@@ -1956,8 +2163,27 @@
           return '';
         }
         function getCalendarEventsForDate(iso) {
-          const list = Array.isArray(state?.calendarEvents) ? state.calendarEvents : [];
-          return list.filter(ev => ev && ev.date === iso && String(ev.title || '').trim());
+          const personal = Array.isArray(state?.calendarEvents) ? state.calendarEvents : [];
+          const shared = (state?.useSharedCalendar !== false && Array.isArray(runtime?.sharedCalendar)) ? runtime.sharedCalendar : [];
+          const seen = new Set();
+          const merged = [];
+          [...shared, ...personal].forEach(ev => {
+            if (!ev || ev.date !== iso) return;
+            const title = String(ev.title || '').trim();
+            if (!title) return;
+            const key = `${ev.date}|${title}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              merged.push({ ...ev, title });
+            }
+          });
+          return merged;
+        }
+        function getEffectiveSchedule() {
+          if (state?.useSharedSchedule !== false && Array.isArray(runtime?.sharedSchedule) && runtime.sharedSchedule.length) {
+            return runtime.sharedSchedule;
+          }
+          return (Array.isArray(state?.schedule) && state.schedule.length) ? state.schedule : DEFAULT_SCHEDULE;
         }
         const escapeHTML = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
@@ -2216,15 +2442,19 @@
           };
         }
 
-        function createInitialState() {
-          const savedPass = (() => {
-            try { return localStorage.getItem(PASS_KEY) || '8888'; } catch (_) { return '8888'; }
-          })();
+        function createInitialState(tid = activeTeacherId, displayName = '') {
+          const savedPass = safeGetStorage(getPassKey(tid), '') || safeGetStorage('smart_classroom_teacher_passcode', '8888') || '8888';
           const today = todayISO();
           const nextSchool = getNextSchoolDayInfo(today).iso;
           return {
             version: APP_VERSION,
             updatedAt: 0,
+            workspaceId: tid,
+            workspaceName: displayName || (tid === 'default' ? '預設教師空間' : `${tid} 老師空間`),
+            schoolId: 'default',
+            schoolName: '預設學校',
+            useSharedCalendar: true,
+            useSharedSchedule: true,
             teacherPasscode: savedPass,
             schedule: DEFAULT_SCHEDULE.map(p => ({ ...p })),
             calendarEvents: [
@@ -2264,6 +2494,16 @@
           if (!rawClasses.length) return base;
           raw.classes = rawClasses;
           raw.version = APP_VERSION;
+          raw.workspaceId = sanitizeTeacherId(raw.workspaceId) || activeTeacherId;
+          raw.workspaceName = (typeof raw.workspaceName === 'string' && raw.workspaceName.trim())
+            ? raw.workspaceName.trim()
+            : (raw.workspaceId === 'default' ? '預設教師空間' : `${raw.workspaceId} 老師空間`);
+          raw.schoolId = sanitizeTeacherId(raw.schoolId) || 'default';
+          raw.schoolName = (typeof raw.schoolName === 'string' && raw.schoolName.trim())
+            ? raw.schoolName.trim()
+            : (raw.schoolId === 'default' ? '預設學校' : `${raw.schoolId} 學校`);
+          if (typeof raw.useSharedCalendar !== 'boolean') raw.useSharedCalendar = true;
+          if (typeof raw.useSharedSchedule !== 'boolean') raw.useSharedSchedule = true;
           raw.teacherPasscode = (typeof raw.teacherPasscode === 'string' && raw.teacherPasscode.trim())
             ? raw.teacherPasscode.trim()
             : base.teacherPasscode;
@@ -2298,6 +2538,8 @@
               if (!t.id) t.id = 't_' + tIdx;
               if (!t.title) t.title = '任務';
               t.doneNos = toArray(t.doneNos).map(Number).filter(Number.isFinite);
+              t.resetAt = Number.isFinite(Number(t.resetAt)) ? Number(t.resetAt) : 0;
+              if (!t.animal) t.animal = CUTE_ANIMALS[tIdx % CUTE_ANIMALS.length].id;
               if (typeof t.top10Rewarded !== 'boolean') t.top10Rewarded = false;
               if (typeof t.allDoneRewarded !== 'boolean') t.allDoneRewarded = false;
             });
@@ -2369,28 +2611,55 @@
           return raw;
         }
 
-        function loadState() {
+        function loadState(tid = activeTeacherId) {
           let raw = null;
-          try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (_) {}
+          try { raw = JSON.parse(localStorage.getItem(getStorageKey(tid))); } catch (_) {}
+          if (!raw && tid === 'default') {
+            try { raw = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY)); } catch (_) {}
+          }
           return normalizeState(raw);
         }
 
-        let state = loadState();
+        let state = loadState(activeTeacherId);
         const getCls = () => state.classes.find(c => c.id === state.currentClassId) || state.classes[0];
 
-        const savedSeat = parseInt(safeGetStorage(SEAT_KEY, ''), 10);
-        const savedAuthedPin = safeGetStorage(AUTH_PIN_KEY, '');
+        const savedSeat = parseInt(safeGetStorage(getSeatKey(), '') || (activeTeacherId === 'default' ? safeGetStorage('smart_classroom_student_seat_v1', '') : ''), 10);
+        const savedAuthedPin = safeGetStorage(getAuthPinKey(), '') || (activeTeacherId === 'default' ? safeGetStorage('smart_classroom_student_authed_pin_v1', '') : '');
         const initialSeatNo = Number.isFinite(savedSeat) ? savedSeat : (getCls().students[0]?.no || 1);
         const initialStuObj = getCls().students.find(s => s.no === initialSeatNo);
         const initialSeatAuthed = !!(initialStuObj && savedAuthedPin && savedAuthedPin === String(initialStuObj.pin));
+        const initialIsTeacher = (safeGetStorage(getRoleKey(), '') === 'teacher')
+          || (activeTeacherId === 'default' && safeGetStorage('smart_classroom_role_v1', '') === 'teacher');
 
         const runtime = {
-          isTeacher: safeGetStorage(ROLE_KEY, '') === 'teacher',
+          teacherId: activeTeacherId,
+          isTeacher: initialIsTeacher,
           studentSeatNo: initialSeatNo,
           studentAuthenticated: initialSeatAuthed,
-          teacherPasscode: state.teacherPasscode || safeGetStorage(PASS_KEY, '8888') || '8888',
+          teacherPasscode: state.teacherPasscode || safeGetStorage(getPassKey(), '8888') || '8888',
           firebaseDbUrl: resolveFirebaseUrl(),
+          firebaseDb: null,
           firebaseRef: null,
+          liveTasksRef: null,
+          liveProfilesRef: null,
+          liveGroupIconsRef: null,
+          sharedCalRef: null,
+          sharedSchedRef: null,
+          schoolsIndexRef: null,
+          indexRef: null,
+          attachedSchoolId: '',
+          liveTasks: {},
+          liveProfiles: {},
+          liveGroupIcons: {},
+          sharedCalendar: [],
+          sharedCalendarMeta: '',
+          sharedSchedule: [],
+          schoolsDirectory: {},
+          teachersDirectory: {},
+          taskPrevPct: {},
+          celebratedTaskKeys: new Set(),
+          confettiRaf: null,
+          confettiTimer: null,
           isReceivingRemote: false,
           clockMode: 'clock',
           timerRemainSec: 300,
@@ -2427,12 +2696,12 @@
         function syncPasscodesFromState() {
           if (state.teacherPasscode && typeof state.teacherPasscode === 'string') {
             runtime.teacherPasscode = state.teacherPasscode.trim();
-            try { localStorage.setItem(PASS_KEY, runtime.teacherPasscode); } catch (_) {}
+            safeSetStorage(getPassKey(), runtime.teacherPasscode);
           } else {
             state.teacherPasscode = runtime.teacherPasscode || '8888';
           }
           const curStu = getCls().students.find(s => s.no === runtime.studentSeatNo);
-          const curPin = safeGetStorage(AUTH_PIN_KEY, '');
+          const curPin = safeGetStorage(getAuthPinKey(), '') || (activeTeacherId === 'default' ? safeGetStorage('smart_classroom_student_authed_pin_v1', '') : '');
           runtime.studentAuthenticated = !!(curStu && curPin && curPin === String(curStu.pin));
         }
 
@@ -2467,11 +2736,332 @@
           return runtime.isTeacher || (runtime.studentAuthenticated && runtime.studentSeatNo === seatNo);
         }
 
-        // ==================== Firebase Realtime Database 跨裝置即時同步 ====================
+        // ==================== Firebase Realtime Database 多師獨立空間＋原子防互蓋同步 ====================
+        function applyLiveOverlaysToState() {
+          if (!state || !Array.isArray(state.classes)) return;
+          state.classes.forEach(cls => {
+            // 1. 合併各座號獨立檔案（頭像相片／動物／學生密碼）
+            const profMap = runtime.liveProfiles && runtime.liveProfiles[cls.id];
+            if (profMap && typeof profMap === 'object') {
+              cls.students.forEach(stu => {
+                const rec = profMap[String(stu.no)];
+                if (!rec || typeof rec !== 'object') return;
+                const recTs = Number(rec.updatedAt || 0);
+                const stuTs = Number(stu.profileUpdatedAt || 0);
+                if (recTs >= stuTs) {
+                  if (typeof rec.photoData === 'string') stu.photoData = rec.photoData;
+                  if (typeof rec.animal === 'string' && rec.animal) stu.animal = rec.animal;
+                  if (typeof rec.pin === 'string' && rec.pin.trim()) stu.pin = rec.pin.trim();
+                }
+              });
+            }
+
+            // 2. 合併任務區各座號原子點擊紀錄（依伺服器時間排序，30台平板同時按絕不互蓋）
+            const clsTaskMap = runtime.liveTasks && runtime.liveTasks[cls.id];
+            if (clsTaskMap && typeof clsTaskMap === 'object') {
+              const absentSet = new Set(cls.absentNos || []);
+              const activeStudents = cls.students.filter(s => !absentSet.has(s.no));
+              cls.tasks.forEach(t => {
+                const tMap = clsTaskMap[t.id];
+                if (!tMap || typeof tMap !== 'object') return;
+                const resetAt = Number(t.resetAt || 0);
+                const doneTimes = new Map();
+                // 保留原本 state 中的已完成座號做為底層（時間戳設為極小順序值）
+                (t.doneNos || []).forEach((no, idx) => {
+                  doneTimes.set(Number(no), idx + 1);
+                });
+                Object.entries(tMap).forEach(([k, rec]) => {
+                  const seatNo = Number(k);
+                  if (!Number.isFinite(seatNo) || !rec || typeof rec !== 'object') return;
+                  const ts = Number(rec.ts || 0);
+                  if (ts < resetAt) return;
+                  if (rec.done === false) {
+                    doneTimes.delete(seatNo);
+                  } else if (rec.done === true) {
+                    doneTimes.set(seatNo, ts || Date.now());
+                  }
+                });
+                t.doneNos = Array.from(doneTimes.entries())
+                  .sort((a, b) => a[1] - b[1])
+                  .map(([no]) => no);
+
+                // 僅由老師端檢查並發放全班完成扭蛋幣，避免多台學生平板重複發幣
+                if (runtime.isTeacher && !t.allDoneRewarded && activeStudents.length > 0) {
+                  const activeDone = t.doneNos.filter(n => !absentSet.has(n));
+                  if (activeDone.length >= activeStudents.length) {
+                    t.allDoneRewarded = true;
+                    cls.gacha.coins++;
+                    playSound('chime');
+                    toast(`🎉 「${t.title}」全班實到同學皆完成！獲得 1 枚扭蛋幣！`);
+                    setTimeout(() => saveState(true), 80);
+                  }
+                }
+              });
+            }
+
+            // 3. 合併小組代表動物／圖片原子更新
+            const grpMap = runtime.liveGroupIcons && runtime.liveGroupIcons[cls.id];
+            if (grpMap && typeof grpMap === 'object' && cls.groupRace && Array.isArray(cls.groupRace.groups)) {
+              cls.groupRace.groups.forEach(g => {
+                const rec = grpMap[g.id];
+                if (!rec || typeof rec !== 'object') return;
+                if (typeof rec.animal === 'string' && rec.animal) g.animal = rec.animal;
+                if (typeof rec.iconData === 'string') g.iconData = rec.iconData;
+              });
+            }
+          });
+        }
+
+        function writeAtomicTaskToggle(clsId, taskId, seatNo, isDone) {
+          if (runtime.firebaseDb) {
+            const path = `teachers/${runtime.teacherId}/live_tasks/${clsId}/${taskId}/${seatNo}`;
+            const payload = {
+              done: !!isDone,
+              ts: firebase.database.ServerValue.TIMESTAMP
+            };
+            runtime.firebaseDb.ref(path).set(payload).catch(err => console.error('Atomic task write failed:', err));
+          }
+          // 同時更新本地快取（供離線／單機使用）
+          if (!runtime.liveTasks[clsId]) runtime.liveTasks[clsId] = {};
+          if (!runtime.liveTasks[clsId][taskId]) runtime.liveTasks[clsId][taskId] = {};
+          runtime.liveTasks[clsId][taskId][String(seatNo)] = { done: !!isDone, ts: Date.now() };
+          safeSetStorage(getStorageKey(), JSON.stringify(state));
+        }
+
+        function clearAtomicTask(clsId, taskId) {
+          if (runtime.firebaseDb) {
+            runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/live_tasks/${clsId}/${taskId}`).remove().catch(() => {});
+          }
+          if (runtime.liveTasks[clsId]) delete runtime.liveTasks[clsId][taskId];
+        }
+
+        function writeAtomicStudentProfile(clsId, seatNo, fields) {
+          const nowTs = Date.now();
+          const patch = Object.assign({}, fields, { updatedAt: nowTs });
+          if (runtime.firebaseDb) {
+            runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/live_profiles/${clsId}/${seatNo}`).update(patch).catch(err => console.error('Profile write failed:', err));
+          }
+          if (!runtime.liveProfiles[clsId]) runtime.liveProfiles[clsId] = {};
+          runtime.liveProfiles[clsId][String(seatNo)] = Object.assign({}, runtime.liveProfiles[clsId][String(seatNo)] || {}, patch);
+          safeSetStorage(getStorageKey(), JSON.stringify(state));
+        }
+
+        function writeAtomicGroupIcon(clsId, groupId, fields) {
+          const patch = Object.assign({}, fields, { updatedAt: Date.now() });
+          if (runtime.firebaseDb) {
+            runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/live_group_icons/${clsId}/${groupId}`).update(patch).catch(() => {});
+          }
+          if (!runtime.liveGroupIcons[clsId]) runtime.liveGroupIcons[clsId] = {};
+          runtime.liveGroupIcons[clsId][groupId] = Object.assign({}, runtime.liveGroupIcons[clsId][groupId] || {}, patch);
+          safeSetStorage(getStorageKey(), JSON.stringify(state));
+        }
+
+        function registerTeacherDirectoryEntry(tid, name) {
+          if (!runtime.firebaseDb || !tid) return;
+          runtime.firebaseDb.ref(`teachers_index/${tid}`).update({
+            name: name || tid,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+
+        function detachWorkspaceListeners() {
+          ['firebaseRef', 'liveTasksRef', 'liveProfilesRef', 'liveGroupIconsRef'].forEach(k => {
+            try { if (runtime[k]) runtime[k].off(); } catch (_) {}
+            runtime[k] = null;
+          });
+          runtime.liveTasks = {};
+          runtime.liveProfiles = {};
+          runtime.liveGroupIcons = {};
+        }
+
+        function attachWorkspaceListeners() {
+          if (!runtime.firebaseDb) return;
+          detachWorkspaceListeners();
+          const db = runtime.firebaseDb;
+          const tid = runtime.teacherId;
+
+          const stateRef = db.ref(`teachers/${tid}/state`);
+          const tasksRef = db.ref(`teachers/${tid}/live_tasks`);
+          const profilesRef = db.ref(`teachers/${tid}/live_profiles`);
+          const groupIconsRef = db.ref(`teachers/${tid}/live_group_icons`);
+
+          runtime.firebaseRef = stateRef;
+          runtime.liveTasksRef = tasksRef;
+          runtime.liveProfilesRef = profilesRef;
+          runtime.liveGroupIconsRef = groupIconsRef;
+
+          let firstSnapshotHandled = false;
+          stateRef.on('value', (snap) => {
+            try {
+              const remote = snap.val();
+              const isFirst = !firstSnapshotHandled;
+              firstSnapshotHandled = true;
+
+              const remoteClasses = remote ? toArray(remote.classes) : [];
+              if (!remote || !remoteClasses.length) {
+                if (isFirst && (runtime.isTeacher || (state.updatedAt || 0) > 0)) {
+                  saveState(true);
+                  registerTeacherDirectoryEntry(tid, state.workspaceName);
+                }
+                return;
+              }
+
+              const remoteTs = Number(remote.updatedAt || 0);
+              const localTs = Number(state.updatedAt || 0);
+              if (remoteTs > localTs) {
+                runtime.isReceivingRemote = true;
+                const keepLocalTab = !runtime.isTeacher ? state.ui.activeTab : null;
+                state = normalizeState(remote);
+                state.workspaceId = tid;
+                if (keepLocalTab && ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups'].includes(keepLocalTab)) {
+                  state.ui.activeTab = keepLocalTab;
+                }
+                if (state.schoolId && state.schoolId !== runtime.attachedSchoolId) {
+                  attachSchoolSharedListeners(state.schoolId);
+                }
+                applyLiveOverlaysToState();
+                syncPasscodesFromState();
+                safeSetStorage(getStorageKey(), JSON.stringify(state));
+                renderAll();
+                runtime.isReceivingRemote = false;
+                if (isFirst) toast(`☁️ 已同步「${state.workspaceName}」最新雲端資料`);
+              } else if (isFirst && localTs > remoteTs && runtime.isTeacher) {
+                saveState(true);
+                registerTeacherDirectoryEntry(tid, state.workspaceName);
+              }
+            } catch (snapErr) {
+              runtime.isReceivingRemote = false;
+              console.error('Firebase sync snapshot error:', snapErr);
+            }
+          }, (listenErr) => {
+            console.error('Firebase listener error:', listenErr);
+            updateFirebaseStatusUI(false);
+          });
+
+          // 監聽任務區原子點擊（30 台平板併發不互蓋）
+          tasksRef.on('value', (snap) => {
+            try {
+              runtime.liveTasks = snap.val() || {};
+              applyLiveOverlaysToState();
+              safeSetStorage(getStorageKey(), JSON.stringify(state));
+              renderTasks();
+            } catch (err) { console.error('live_tasks error:', err); }
+          });
+
+          // 監聽學生頭像／相片／密碼原子更新
+          profilesRef.on('value', (snap) => {
+            try {
+              runtime.liveProfiles = snap.val() || {};
+              applyLiveOverlaysToState();
+              syncPasscodesFromState();
+              safeSetStorage(getStorageKey(), JSON.stringify(state));
+              renderPoints();
+              renderSeats();
+              renderHeader();
+            } catch (err) { console.error('live_profiles error:', err); }
+          });
+
+          // 監聽小組代表物原子更新
+          groupIconsRef.on('value', (snap) => {
+            try {
+              runtime.liveGroupIcons = snap.val() || {};
+              applyLiveOverlaysToState();
+              renderGroupRace();
+              renderSeats();
+            } catch (err) { console.error('live_group_icons error:', err); }
+          });
+        }
+
+        function attachSchoolSharedListeners(forceSchoolId) {
+          if (!runtime.firebaseDb) return;
+          const db = runtime.firebaseDb;
+          const sid = sanitizeTeacherId(forceSchoolId || state?.schoolId) || 'default';
+          runtime.attachedSchoolId = sid;
+
+          try { if (runtime.sharedCalRef) runtime.sharedCalRef.off(); } catch (_) {}
+          try { if (runtime.sharedSchedRef) runtime.sharedSchedRef.off(); } catch (_) {}
+
+          runtime.sharedCalRef = db.ref(`schools/${sid}/calendar`);
+          runtime.sharedCalRef.on('value', (snap) => {
+            try {
+              const val = snap.val();
+              if (!val && sid === 'default') {
+                // 相容舊版單校共用節點
+                db.ref('school_shared/calendar').once('value').then(oldSnap => {
+                  const ov = oldSnap.val();
+                  if (ov && runtime.attachedSchoolId === 'default') {
+                    runtime.sharedCalendar = toArray(ov.events).filter(e => e && e.date && String(e.title || '').trim());
+                    runtime.sharedCalendarMeta = ov.updatedBy ? `最近由「${ov.updatedBy}」更新` : '';
+                    renderClockTimer(); renderContact(); renderClassroomLandmarks(getCls()); updateSharedControlsUI();
+                  }
+                }).catch(() => {});
+                return;
+              }
+              runtime.sharedCalendar = val ? toArray(val.events).filter(e => e && e.date && String(e.title || '').trim()) : [];
+              runtime.sharedCalendarMeta = (val && val.updatedBy) ? `最近由「${val.updatedBy}」更新` : '';
+              renderClockTimer();
+              renderContact();
+              renderClassroomLandmarks(getCls());
+              updateSharedControlsUI();
+            } catch (err) { console.error('shared calendar error:', err); }
+          });
+
+          runtime.sharedSchedRef = db.ref(`schools/${sid}/schedule`);
+          runtime.sharedSchedRef.on('value', (snap) => {
+            try {
+              const val = snap.val();
+              if (!val && sid === 'default') {
+                db.ref('school_shared/schedule').once('value').then(oldSnap => {
+                  const ov = oldSnap.val();
+                  if (ov && runtime.attachedSchoolId === 'default') {
+                    runtime.sharedSchedule = toArray(ov.schedule).filter(p => p && p.name && p.s && p.e);
+                    tickClock(); updateSharedControlsUI();
+                  }
+                }).catch(() => {});
+                return;
+              }
+              runtime.sharedSchedule = val ? toArray(val.schedule).filter(p => p && p.name && p.s && p.e) : [];
+              tickClock();
+              updateSharedControlsUI();
+            } catch (err) { console.error('shared schedule error:', err); }
+          });
+
+          if (!runtime.schoolsIndexRef) {
+            runtime.schoolsIndexRef = db.ref('schools_index');
+            runtime.schoolsIndexRef.on('value', (snap) => {
+              try {
+                runtime.schoolsDirectory = snap.val() || {};
+                updateSharedControlsUI();
+              } catch (err) { console.error('schools_index error:', err); }
+            });
+          }
+
+          if (!runtime.indexRef) {
+            runtime.indexRef = db.ref('teachers_index');
+            runtime.indexRef.on('value', (snap) => {
+              try {
+                runtime.teachersDirectory = snap.val() || {};
+                if ($('modal-workspace') && !$('modal-workspace').classList.contains('hidden')) {
+                  renderWorkspaceModal();
+                }
+              } catch (err) { console.error('teachers_index error:', err); }
+            });
+          }
+        }
+
+        function registerSchoolDirectoryEntry(sid, name) {
+          if (!runtime.firebaseDb || !sid) return;
+          runtime.firebaseDb.ref(`schools_index/${sid}`).update({
+            name: name || sid,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+
         function connectFirebase(dbUrl) {
           const cleanUrl = normalizeFirebaseUrl(dbUrl);
           if (!cleanUrl) {
-            runtime.firebaseRef = null;
+            detachWorkspaceListeners();
+            runtime.firebaseDb = null;
             updateFirebaseStatusUI(false);
             return;
           }
@@ -2480,6 +3070,11 @@
             updateFirebaseStatusUI(false);
             return;
           }
+          detachWorkspaceListeners();
+          try { if (runtime.schoolsIndexRef) runtime.schoolsIndexRef.off(); } catch (_) {}
+          try { if (runtime.indexRef) runtime.indexRef.off(); } catch (_) {}
+          runtime.schoolsIndexRef = null;
+          runtime.indexRef = null;
           const cleanup = (firebase.apps && firebase.apps.length)
             ? Promise.all(firebase.apps.map(app => app.delete().catch(() => {})))
             : Promise.resolve();
@@ -2487,50 +3082,9 @@
             try {
               const app = firebase.initializeApp({ databaseURL: cleanUrl });
               const db = firebase.database(app);
-              const ref = db.ref('smart_classroom_v1');
-              runtime.firebaseRef = ref;
-
-              let firstSnapshotHandled = false;
-              ref.on('value', (snap) => {
-                try {
-                  const remote = snap.val();
-                  const isFirst = !firstSnapshotHandled;
-                  firstSnapshotHandled = true;
-
-                  const remoteClasses = remote ? toArray(remote.classes) : [];
-                  if (!remote || !remoteClasses.length) {
-                    if (isFirst && (runtime.isTeacher || (state.updatedAt || 0) > 0)) {
-                      saveState(true);
-                    }
-                    return;
-                  }
-
-                  const remoteTs = Number(remote.updatedAt || 0);
-                  const localTs = Number(state.updatedAt || 0);
-                  if (remoteTs > localTs) {
-                    runtime.isReceivingRemote = true;
-                    const keepLocalTab = !runtime.isTeacher ? state.ui.activeTab : null;
-                    state = normalizeState(remote);
-                    if (keepLocalTab && ['clock', 'tasks', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups'].includes(keepLocalTab)) {
-                      state.ui.activeTab = keepLocalTab;
-                    }
-                    syncPasscodesFromState();
-                    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
-                    renderAll();
-                    runtime.isReceivingRemote = false;
-                    if (isFirst) toast('☁️ 已從雲端同步最新班級資料與密碼');
-                  } else if (isFirst && localTs > remoteTs && runtime.isTeacher) {
-                    ref.set(state).catch(() => {});
-                  }
-                } catch (snapErr) {
-                  runtime.isReceivingRemote = false;
-                  console.error('Firebase sync snapshot error:', snapErr);
-                }
-              }, (listenErr) => {
-                console.error('Firebase listener error:', listenErr);
-                updateFirebaseStatusUI(false);
-              });
-
+              runtime.firebaseDb = db;
+              attachSchoolSharedListeners();
+              attachWorkspaceListeners();
               updateFirebaseStatusUI(true);
             } catch (err) {
               console.error('Firebase init error:', err);
@@ -2538,6 +3092,68 @@
               toast('Firebase 網址連線失敗，請檢查格式', 'error');
             }
           });
+        }
+
+        function switchWorkspace(targetTid, options = {}) {
+          const cleanTid = sanitizeTeacherId(targetTid);
+          if (!cleanTid) return toast('空間代碼需為 2～24 碼英數字、底線或連字號', 'warn');
+          stopPomodoro();
+          if (runtime.timerInterval) { clearInterval(runtime.timerInterval); runtime.timerRunning = false; }
+
+          activeTeacherId = cleanTid;
+          runtime.teacherId = cleanTid;
+          safeSetStorage(ACTIVE_TEACHER_KEY, cleanTid);
+          resetBroadcastChannel();
+
+          if (options.initialState) {
+            state = normalizeState(options.initialState);
+            state.workspaceId = cleanTid;
+            safeSetStorage(getStorageKey(cleanTid), JSON.stringify(state));
+          } else {
+            state = loadState(cleanTid);
+            state.workspaceId = cleanTid;
+            const dirMeta = runtime.teachersDirectory && runtime.teachersDirectory[cleanTid];
+            if (dirMeta && dirMeta.name && state.updatedAt === 0) {
+              state.workspaceName = dirMeta.name;
+            }
+          }
+
+          if (typeof options.asTeacher === 'boolean') {
+            runtime.isTeacher = options.asTeacher;
+            safeSetStorage(getRoleKey(cleanTid), options.asTeacher ? 'teacher' : 'student');
+          } else {
+            // 切換至其他老師空間時，預設先退回檢視／登入狀態以保護原老師權限
+            runtime.isTeacher = false;
+            safeSetStorage(getRoleKey(cleanTid), 'student');
+          }
+
+          const sSeat = parseInt(safeGetStorage(getSeatKey(cleanTid), ''), 10);
+          runtime.studentSeatNo = Number.isFinite(sSeat) ? sSeat : (getCls().students[0]?.no || 1);
+          runtime.seatSelected.clear();
+          runtime.zoomHwId = null;
+          runtime.pomoRemainSec = (getCls().pomodoro.presetMins || 25) * 60;
+          syncPasscodesFromState();
+
+          // 更新網址列參數（不重整頁面），方便老師直接加書籤
+          try {
+            const url = new URL(location.href);
+            url.searchParams.set('t', cleanTid);
+            if (runtime.isTeacher) url.searchParams.delete('mode');
+            history.replaceState(null, '', url.toString());
+          } catch (_) {}
+
+          if (runtime.firebaseDb) {
+            attachSchoolSharedListeners(state.schoolId);
+            attachWorkspaceListeners();
+            if (options.pushImmediately) {
+              saveState(true);
+              registerTeacherDirectoryEntry(cleanTid, state.workspaceName);
+              registerSchoolDirectoryEntry(state.schoolId, state.schoolName);
+            }
+          }
+          renderAll();
+          switchTab(runtime.isTeacher ? (state.ui.activeTab || 'clock') : 'clock', true);
+          toast(`🏫 已切換至「${state.workspaceName} (${cleanTid})」`);
         }
 
         function updateFirebaseStatusUI(connected) {
@@ -2549,38 +3165,185 @@
               : 'w-2 h-2 rounded-full bg-slate-500 ml-0.5';
           }
           if (badge) {
-            badge.textContent = connected ? '🔥 Firebase 跨裝置即時同步中' : '本機同步（貼上 Firebase 網址可跨裝置）';
+            badge.textContent = connected
+              ? `🔥 已連線空間：${runtime.teacherId}（原子防互蓋）`
+              : '本機同步（貼上 Firebase 網址可跨裝置）';
           }
+        }
+
+        function buildLeanStateForCloud() {
+          // 若學生相片已存入 live_profiles，上傳主 state 時不重複夾帶 base64 大圖，節省 90% 以上流量
+          const clone = JSON.parse(JSON.stringify(state));
+          clone.classes.forEach(cls => {
+            const profMap = runtime.liveProfiles && runtime.liveProfiles[cls.id];
+            if (profMap) {
+              cls.students.forEach(s => {
+                if (s.photoData && profMap[String(s.no)] && profMap[String(s.no)].photoData) {
+                  s.photoData = '';
+                }
+              });
+            }
+          });
+          return clone;
         }
 
         function saveState(broadcast = true) {
           if (runtime.isReceivingRemote) return;
           state.version = APP_VERSION;
+          state.workspaceId = runtime.teacherId;
           state.teacherPasscode = runtime.teacherPasscode || state.teacherPasscode || '8888';
           state.updatedAt = Date.now();
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          safeSetStorage(getStorageKey(), JSON.stringify(state));
           if (broadcast) {
             if (syncChannel) syncChannel.postMessage({ type: 'state-updated', updatedAt: state.updatedAt });
             if (runtime.firebaseRef) {
-              runtime.firebaseRef.set(state).catch(() => {});
+              const payload = buildLeanStateForCloud();
+              runtime.firebaseRef.set(payload).catch(err => console.error('Firebase set error:', err));
+              registerTeacherDirectoryEntry(runtime.teacherId, state.workspaceName);
             }
           }
         }
 
         function handleExternalSync() {
-          const next = loadState();
+          const next = loadState(activeTeacherId);
           const keepLocalTab = !runtime.isTeacher ? state.ui.activeTab : null;
           state = next;
           if (keepLocalTab) state.ui.activeTab = keepLocalTab;
+          applyLiveOverlaysToState();
           syncPasscodesFromState();
           renderAll();
         }
-        if (syncChannel) {
-          syncChannel.onmessage = (e) => { if (e.data?.type === 'state-updated') handleExternalSync(); };
-        }
+        resetBroadcastChannel();
         window.addEventListener('storage', (e) => {
-          if (e.key === STORAGE_KEY) handleExternalSync();
+          if (e.key === getStorageKey()) handleExternalSync();
         });
+
+        function updateSharedControlsUI() {
+          const curSid = sanitizeTeacherId(state.schoolId) || 'default';
+          const curSname = state.schoolName || (curSid === 'default' ? '預設學校' : curSid);
+          const sel = $('set-school-select');
+          if (sel) {
+            const entries = Object.entries(runtime.schoolsDirectory || {});
+            if (!entries.some(([id]) => id === curSid)) {
+              entries.unshift([curSid, { name: curSname }]);
+            }
+            entries.sort((a, b) => a[0].localeCompare(b[0]));
+            sel.innerHTML = entries.map(([id, meta]) => {
+              const nm = (meta && meta.name) ? meta.name : id;
+              return `<option value="${escapeHTML(id)}">${escapeHTML(nm)} (${escapeHTML(id)})</option>`;
+            }).join('');
+            sel.value = curSid;
+          }
+          if ($('set-school-id-input') && document.activeElement !== $('set-school-id-input')) {
+            $('set-school-id-input').value = curSid;
+          }
+          if ($('set-school-name-input') && document.activeElement !== $('set-school-name-input')) {
+            $('set-school-name-input').value = curSname;
+          }
+          if ($('set-use-shared-cal')) $('set-use-shared-cal').checked = state.useSharedCalendar !== false;
+          if ($('set-shared-cal-badge')) $('set-shared-cal-badge').textContent = `${curSname} 雲端 ${runtime.sharedCalendar.length} 筆`;
+          if ($('set-shared-cal-info')) {
+            $('set-shared-cal-info').textContent = runtime.sharedCalendarMeta
+              ? `目前連結學校「${curSname} (${curSid})」・${runtime.sharedCalendarMeta}。不同學校填不同代碼即可完全獨立！`
+              : `目前連結學校「${curSname} (${curSid})」。不同學校設定不同學校代碼即可完全分開維護行事曆！`;
+          }
+          if ($('set-use-shared-sched')) $('set-use-shared-sched').checked = state.useSharedSchedule !== false;
+          if ($('set-shared-sched-title')) $('set-shared-sched-title').textContent = `🌐 同步使用「${curSname}」共用作息鐘聲表`;
+          if ($('set-shared-sched-badge')) $('set-shared-sched-badge').textContent = `雲端 ${runtime.sharedSchedule.length} 時段`;
+        }
+
+        function renderWorkspaceModal() {
+          if ($('ws-current-name')) $('ws-current-name').textContent = state.workspaceName || runtime.teacherId;
+          if ($('ws-current-id')) $('ws-current-id').textContent = runtime.teacherId;
+          if ($('ws-rename-input') && document.activeElement !== $('ws-rename-input')) {
+            $('ws-rename-input').value = state.workspaceName || '';
+          }
+
+          const dirList = $('ws-directory-list');
+          if (dirList) {
+            const entries = Object.entries(runtime.teachersDirectory || {});
+            if (!entries.some(([id]) => id === runtime.teacherId)) {
+              entries.unshift([runtime.teacherId, { name: state.workspaceName || runtime.teacherId }]);
+            }
+            entries.sort((a, b) => a[0].localeCompare(b[0]));
+            dirList.innerHTML = entries.map(([tid, meta]) => {
+              const isCur = tid === runtime.teacherId;
+              const nm = (meta && meta.name) ? meta.name : tid;
+              return `
+                <button type="button" data-tid="${escapeHTML(tid)}" class="ws-pick-btn p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 ${
+                  isCur ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200' : 'border-slate-200 bg-slate-50 hover:border-sky-400 hover:bg-sky-50'
+                }">
+                  <div class="min-w-0">
+                    <div class="font-black text-sm text-[#234736] truncate">${escapeHTML(nm)}</div>
+                    <div class="text-[11px] font-mono font-bold text-slate-500">代碼：${escapeHTML(tid)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isCur ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">
+                    ${isCur ? '目前空間' : '切換 →'}
+                  </span>
+                </button>`;
+            }).join('');
+          }
+        }
+
+        function openWorkspaceModal() {
+          renderWorkspaceModal();
+          if ($('modal-workspace')) $('modal-workspace').classList.remove('hidden');
+        }
+
+        async function migrateLegacyDataToCurrentWorkspace() {
+          if (!runtime.isTeacher) {
+            return toast('請先以目前空間的老師管理者身分登入後再執行搬移！', 'warn');
+          }
+          let cloudLegacy = null;
+          let localLegacy = null;
+          try { localLegacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY)); } catch (_) {}
+          if (runtime.firebaseDb) {
+            try {
+              const snap = await runtime.firebaseDb.ref('smart_classroom_v1').once('value');
+              cloudLegacy = snap.val();
+            } catch (err) { console.error('Read legacy firebase error:', err); }
+          }
+          const cloudClasses = cloudLegacy ? toArray(cloudLegacy.classes) : [];
+          const localClasses = localLegacy ? toArray(localLegacy.classes) : [];
+          if (!cloudClasses.length && !localClasses.length) {
+            return toast('未偵測到舊版（v1.5）雲端或本機資料', 'warn');
+          }
+          const useCloud = cloudClasses.length && (!localClasses.length || Number(cloudLegacy.updatedAt || 0) >= Number(localLegacy.updatedAt || 0));
+          const chosen = useCloud ? cloudLegacy : localLegacy;
+          const chosenSource = useCloud ? 'Firebase 舊版雲端 (smart_classroom_v1)' : '本機瀏覽器舊版資料';
+          const clsNames = toArray(chosen.classes).map(c => c.name || '班級').join('、');
+
+          if (!confirm(`偵測到 ${chosenSource}：\n共 ${toArray(chosen.classes).length} 個班級（${clsNames}）。\n\n確定要將這些資料完整搬移至目前老師空間「${state.workspaceName} (${runtime.teacherId})」嗎？\n（會保留您目前的空間稱呼與管理密碼）`)) {
+            return;
+          }
+          const keepName = state.workspaceName;
+          const keepPass = runtime.teacherPasscode || state.teacherPasscode;
+          const keepSharedCal = state.useSharedCalendar;
+          const keepSharedSched = state.useSharedSchedule;
+
+          state = normalizeState(chosen);
+          state.workspaceId = runtime.teacherId;
+          state.workspaceName = keepName;
+          state.teacherPasscode = keepPass;
+          state.useSharedCalendar = keepSharedCal;
+          state.useSharedSchedule = keepSharedSched;
+
+          // 將既有學生相片一併備份至原子節點 live_profiles，避免未來重複上傳耗流量
+          state.classes.forEach(cls => {
+            cls.students.forEach(s => {
+              if (s.photoData) {
+                writeAtomicStudentProfile(cls.id, s.no, { animal: s.animal, photoData: s.photoData, pin: s.pin });
+              }
+            });
+          });
+
+          saveState(true);
+          renderAll();
+          if ($('ws-legacy-status')) {
+            $('ws-legacy-status').textContent = `✅ 已於剛剛從「${chosenSource}」搬移 ${state.classes.length} 個班級至此空間！`;
+          }
+          toast(`🎉 舊版資料已成功搬移至「${state.workspaceName}」！`);
+        }
 
         function applyURLParams() {
           const sp = new URLSearchParams(location.search);
@@ -2595,13 +3358,13 @@
           }
           if (sp.get('mode') === 'student') {
             runtime.isTeacher = false;
-            safeSetStorage(ROLE_KEY, 'student');
+            safeSetStorage(getRoleKey(), 'student');
             const seatNum = parseInt(sp.get('seat'), 10);
             if (Number.isFinite(seatNum)) {
               runtime.studentSeatNo = seatNum;
-              safeSetStorage(SEAT_KEY, String(seatNum));
+              safeSetStorage(getSeatKey(), String(seatNum));
               const stu = getCls().students.find(s => s.no === seatNum);
-              const savedPin = safeGetStorage(AUTH_PIN_KEY, '');
+              const savedPin = safeGetStorage(getAuthPinKey(), '');
               runtime.studentAuthenticated = !!(stu && savedPin && savedPin === String(stu.pin));
             }
           }
@@ -2624,6 +3387,8 @@
             sel.innerHTML = state.classes.map(c => `<option value="${c.id}" class="text-slate-900">${escapeHTML(c.name)}</option>`).join('');
             sel.value = cls.id;
           }
+
+          if ($('header-workspace-name')) $('header-workspace-name').textContent = state.workspaceName || runtime.teacherId;
 
           const stuBadge = $('student-class-badge');
           if (stuBadge) {
@@ -2713,7 +3478,7 @@
           if ($('header-date-time')) $('header-date-time').textContent = `${now.getMonth() + 1}/${now.getDate()} ${hm}`;
 
           const curMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-          const scheduleList = Array.isArray(state.schedule) && state.schedule.length ? state.schedule : DEFAULT_SCHEDULE;
+          const scheduleList = getEffectiveSchedule();
           const slot = scheduleList.find(p => curMin >= hmToMin(p.s) && curMin < hmToMin(p.e));
           const barEl = $('period-progress-bar');
           const rightEl = $('progress-right-label');
@@ -2790,7 +3555,100 @@
           }
         }
 
-        // ==================== 模組 2：任務完成區（比例自適應・不變形） ====================
+        // ==================== 任務完成 100% 灑彩帶慶祝引擎 ====================
+        function stopConfettiCelebration() {
+          if (runtime.confettiRaf) { cancelAnimationFrame(runtime.confettiRaf); runtime.confettiRaf = null; }
+          if (runtime.confettiTimer) { clearTimeout(runtime.confettiTimer); runtime.confettiTimer = null; }
+          const ov = $('overlay-confetti');
+          if (ov) {
+            ov.classList.add('hidden');
+            ov.style.display = 'none';
+          }
+        }
+
+        function launchConfettiCelebration(taskTitle, mascotEmoji = '🐶') {
+          const ov = $('overlay-confetti');
+          const canvas = $('confetti-canvas');
+          if (!ov || !canvas) return;
+          stopConfettiCelebration();
+
+          if ($('confetti-mascot')) $('confetti-mascot').textContent = `🎉 ${mascotEmoji} 🏆`;
+          if ($('confetti-title')) $('confetti-title').textContent = `「${taskTitle}」全員完成！`;
+          if ($('confetti-subtitle')) $('confetti-subtitle').textContent = '太棒了！全班齊心協力達成 100% 目標！';
+
+          ov.classList.remove('hidden');
+          ov.style.display = 'flex';
+          playSound('chime');
+
+          const ctx = canvas.getContext('2d');
+          const W = canvas.width = window.innerWidth;
+          const H = canvas.height = window.innerHeight;
+          const colors = ['#f43f5e', '#f59e0b', '#facc15', '#10b981', '#38bdf8', '#8b5cf6', '#ec4899', '#fb923c'];
+          const particles = [];
+
+          // 從左右下角禮炮噴射＋上方彩帶飄落（共 180 片）
+          for (let i = 0; i < 180; i++) {
+            const fromCannon = i < 100;
+            const leftSide = i % 2 === 0;
+            particles.push({
+              x: fromCannon ? (leftSide ? W * 0.08 : W * 0.92) : Math.random() * W,
+              y: fromCannon ? H * 0.85 : -20 - Math.random() * H * 0.45,
+              vx: fromCannon
+                ? (leftSide ? (4 + Math.random() * 11) : -(4 + Math.random() * 11))
+                : (Math.random() - 0.5) * 4,
+              vy: fromCannon
+                ? -(12 + Math.random() * 14)
+                : (2.5 + Math.random() * 4.5),
+              w: 8 + Math.random() * 8,
+              h: 5 + Math.random() * 10,
+              color: colors[i % colors.length],
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25,
+              tilt: Math.random() * Math.PI,
+              vtilt: 0.08 + Math.random() * 0.12,
+              gravity: fromCannon ? 0.34 : 0.08,
+              drag: fromCannon ? 0.985 : 0.995
+            });
+          }
+
+          const startTime = performance.now();
+          const duration = 5000;
+          function frame(now) {
+            const elapsed = now - startTime;
+            ctx.clearRect(0, 0, W, H);
+            const alpha = elapsed > duration - 900 ? Math.max(0, (duration - elapsed) / 900) : 1;
+            ctx.globalAlpha = alpha;
+            particles.forEach(p => {
+              p.vx *= p.drag;
+              p.vy = p.vy * p.drag + p.gravity;
+              p.x += p.vx;
+              p.y += p.vy;
+              p.rot += p.vrot;
+              p.tilt += p.vtilt;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.scale(1, Math.cos(p.tilt));
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            });
+            ctx.globalAlpha = 1;
+            if (elapsed < duration) {
+              runtime.confettiRaf = requestAnimationFrame(frame);
+            } else {
+              stopConfettiCelebration();
+            }
+          }
+          runtime.confettiRaf = requestAnimationFrame(frame);
+          runtime.confettiTimer = setTimeout(stopConfettiCelebration, duration + 200);
+        }
+
+        function getTaskAnimalObj(t, idx = 0) {
+          return CUTE_ANIMALS.find(a => a.id === t.animal) || CUTE_ANIMALS[idx % CUTE_ANIMALS.length];
+        }
+
+        // ==================== 模組 2：任務完成區（一頁 3 任務＋可愛動物移動跑道＋達標灑彩帶） ====================
         function renderTasks() {
           const cls = getCls();
           if ($('tasks-gacha-coin-badge')) $('tasks-gacha-coin-badge').textContent = `${cls.gacha.coins} 枚`;
@@ -2803,21 +3661,20 @@
                 ? `📱 已驗證登入：${runtime.studentSeatNo} 號（僅能點擊自己的號碼完成任務）`
                 : '🔑 請先點右上角選擇座號並輸入專屬密碼登入';
             } else {
-              $('student-task-hint-pill').textContent = '🏅 前 10 名完成任務，老師端可加 1 分！';
+              $('student-task-hint-pill').textContent = '🏅 前 10 名完成可加 1 分・全部完成會灑彩帶慶祝！（一頁可排 3 個任務）';
             }
           }
 
           const grid = $('tasks-grid');
           if (!grid) return;
           const taskCount = Math.max(1, cls.tasks.length);
-          const taskCols = taskCount === 1 ? 1 : taskCount <= 4 ? 2 : 3;
+          // 1 個任務 -> 1 欄，2 個任務 -> 2 欄，3 個以上 -> 一頁橫排 3 欄！
+          const taskCols = taskCount === 1 ? 1 : taskCount === 2 ? 2 : 3;
           const taskRows = Math.max(1, Math.ceil(taskCount / taskCols));
           grid.style.gridTemplateColumns = `repeat(${taskCols}, minmax(0, 1fr))`;
-          // 不強制拉滿整頁高度造成嚴重變形；多列任務時自動均分避免溢出
-          grid.style.gridTemplateRows = taskRows >= 2 ? `repeat(${taskRows}, minmax(0, 1fr))` : 'auto';
+          grid.style.gridTemplateRows = taskRows >= 2 ? `repeat(${taskRows}, minmax(0, 1fr))` : 'minmax(0, 1fr)';
 
           const stuCount = Math.max(1, cls.students.length);
-          // 依任務欄數選擇最適合的座號欄數，讓按鈕接近方正／橫長黃金比例
           let seatCols;
           if (state.ui.taskShowName) {
             seatCols = taskCols === 1 ? (stuCount <= 24 ? 6 : 7) : (taskCols === 2 ? 4 : 3);
@@ -2826,30 +3683,49 @@
               ? (stuCount <= 24 ? 8 : 10)
               : taskCols === 2
                 ? (stuCount <= 30 ? 6 : 7)
-                : (stuCount <= 20 ? 5 : 6);
+                : (stuCount <= 20 ? 4 : stuCount <= 25 ? 5 : 6);
           }
           const seatRows = Math.max(1, Math.ceil(stuCount / seatCols));
-          const compactTiles = taskRows >= 2;
+          const compactTiles = taskRows >= 2 || taskCols >= 3;
 
-          // 上限高度控制：防止只有 1～2 個任務時格子被拉成細長條，空間不足時仍可自動縮小
           const maxRowH = taskRows === 1
-            ? (state.ui.taskShowName ? 64 : (seatRows <= 3 ? 86 : seatRows === 4 ? 76 : 64))
-            : (state.ui.taskShowName ? 44 : (seatRows <= 4 ? 54 : 44));
-          const minRowH = taskRows === 1 ? (state.ui.taskShowName ? 46 : 56) : 0;
+            ? (taskCols >= 3
+                ? (state.ui.taskShowName ? 46 : (seatRows <= 4 ? 68 : 56))
+                : (state.ui.taskShowName ? 58 : (seatRows <= 3 ? 78 : seatRows === 4 ? 68 : 58)))
+            : (state.ui.taskShowName ? 38 : (seatRows <= 4 ? 46 : 38));
+          const minRowH = taskRows === 1 ? (taskCols >= 3 ? 34 : 44) : 0;
 
           const tileTextCls = state.ui.taskShowName
-            ? (compactTiles ? 'text-xs' : 'text-sm md:text-base')
-            : (compactTiles ? 'text-sm md:text-base' : 'text-xl md:text-2xl');
+            ? (compactTiles ? 'text-[11px] md:text-xs' : 'text-sm md:text-base')
+            : (taskCols >= 3 ? 'text-base md:text-lg' : compactTiles ? 'text-sm md:text-base' : 'text-xl md:text-2xl');
 
           const absentSet = new Set(cls.absentNos || []);
           const activeStudents = cls.students.filter(s => !absentSet.has(s.no));
           const absentCount = cls.students.length - activeStudents.length;
 
-          grid.innerHTML = cls.tasks.map(t => {
+          const animateTargets = [];
+
+          grid.innerHTML = cls.tasks.map((t, tIdx) => {
             const doneList = (t.doneNos || []).filter(no => !absentSet.has(no));
             const top10Nos = doneList.slice(0, 10);
             const denom = activeStudents.length;
-            const pct = denom ? Math.round((doneList.length / denom) * 100) : 0;
+            const pct = denom ? Math.min(100, Math.round((doneList.length / denom) * 100)) : 0;
+            const allCompleted = denom > 0 && doneList.length >= denom;
+            const aniObj = getTaskAnimalObj(t, tIdx);
+            const celebKey = `${cls.id}|${t.id}|${t.resetAt || 0}`;
+
+            const prevPct = typeof runtime.taskPrevPct[t.id] === 'number' ? runtime.taskPrevPct[t.id] : pct;
+            if (prevPct !== pct) {
+              animateTargets.push({ tid: t.id, toPct: pct });
+            }
+            runtime.taskPrevPct[t.id] = pct;
+
+            if (!allCompleted) {
+              runtime.celebratedTaskKeys.delete(celebKey);
+            } else if (prevPct < 100 && !runtime.celebratedTaskKeys.has(celebKey)) {
+              runtime.celebratedTaskKeys.add(celebKey);
+              setTimeout(() => launchConfettiCelebration(t.title, aniObj.emoji), 280);
+            }
 
             const tiles = cls.students.map(s => {
               const isAbsent = absentSet.has(s.no);
@@ -2860,9 +3736,9 @@
               const isMine = !runtime.isTeacher && allowed;
               const isLockedForStudent = !runtime.isTeacher && !allowed;
               const rankBadge = isAbsent
-                ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-300 text-slate-600 text-[10px] font-black leading-none">假</span>`
+                ? `<span class="inline-block ml-0.5 px-1 py-0.5 rounded bg-slate-300 text-slate-600 text-[9px] font-black leading-none">假</span>`
                 : isTop10
-                  ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 ${compactTiles ? 'text-[9px]' : 'text-[11px]'} font-black leading-none shadow-2xs">🏅${rankIdx + 1}</span>`
+                  ? `<span class="inline-block ml-0.5 px-1 py-0.5 rounded-full bg-amber-300 text-amber-950 ${compactTiles ? 'text-[9px]' : 'text-[11px]'} font-black leading-none shadow-2xs">🏅${rankIdx + 1}</span>`
                   : '';
               const tileStyle = isAbsent
                 ? 'bg-slate-100 text-slate-400 border-slate-200 line-through opacity-65'
@@ -2871,7 +3747,7 @@
                   : done
                     ? 'bg-emerald-500 text-white border-emerald-600 shadow-xs'
                     : 'bg-[#FBF7F0] text-slate-800 border-[#E8DEC8] hover:border-amber-400 hover:bg-amber-50/50';
-              return `<button data-tid="${t.id}" data-no="${s.no}" ${isLockedForStudent ? 'disabled' : ''} title="${isAbsent ? '今日請假（不計入未完成）' : ''}" class="task-seat-btn w-full h-full min-h-0 px-1.5 py-1 rounded-xl font-black ${tileTextCls} leading-none transition active:scale-95 border-2 flex items-center justify-center overflow-hidden ${tileStyle} ${isMine ? 'ring-2 ring-amber-400 z-10' : ''} ${isLockedForStudent ? 'student-locked-seat' : ''}">
+              return `<button data-tid="${t.id}" data-no="${s.no}" ${isLockedForStudent ? 'disabled' : ''} title="${isAbsent ? '今日請假（不計入未完成）' : ''}" class="task-seat-btn w-full h-full min-h-0 px-1 py-0.5 rounded-xl font-black ${tileTextCls} leading-none transition active:scale-95 border-2 flex items-center justify-center overflow-hidden ${tileStyle} ${isMine ? 'ring-2 ring-amber-400 z-10' : ''} ${isLockedForStudent ? 'student-locked-seat' : ''}">
                 <span class="truncate tabular-nums">${state.ui.taskShowName ? `${s.no} ${escapeHTML(s.name)}` : `${s.no}`}</span>${rankBadge}
               </button>`;
             }).join('');
@@ -2880,27 +3756,62 @@
               ? `前10名：${top10Nos.map((n, i) => `${i + 1}.${n}號`).join(' ')}`
               : '尚無人完成（前 10 名可獲加 1 分）';
 
+            // 動物跑道（0% -> 100% 對應跑道內距 6% -> 94%，避免左右切邊）
+            const startLeftPct = 6 + (prevPct / 100) * 88;
+            const fillPct = prevPct;
+
             return `
-              <div class="w-full ${taskRows >= 2 ? 'h-full' : 'h-fit'} max-h-full min-h-0 bg-white border-2 border-[#E8DEC8] rounded-2xl p-2.5 md:p-3.5 shadow-sm flex flex-col gap-2 overflow-hidden">
-                <div class="flex items-center justify-between gap-1.5 shrink-0">
-                  <div class="min-w-0 flex items-baseline gap-2">
-                    <h3 class="${compactTiles ? 'text-base md:text-lg' : 'text-lg md:text-2xl'} font-black text-[#234736] truncate">${escapeHTML(t.title)}</h3>
-                    <span class="text-xs md:text-sm font-bold text-slate-500 shrink-0 tabular-nums">${doneList.length}/${denom}（${pct}%）${absentCount ? `・假${absentCount}` : ''}</span>
+              <div class="w-full h-full max-h-full min-h-0 bg-white border-2 ${allCompleted ? 'border-amber-400 ring-2 ring-amber-300/60' : 'border-[#E8DEC8]'} rounded-2xl p-2 md:p-3 shadow-sm flex flex-col gap-1.5 overflow-hidden">
+                <div class="flex items-center justify-between gap-1 shrink-0">
+                  <div class="min-w-0 flex items-baseline gap-1.5">
+                    <h3 class="${taskCols >= 3 ? 'text-base md:text-lg' : 'text-lg md:text-2xl'} font-black text-[#234736] truncate">${escapeHTML(t.title)}</h3>
+                    <span class="text-xs font-bold text-slate-500 shrink-0 tabular-nums">${doneList.length}/${denom}（${pct}%）${absentCount ? `・假${absentCount}` : ''}</span>
                   </div>
                   <div class="teacher-only flex items-center gap-1 shrink-0">
-                    <button data-tid="${t.id}" class="task-reward-top10-btn px-2.5 py-1 rounded-lg font-black text-xs transition active:scale-95 ${
+                    <button data-tid="${t.id}" class="task-reward-top10-btn px-2 py-1 rounded-lg font-black text-[11px] transition active:scale-95 ${
                       t.top10Rewarded
                         ? 'bg-slate-100 text-slate-500 border border-slate-200'
                         : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                    }">${t.top10Rewarded ? '✅ 已加分' : `🏆 前10(${top10Nos.length})+1`}</button>
-                    <button data-tid="${t.id}" class="task-reset-btn px-2 py-1 rounded-md bg-slate-100 hover:bg-amber-100 text-xs font-bold" title="重置任務">↺</button>
-                    <button data-tid="${t.id}" class="task-del-btn px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="刪除任務">🗑</button>
+                    }">${t.top10Rewarded ? '✅已加' : `🏆前10(${top10Nos.length})+1`}</button>
+                    <button data-tid="${t.id}" class="task-reset-btn px-1.5 py-1 rounded-md bg-slate-100 hover:bg-amber-100 text-xs font-bold" title="重置任務">↺</button>
+                    <button data-tid="${t.id}" class="task-del-btn px-1.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="刪除任務">🗑</button>
                   </div>
                 </div>
-                <div class="text-xs font-black text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-lg px-2.5 py-1 truncate shrink-0">${top10Summary}</div>
-                <div class="flex-1 min-h-0 grid gap-1.5 md:gap-2 content-start" style="grid-template-columns:repeat(${seatCols},minmax(0,1fr));grid-template-rows:repeat(${seatRows},minmax(${minRowH}px,${maxRowH}px));">${tiles}</div>
+
+                <!-- 可愛動物進度跑道（每有人完成即往前移動，100% 灑彩帶慶祝） -->
+                <div class="relative h-11 md:h-12 rounded-xl bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-100 border border-emerald-200/90 overflow-hidden shrink-0 select-none">
+                  <div class="absolute inset-x-0 bottom-0 h-3.5 bg-emerald-200/75 border-t border-emerald-300/60"></div>
+                  <div data-track-fill="${t.id}" class="absolute left-0 bottom-0 h-3.5 bg-gradient-to-r from-emerald-500 via-lime-400 to-amber-400 transition-all duration-500" style="width:${fillPct}%;"></div>
+                  <div class="absolute left-2 top-1 text-[10px] font-black text-emerald-800/70">🚩起點</div>
+                  <div class="absolute right-2 top-1 text-[10px] font-black ${allCompleted ? 'text-amber-600 animate-pulse' : 'text-amber-700/75'}">${allCompleted ? '🎉100%達陣!' : '🏁終點'}</div>
+                  ${allCompleted ? `<button type="button" data-tid="${t.id}" class="task-replay-confetti-btn absolute right-14 top-0.5 px-1.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black shadow-2xs z-10" title="再灑一次彩帶慶祝">🎊再慶祝</button>` : ''}
+                  <button type="button" data-tid="${t.id}" data-runner="${t.id}" style="left:${startLeftPct}%;"
+                    title="${runtime.isTeacher ? '點擊切換小動物' : aniObj.name}"
+                    class="task-animal-cycle-btn task-runner-sprite ${doneList.length > 0 ? 'is-moving' : ''} w-9 h-9 md:w-10 md:h-10 rounded-full bg-white/95 border-2 ${allCompleted ? 'border-amber-400 ring-2 ring-amber-300' : 'border-emerald-500'} shadow-md flex items-center justify-center text-xl md:text-2xl leading-none ${runtime.isTeacher ? 'cursor-pointer hover:scale-110' : 'cursor-default'}">
+                    <span>${aniObj.emoji}</span>
+                    ${allCompleted ? '<span class="absolute -top-2.5 text-xs">👑</span>' : ''}
+                  </button>
+                </div>
+
+                <div class="text-[11px] font-black text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-lg px-2 py-0.5 truncate shrink-0">${top10Summary}</div>
+                <div class="flex-1 min-h-0 grid gap-1.5 content-start" style="grid-template-columns:repeat(${seatCols},minmax(0,1fr));grid-template-rows:repeat(${seatRows},minmax(${minRowH}px,${maxRowH}px));">${tiles}</div>
               </div>`;
           }).join('') || `<div class="col-span-full flex items-center justify-center font-black text-slate-400">尚無任務</div>`;
+
+          // 下一幀套用目標位置，讓小動物平滑前進！
+          if (animateTargets.length) {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                animateTargets.forEach(({ tid, toPct }) => {
+                  const targetLeft = 6 + (toPct / 100) * 88;
+                  const runner = grid.querySelector(`[data-runner="${tid}"]`);
+                  const fill = grid.querySelector(`[data-track-fill="${tid}"]`);
+                  if (runner) runner.style.left = `${targetLeft}%`;
+                  if (fill) fill.style.width = `${toPct}%`;
+                });
+              });
+            });
+          }
         }
 
         // ==================== 模組 3：缺交與訂正作業 ====================
@@ -4242,7 +5153,7 @@
           const pose = app.studentPose || 'chair';
           const deskItem = app.deskItem || 'empty';
 
-          // 海底世界自動戴潛水蛙鏡與呼吸管（對照 decor-sea.jpg！）
+          // 海底世界自動戴潛水蛙鏡與呼吸管
           const oceanGear = app.theme === 'ocean'
             ? `<g>
                 <path d="M73 42 L79 42 L79 14" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
@@ -4250,17 +5161,6 @@
                 <line x1="53" y1="36" x2="53" y2="48" stroke="#0284c7" stroke-width="2"/>
                </g>`
             : '';
-
-          // 桌上道具：空桌子 / 課本和筆 / 牛奶
-          const deskPropSVG = deskItem === 'book'
-            ? `<rect x="34" y="75" width="24" height="10" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
-               <line x1="46" y1="75" x2="46" y2="85" stroke="#94a3b8" stroke-width="1.5"/>
-               <line x1="65" y1="77" x2="76" y2="83" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>`
-            : deskItem === 'milk'
-              ? `<rect x="66" y="68" width="12" height="16" rx="2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
-                 <rect x="66" y="72" width="12" height="6" fill="#38bdf8"/>
-                 <polygon points="66,68 72,62 78,68" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>`
-              : '';
 
           // 姿勢：坐在地上／站著時桌椅收起
           if (pose === 'floor') {
@@ -4292,32 +5192,68 @@
               </svg>`;
           }
 
+          // 桌上道具（精準擺放於立體奶白桌面上）
+          const deskPropSVG = deskItem === 'book'
+            ? `<polygon points="34,82 64,82 67,93 31,93" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+               <line x1="49" y1="82" x2="49" y2="93" stroke="#94a3b8" stroke-width="1.5"/>
+               <line x1="76" y1="85" x2="94" y2="91" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round"/>`
+            : deskItem === 'milk'
+              ? `<rect x="82" y="73" width="14" height="19" rx="2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+                 <rect x="82" y="78" width="14" height="7" fill="#38bdf8"/>
+                 <polygon points="82,73 89,67 96,73" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>`
+              : '';
+
+          // 立體教室課桌椅（對照參考圖：完整奶白長方桌面＋灰色抽屜層＋4支立體桌腳＋地面投影）
           return `
-            <svg viewBox="0 0 106 102" xmlns="http://www.w3.org/2000/svg">
-              <rect x="29" y="52" width="48" height="22" rx="7" fill="#d6b485" stroke="#8b5a2b" stroke-width="2"/>
-              <rect x="33" y="54" width="40" height="26" rx="13" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
-              <circle cx="53" cy="40" r="18.5" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
-              <path d="M34 39 Q35 20 53 20 Q71 20 72 39 Q64 30 53 31 Q42 30 34 39 Z" fill="${hair}"/>
-              <circle cx="46" cy="41" r="2.2" fill="#1e293b"/>
-              <circle cx="60" cy="41" r="2.2" fill="#1e293b"/>
-              <circle cx="41" cy="45" r="2.4" fill="#fca5a5" opacity="0.72"/>
-              <circle cx="65" cy="45" r="2.4" fill="#fca5a5" opacity="0.72"/>
-              <path d="M49 47 Q53 51 57 47" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-              ${oceanGear}
-              ${hat}
-              <polygon points="12,71 94,71 100,88 6,88" fill="#efe7d5" stroke="#a69578" stroke-width="2.2"/>
-              <rect x="12" y="88" width="82" height="8" rx="3" fill="#d7cbb4" stroke="#a69578" stroke-width="1.8"/>
+            <svg viewBox="0 0 130 132" xmlns="http://www.w3.org/2000/svg">
+              <!-- 地面立體陰影 -->
+              <ellipse cx="65" cy="123" rx="54" ry="7.5" fill="rgba(15,23,42,0.18)"/>
+              <!-- 椅子靠背 -->
+              <rect x="41" y="47" width="48" height="22" rx="7" fill="#d4b082" stroke="#8b5a2b" stroke-width="2"/>
+              <!-- 學生角色（平移置中於 x=65，對齊原 106 座標中心 53 -> +12） -->
+              <g transform="translate(12, 0)">
+                <rect x="33" y="52" width="40" height="26" rx="13" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="53" cy="36" r="18.5" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
+                <path d="M34 35 Q35 16 53 16 Q71 16 72 35 Q64 26 53 27 Q42 26 34 35 Z" fill="${hair}"/>
+                <circle cx="46" cy="37" r="2.2" fill="#1e293b"/>
+                <circle cx="60" cy="37" r="2.2" fill="#1e293b"/>
+                <circle cx="41" cy="41" r="2.4" fill="#fca5a5" opacity="0.72"/>
+                <circle cx="65" cy="41" r="2.4" fill="#fca5a5" opacity="0.72"/>
+                <path d="M49 43 Q53 47 57 43" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                ${oceanGear}
+                ${hat}
+              </g>
+              <!-- 立體課桌後方兩支金屬桌腳 -->
+              <rect x="23" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
+              <rect x="102" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
+              <!-- 課桌下層灰色抽屜／書箱 -->
+              <rect x="17" y="93" width="96" height="13" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+              <rect x="24" y="97" width="82" height="5" rx="1.5" fill="#94a3b8" opacity="0.55"/>
+              <!-- 立體課桌前方兩支金屬桌腳＋黑色腳墊 -->
+              <rect x="14" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <rect x="110" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <rect x="13.5" y="122" width="7" height="3.5" rx="1" fill="#334155"/>
+              <rect x="109.5" y="122" width="7" height="3.5" rx="1" fill="#334155"/>
+              <!-- 課桌奶白色立體透視桌面＋厚實桌緣 -->
+              <polygon points="15,76 115,76 124,93 6,93" fill="#f7f1e1" stroke="#b5aa94" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="6" y="92" width="118" height="4.5" rx="1.5" fill="#ded5bf" stroke="#a69b84" stroke-width="1.4"/>
               ${deskPropSVG}
             </svg>`;
         }
 
         function buildEmptyDeskSVG() {
           return `
-            <svg viewBox="0 0 106 102" xmlns="http://www.w3.org/2000/svg" opacity="0.62">
-              <rect x="30" y="54" width="46" height="20" rx="7" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
-              <polygon points="14,72 92,72 98,89 8,89" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
-              <rect x="14" y="89" width="78" height="8" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
-              <text x="53" y="83" text-anchor="middle" font-size="11" font-weight="900" fill="#64748b">空位</text>
+            <svg viewBox="0 0 130 132" xmlns="http://www.w3.org/2000/svg" opacity="0.72">
+              <ellipse cx="65" cy="123" rx="52" ry="7" fill="rgba(15,23,42,0.14)"/>
+              <rect x="42" y="50" width="46" height="22" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+              <rect x="23" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
+              <rect x="102" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
+              <rect x="17" y="93" width="96" height="13" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+              <rect x="14" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <rect x="110" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <polygon points="15,76 115,76 124,93 6,93" fill="#e8e3d5" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="6" y="92" width="118" height="4.5" rx="1.5" fill="#d1cbc0" stroke="#94a3b8" stroke-width="1.4"/>
+              <text x="65" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#64748b">空位</text>
             </svg>`;
         }
 
@@ -4510,8 +5446,8 @@
           grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
 
           // 依教室欄數自動計算超大清晰字級（老師在大螢幕前／教室後方都能一眼看清）
-          const baseSceneName = cols <= 5 ? 23 : cols <= 6 ? 20 : cols <= 7 ? 17 : 15;
-          const sceneNamePx = Math.max(14, Math.min(40, Math.round(baseSceneName * fScale)));
+          const baseSceneName = cols <= 5 ? 20 : cols <= 6 ? 17 : cols <= 7 ? 15 : 13;
+          const sceneNamePx = Math.max(13, Math.min(34, Math.round(baseSceneName * fScale)));
           const sceneNoPx = Math.max(11, Math.min(22, Math.round(sceneNamePx * 0.62)));
 
           const baseCardName = cols <= 5 ? 34 : cols <= 6 ? 30 : cols <= 7 ? 24 : 20;
@@ -4561,8 +5497,9 @@
                     <div style="font-size:${cardNamePx}px; line-height:1.12;" class="font-black text-slate-950 whitespace-nowrap max-w-full tracking-wide">${escapeHTML(stu.name)}</div>
                   </div>`);
               } else {
+                const hasDeskCls = (app.studentPose || 'chair') === 'chair' ? 'has-desk' : '';
                 html.push(`
-                  <div data-slot="${slotIdx}" data-no="${stu.no}" class="seat-cell-stu cute-seat-cell ${isSel ? 'is-selected' : ''} ${isSpot ? 'is-spotlight' : ''} ${isAbsent ? 'opacity-45' : ''}">
+                  <div data-slot="${slotIdx}" data-no="${stu.no}" class="seat-cell-stu cute-seat-cell ${hasDeskCls} ${isSel ? 'is-selected' : ''} ${isSpot ? 'is-spotlight' : ''} ${isAbsent ? 'opacity-45' : ''}">
                     <span class="cute-avatar-badge" title="${escapeHTML(stu.name)}">${photoOrAni}</span>
                     ${scorePillHTML}
                     <div class="cute-svg-holder">${buildCuteStudentSVG(stu, app)}</div>
@@ -4667,11 +5604,13 @@
               ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
               const compressed = canvas.toDataURL('image/jpeg', 0.78);
 
-              const stu = getCls().students.find(s => s.no === seatNo);
+              const cls = getCls();
+              const stu = cls.students.find(s => s.no === seatNo);
               if (stu) {
                 stu.photoData = compressed;
+                stu.profileUpdatedAt = Date.now();
                 playSound('chime');
-                saveState(true);
+                writeAtomicStudentProfile(cls.id, stu.no, { photoData: compressed, animal: stu.animal });
                 renderAll();
                 toast(`📷 ${stu.no}號 ${stu.name} 的個人相片已上傳並即時同步！`);
               }
@@ -4861,11 +5800,13 @@
               const sy = (img.height - minSide) / 2;
               ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
               const compressed = canvas.toDataURL('image/jpeg', 0.8);
-              const g = getCls().groupRace?.groups?.find(x => x.id === groupId);
+              const cls = getCls();
+              const g = cls.groupRace?.groups?.find(x => x.id === groupId);
               if (g) {
                 g.iconData = compressed;
                 playSound('chime');
-                saveState(true);
+                writeAtomicGroupIcon(cls.id, g.id, { iconData: compressed, animal: g.animal });
+                if (runtime.isTeacher) saveState(true);
                 renderGroupRace();
                 renderSeats();
                 toast(`📷 「${g.name}」自訂代表物已上傳並同步！`);
@@ -5245,6 +6186,7 @@
           renderCalendarEditor();
           renderStudentPinsEditor();
           renderScheduleEditor();
+          updateSharedControlsUI();
           renderSettingsAppearance();
           if ($('modal-settings')) $('modal-settings').classList.remove('hidden');
         }
@@ -5345,6 +6287,7 @@
             }`;
           }
 
+          if ($('login-modal-ws-label')) $('login-modal-ws-label').textContent = `${state.workspaceName || runtime.teacherId} (${runtime.teacherId})`;
           if ($('firebase-db-url')) $('firebase-db-url').value = runtime.firebaseDbUrl || '';
           updateFirebaseStatusUI(!!runtime.firebaseRef);
           updateTabletShareURL();
@@ -5358,7 +6301,7 @@
           const base = location.href.split('?')[0];
           const fbUrl = normalizeFirebaseUrl(runtime.firebaseDbUrl || resolveFirebaseUrl());
           const fbPart = fbUrl ? `&fb=${encodeURIComponent(fbUrl)}` : '';
-          shareInp.value = `${base}?mode=student&class=${encodeURIComponent(cls.id)}${fbPart}`;
+          shareInp.value = `${base}?mode=student&t=${encodeURIComponent(runtime.teacherId)}&class=${encodeURIComponent(cls.id)}${fbPart}`;
         }
 
         // ==================== 缺席編輯彈窗 ====================
@@ -5525,7 +6468,8 @@
             const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
             if (e.key === 'Escape') {
               if (runtime.screenMasked) { toggleScreenMask(false); return; }
-              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'modal-group-icon', 'modal-group-manager', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
+              stopConfettiCelebration();
+              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'modal-group-icon', 'modal-group-manager', 'modal-workspace', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
                 if ($(id)) $(id).classList.add('hidden');
               });
               return;
@@ -5563,13 +6507,16 @@
             if (nextPin === null) return;
             const cleanPin = nextPin.trim();
             if (cleanPin.length < 4) return toast('新密碼至少需要 4 個字元', 'warn');
+            const cls = getCls();
             stu.pin = cleanPin;
-            localStorage.setItem(SEAT_KEY, String(seatNo));
-            localStorage.setItem(AUTH_PIN_KEY, cleanPin);
+            stu.profileUpdatedAt = Date.now();
+            safeSetStorage(getSeatKey(), String(seatNo));
+            safeSetStorage(getAuthPinKey(), cleanPin);
             runtime.studentSeatNo = seatNo;
             runtime.studentAuthenticated = true;
             if ($('student-pin-input')) $('student-pin-input').value = '';
-            saveState(true);
+            writeAtomicStudentProfile(cls.id, stu.no, { pin: cleanPin });
+            if (runtime.isTeacher) saveState(true);
             renderAll();
             toast(`✅ ${seatNo}號 ${stu.name} 新密碼已儲存並同步！`);
           });
@@ -5581,19 +6528,19 @@
             }
             runtime.isTeacher = true;
             runtime.teacherPasscode = expectedTeacherPin;
-            localStorage.setItem(ROLE_KEY, 'teacher');
-            localStorage.setItem(PASS_KEY, expectedTeacherPin);
+            safeSetStorage(getRoleKey(), 'teacher');
+            safeSetStorage(getPassKey(), expectedTeacherPin);
             if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
-            toast('👩‍🏫 已以老師管理者身分登入（v1.5.1）！');
+            toast('👩‍🏫 已以老師管理者身分登入（v2.1）！');
           });
           on('btn-save-new-passcode', 'click', () => {
             const np = ($('teacher-new-pass-input')?.value || '').trim();
             if (np.length < 4) return toast('新密碼請至少 4 碼', 'warn');
             runtime.teacherPasscode = np;
             state.teacherPasscode = np;
-            localStorage.setItem(PASS_KEY, np);
+            safeSetStorage(getPassKey(), np);
             if ($('teacher-new-pass-input')) $('teacher-new-pass-input').value = '';
             saveState(true);
             toast('🔑 老師管理密碼已更新並同步至雲端！');
@@ -5616,9 +6563,9 @@
             runtime.isTeacher = false;
             runtime.studentSeatNo = seatNo;
             runtime.studentAuthenticated = true;
-            localStorage.setItem(ROLE_KEY, 'student');
-            localStorage.setItem(SEAT_KEY, String(seatNo));
-            localStorage.setItem(AUTH_PIN_KEY, expectedPin);
+            safeSetStorage(getRoleKey(), 'student');
+            safeSetStorage(getSeatKey(), String(seatNo));
+            safeSetStorage(getAuthPinKey(), expectedPin);
             if ($('student-pin-input')) $('student-pin-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             switchTab('tasks');
@@ -5759,17 +6706,49 @@
             if (!runtime.isTeacher) return;
             const title = prompt('請輸入新任務名稱（例如：繳交回條）：');
             if (!title?.trim()) return;
-            getCls().tasks.push({ id: 't_' + Date.now(), title: title.trim(), doneNos: [], top10Rewarded: false, allDoneRewarded: false });
+            const clsTasks = getCls().tasks; clsTasks.push({ id: 't_' + Date.now(), title: title.trim(), doneNos: [], top10Rewarded: false, allDoneRewarded: false, animal: CUTE_ANIMALS[clsTasks.length % CUTE_ANIMALS.length].id });
             saveState(); renderTasks();
           });
           on('btn-reset-all-tasks', 'click', () => {
             if (!runtime.isTeacher) return;
             if (!confirm('確定要清空本班所有任務打勾進度？')) return;
-            getCls().tasks.forEach(t => { t.doneNos = []; t.top10Rewarded = false; t.allDoneRewarded = false; });
-            saveState(); renderTasks();
+            const cls = getCls();
+            cls.tasks.forEach(t => {
+              t.doneNos = [];
+              t.resetAt = Date.now();
+              t.top10Rewarded = false;
+              t.allDoneRewarded = false;
+              clearAtomicTask(cls.id, t.id);
+            });
+            saveState(true); renderTasks();
           });
+          on('overlay-confetti', 'click', stopConfettiCelebration);
           on('tasks-grid', 'click', (e) => {
             const cls = getCls();
+            const replayBtn = e.target.closest('.task-replay-confetti-btn');
+            if (replayBtn) {
+              const tIdx = cls.tasks.findIndex(x => x.id === replayBtn.dataset.tid);
+              if (tIdx >= 0) {
+                const t = cls.tasks[tIdx];
+                launchConfettiCelebration(t.title, getTaskAnimalObj(t, tIdx).emoji);
+              }
+              return;
+            }
+            const animalCycleBtn = e.target.closest('.task-animal-cycle-btn');
+            if (animalCycleBtn) {
+              if (!runtime.isTeacher) return;
+              const tIdx = cls.tasks.findIndex(x => x.id === animalCycleBtn.dataset.tid);
+              if (tIdx < 0) return;
+              const t = cls.tasks[tIdx];
+              const curIdx = CUTE_ANIMALS.findIndex(a => a.id === t.animal);
+              const nextAni = CUTE_ANIMALS[(curIdx + 1) % CUTE_ANIMALS.length];
+              t.animal = nextAni.id;
+              playSound('pop');
+              saveState(true);
+              renderTasks();
+              toast(`🐾 「${t.title}」跑道小動物已換成 ${nextAni.emoji} ${nextAni.name}`);
+              return;
+            }
             const top10Btn = e.target.closest('.task-reward-top10-btn');
             if (top10Btn) {
               if (!runtime.isTeacher) return;
@@ -5806,7 +6785,8 @@
               if (!t) return;
               const absentSet = new Set(cls.absentNos || []);
               const idx = t.doneNos.indexOf(no);
-              if (idx >= 0) {
+              const willBeDone = idx < 0;
+              if (!willBeDone) {
                 t.doneNos.splice(idx, 1);
               } else {
                 t.doneNos.push(no);
@@ -5815,26 +6795,36 @@
                 const rank = activeDone.length;
                 playSound('pop');
                 if (rank <= 10) toast(`🏅 ${no}號完成「${t.title}」！目前第 ${rank} 名（前10名）`);
-                if (activeStudents.length > 0 && activeDone.length >= activeStudents.length && !t.allDoneRewarded) {
+                if (runtime.isTeacher && activeStudents.length > 0 && activeDone.length >= activeStudents.length && !t.allDoneRewarded) {
                   t.allDoneRewarded = true;
                   cls.gacha.coins++;
                   playSound('chime');
                   toast(`🎉 「${t.title}」全班實到同學皆完成！獲得 1 枚扭蛋幣！`);
+                  saveState(true);
                 }
               }
-              saveState(); renderTasks();
+              writeAtomicTaskToggle(cls.id, t.id, no, willBeDone);
+              renderTasks();
               return;
             }
             const rst = e.target.closest('.task-reset-btn');
             if (rst && runtime.isTeacher) {
               const t = cls.tasks.find(x => x.id === rst.dataset.tid);
-              if (t) { t.doneNos = []; t.top10Rewarded = false; t.allDoneRewarded = false; saveState(); renderTasks(); }
+              if (t) {
+                t.doneNos = [];
+                t.resetAt = Date.now();
+                t.top10Rewarded = false;
+                t.allDoneRewarded = false;
+                clearAtomicTask(cls.id, t.id);
+                saveState(true); renderTasks();
+              }
               return;
             }
             const del = e.target.closest('.task-del-btn');
             if (del && runtime.isTeacher) {
+              clearAtomicTask(cls.id, del.dataset.tid);
               cls.tasks = cls.tasks.filter(x => x.id !== del.dataset.tid);
-              saveState(); renderTasks();
+              saveState(true); renderTasks();
             }
           });
 
@@ -6263,12 +7253,15 @@
           on('animal-picker-grid', 'click', (e) => {
             const item = e.target.closest('.pick-animal-item');
             if (!item || runtime.animalPickerSeatNo == null) return;
-            const stu = getCls().students.find(s => s.no === runtime.animalPickerSeatNo);
+            const cls = getCls();
+            const stu = cls.students.find(s => s.no === runtime.animalPickerSeatNo);
             if (stu) {
               stu.animal = item.dataset.animal;
               stu.photoData = '';
+              stu.profileUpdatedAt = Date.now();
               playSound('pop');
-              saveState(); renderPoints(); renderSeats(); renderHeader();
+              writeAtomicStudentProfile(cls.id, stu.no, { animal: stu.animal, photoData: '' });
+              renderPoints(); renderSeats(); renderHeader();
             }
             if ($('modal-animal-picker')) $('modal-animal-picker').classList.add('hidden');
           });
@@ -6341,12 +7334,15 @@
           on('gr-icon-animal-grid', 'click', (e) => {
             const item = e.target.closest('.pick-gr-animal-item');
             if (!item || !runtime.groupIconTargetId) return;
-            const g = getCls().groupRace?.groups?.find(x => x.id === runtime.groupIconTargetId);
+            const cls = getCls();
+            const g = cls.groupRace?.groups?.find(x => x.id === runtime.groupIconTargetId);
             if (g) {
               g.animal = item.dataset.animal;
               g.iconData = '';
               playSound('pop');
-              saveState(true); renderGroupRace(); renderSeats();
+              writeAtomicGroupIcon(cls.id, g.id, { animal: g.animal, iconData: '' });
+              if (runtime.isTeacher) saveState(true);
+              renderGroupRace(); renderSeats();
               toast(`🐾 「${g.name}」代表動物已更新！`);
             }
             if ($('modal-group-icon')) $('modal-group-icon').classList.add('hidden');
@@ -6633,6 +7629,8 @@
             if (!stu) return;
             const defPin = getDefaultStudentPin(stu.no);
             stu.pin = defPin;
+            stu.profileUpdatedAt = Date.now();
+            writeAtomicStudentProfile(cls.id, stu.no, { pin: defPin });
             const inp = $('set-student-pins-grid')?.querySelector(`.stu-pin-input[data-pin-no="${targetNo}"]`);
             if (inp) inp.value = defPin;
             saveState(true);
@@ -6640,7 +7638,12 @@
           });
           on('btn-reset-default-pins', 'click', () => {
             const cls = getCls();
-            cls.students.forEach(s => { s.pin = getDefaultStudentPin(s.no); });
+            cls.students.forEach(s => {
+              const defPin = getDefaultStudentPin(s.no);
+              s.pin = defPin;
+              s.profileUpdatedAt = Date.now();
+              writeAtomicStudentProfile(cls.id, s.no, { pin: defPin });
+            });
             saveState(true);
             renderStudentPinsEditor();
             toast('↺ 已將全班密碼還原為雙位座號預設值（例如 0101）');
@@ -6963,6 +7966,198 @@
               } catch (_) { toast('檔案格式錯誤', 'error'); }
             };
             reader.readAsText(file);
+          });
+
+
+          // ==================== 多師獨立空間管理事件 ====================
+          on('btn-open-workspace', 'click', openWorkspaceModal);
+          on('btn-close-workspace', 'click', () => { if ($('modal-workspace')) $('modal-workspace').classList.add('hidden'); });
+          on('btn-login-switch-ws', 'click', () => {
+            if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
+            openWorkspaceModal();
+          });
+          on('btn-ws-copy-bookmark', 'click', () => {
+            const base = location.href.split('?')[0];
+            const url = `${base}?t=${encodeURIComponent(runtime.teacherId)}`;
+            navigator.clipboard?.writeText(url);
+            toast(`🔖 已複製「${state.workspaceName}」專屬老師書籤連結！`);
+          });
+          on('btn-ws-logout-teacher', 'click', () => {
+            runtime.isTeacher = false;
+            safeSetStorage(getRoleKey(), 'student');
+            renderAll();
+            renderWorkspaceModal();
+            toast('🚪 已登出老師管理者身分（可安全交給下一位老師使用）');
+          });
+          on('btn-ws-save-name', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const nm = ($('ws-rename-input')?.value || '').trim();
+            if (!nm) return toast('請輸入顯示稱呼', 'warn');
+            state.workspaceName = nm;
+            saveState(true);
+            registerTeacherDirectoryEntry(runtime.teacherId, nm);
+            renderHeader();
+            renderWorkspaceModal();
+            toast(`✅ 空間稱呼已更新為「${nm}」`);
+          });
+          on('ws-directory-list', 'click', (e) => {
+            const btn = e.target.closest('.ws-pick-btn');
+            if (!btn) return;
+            const tid = btn.dataset.tid;
+            if (!tid || tid === runtime.teacherId) return;
+            if ($('modal-workspace')) $('modal-workspace').classList.add('hidden');
+            switchWorkspace(tid);
+            setTimeout(() => openTabletModal(), 180);
+          });
+          on('btn-ws-manual-go', 'click', () => {
+            const tid = sanitizeTeacherId($('ws-manual-id')?.value);
+            if (!tid) return toast('請輸入 2～24 碼英數字代碼', 'warn');
+            if ($('ws-manual-id')) $('ws-manual-id').value = '';
+            if ($('modal-workspace')) $('modal-workspace').classList.add('hidden');
+            switchWorkspace(tid);
+            setTimeout(() => openTabletModal(), 180);
+          });
+          on('btn-ws-create', 'click', async () => {
+            const nm = ($('ws-new-name')?.value || '').trim();
+            const tid = sanitizeTeacherId($('ws-new-id')?.value);
+            const pwd = ($('ws-new-pass')?.value || '').trim();
+            if (!nm) return toast('請填寫老師稱呼', 'warn');
+            if (!tid) return toast('專屬代碼限 2～24 碼小寫英文、數字、底線或連字號（例：wang01）', 'warn');
+            if (pwd.length < 4) return toast('專屬管理密碼請至少設定 4 碼', 'warn');
+
+            if (runtime.firebaseDb) {
+              try {
+                const snap = await runtime.firebaseDb.ref(`teachers_index/${tid}`).once('value');
+                if (snap.exists()) {
+                  return toast(`❌ 代碼「${tid}」已被使用，請換一個代碼！`, 'error');
+                }
+              } catch (err) {
+                console.error('Check teacher id error:', err);
+              }
+            }
+            const newSid = sanitizeTeacherId($('ws-new-school')?.value) || sanitizeTeacherId(state.schoolId) || 'default';
+            const dirSchool = runtime.schoolsDirectory && runtime.schoolsDirectory[newSid];
+            const fresh = createInitialState(tid, nm);
+            fresh.teacherPasscode = pwd;
+            fresh.schoolId = newSid;
+            fresh.schoolName = (dirSchool && dirSchool.name) ? dirSchool.name : (newSid === state.schoolId ? state.schoolName : `${newSid} 學校`);
+            safeSetStorage(getPassKey(tid), pwd);
+            if ($('ws-new-name')) $('ws-new-name').value = '';
+            if ($('ws-new-id')) $('ws-new-id').value = '';
+            if ($('ws-new-pass')) $('ws-new-pass').value = '';
+            if ($('ws-new-school')) $('ws-new-school').value = '';
+            if ($('modal-workspace')) $('modal-workspace').classList.add('hidden');
+            switchWorkspace(tid, { initialState: fresh, asTeacher: true, pushImmediately: true });
+            toast(`🎉 獨立空間「${nm} (${tid})」已建立並登入！`);
+          });
+          on('btn-ws-migrate-legacy', 'click', migrateLegacyDataToCurrentWorkspace);
+
+          // ==================== 多校獨立共用行事曆與作息鐘聲事件 ====================
+          on('set-school-select', 'change', (e) => {
+            const sid = sanitizeTeacherId(e.target.value) || 'default';
+            const meta = runtime.schoolsDirectory && runtime.schoolsDirectory[sid];
+            if ($('set-school-id-input')) $('set-school-id-input').value = sid;
+            if ($('set-school-name-input')) $('set-school-name-input').value = (meta && meta.name) ? meta.name : (sid === 'default' ? '預設學校' : `${sid} 學校`);
+          });
+          on('btn-apply-school-id', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const sid = sanitizeTeacherId($('set-school-id-input')?.value);
+            const sname = ($('set-school-name-input')?.value || '').trim();
+            if (!sid) return toast('學校代碼限 2～24 碼英數字（例如 lkes、chjh）', 'warn');
+            state.schoolId = sid;
+            state.schoolName = sname || (sid === 'default' ? '預設學校' : `${sid} 學校`);
+            saveState(true);
+            registerSchoolDirectoryEntry(state.schoolId, state.schoolName);
+            attachSchoolSharedListeners(state.schoolId);
+            updateSharedControlsUI();
+            playSound('pop');
+            toast(`🏫 已切換所屬學校為「${state.schoolName} (${state.schoolId})」`);
+          });
+          on('set-use-shared-cal', 'change', (e) => {
+            if (!runtime.isTeacher) return;
+            state.useSharedCalendar = !!e.target.checked;
+            saveState(true);
+            renderClockTimer();
+            renderContact();
+            renderClassroomLandmarks(getCls());
+            toast(state.useSharedCalendar ? `🌐 已開啟同步「${state.schoolName}」共用行事曆` : '已改為僅顯示本空間個人行事曆');
+          });
+          on('btn-cal-publish-shared', 'click', () => {
+            if (!runtime.isTeacher) return;
+            if (!runtime.firebaseDb) return toast('尚未連線至 Firebase 雲端資料庫', 'error');
+            const sid = sanitizeTeacherId(state.schoolId) || 'default';
+            const sname = state.schoolName || sid;
+            const evs = (state.calendarEvents || []).filter(e => e && e.date && String(e.title || '').trim());
+            if (!evs.length) return toast('目前清單沒有行事曆可發佈', 'warn');
+            if (!confirm(`確定要將目前的 ${evs.length} 筆行事曆發佈為「${sname} (${sid})」的本校共用行事曆？\n（其他學校不會受到影響）`)) return;
+            registerSchoolDirectoryEntry(sid, sname);
+            runtime.firebaseDb.ref(`schools/${sid}/calendar`).set({
+              events: evs,
+              schoolName: sname,
+              updatedAt: Date.now(),
+              updatedBy: state.workspaceName || runtime.teacherId
+            }).then(() => {
+              playSound('chime');
+              toast(`🌐 已發佈 ${evs.length} 筆行事曆至「${sname}」共用！`);
+            }).catch(() => toast('發佈失敗，請檢查網路連線', 'error'));
+          });
+          on('btn-cal-pull-shared', 'click', () => {
+            if (!runtime.isTeacher) return;
+            if (!runtime.sharedCalendar.length) return toast(`「${state.schoolName}」雲端目前尚未發佈共用行事曆`, 'warn');
+            if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+            const seen = new Set(state.calendarEvents.map(e => `${e.date}|${e.title}`));
+            let added = 0;
+            runtime.sharedCalendar.forEach((ev, idx) => {
+              const key = `${ev.date}|${ev.title}`;
+              if (!seen.has(key)) {
+                state.calendarEvents.push({ id: 'cal_sh_' + Date.now() + '_' + idx, date: ev.date, title: ev.title });
+                seen.add(key);
+                added++;
+              }
+            });
+            renderCalendarEditor();
+            toast(`📥 已複製 ${added} 筆「${state.schoolName}」行事曆至個人清單（請按儲存生效）`);
+          });
+
+          on('set-use-shared-sched', 'change', (e) => {
+            if (!runtime.isTeacher) return;
+            state.useSharedSchedule = !!e.target.checked;
+            saveState(true);
+            tickClock();
+            toast(state.useSharedSchedule ? `🌐 已開啟同步「${state.schoolName}」共用作息鐘聲` : '已改為使用個人作息鐘聲');
+          });
+          on('btn-sched-publish-shared', 'click', () => {
+            if (!runtime.isTeacher) return;
+            if (!runtime.firebaseDb) return toast('尚未連線至 Firebase 雲端資料庫', 'error');
+            const sid = sanitizeTeacherId(state.schoolId) || 'default';
+            const sname = state.schoolName || sid;
+            const rows = document.querySelectorAll('#set-schedule-list .sched-row');
+            const nextSched = [];
+            rows.forEach(row => {
+              const nm = (row.querySelector('.sched-name')?.value || '').trim();
+              const st = (row.querySelector('.sched-start')?.value || '').trim();
+              const en = (row.querySelector('.sched-end')?.value || '').trim();
+              if (nm && st && en) nextSched.push({ name: nm, s: st, e: en });
+            });
+            if (!nextSched.length) return toast('請至少保留一個作息時段', 'warn');
+            if (!confirm(`確定要將這 ${nextSched.length} 個時段發佈為「${sname} (${sid})」的本校共用作息鐘聲表？`)) return;
+            registerSchoolDirectoryEntry(sid, sname);
+            runtime.firebaseDb.ref(`schools/${sid}/schedule`).set({
+              schedule: nextSched,
+              schoolName: sname,
+              updatedAt: Date.now(),
+              updatedBy: state.workspaceName || runtime.teacherId
+            }).then(() => {
+              playSound('chime');
+              toast(`🌐 已發佈「${sname}」共用作息鐘聲表！`);
+            }).catch(() => toast('發佈失敗，請檢查網路連線', 'error'));
+          });
+          on('btn-sched-pull-shared', 'click', () => {
+            if (!runtime.isTeacher) return;
+            if (!runtime.sharedSchedule.length) return toast(`「${state.schoolName}」雲端目前尚未發佈作息鐘聲表`, 'warn');
+            state.schedule = runtime.sharedSchedule.map(p => ({ ...p }));
+            renderScheduleEditor();
+            toast(`📥 已載入「${state.schoolName}」作息鐘聲表至編輯區！`);
           });
 
           on('btn-close-attendance', 'click', () => { if ($('modal-attendance')) $('modal-attendance').classList.add('hidden'); });
