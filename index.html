@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v2.4 教室小幫手三級權限＋跨裝置推播版</title>
+  <title>班級經營互動大螢幕系統 v2.5 新師純淨空間＋主畫面多校行事曆版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -636,16 +636,20 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.4 小幫手權限＋跨裝置推播版</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.5 新師純淨空間＋主頁多校行事曆</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
       </button>
 
-      <div class="teacher-only relative flex items-center">
-        <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
-        <select id="class-selector" aria-label="切換班級"
-          class="bg-white/15 hover:bg-white/25 text-white font-black text-sm md:text-base pl-8 pr-6 py-1.5 rounded-xl border border-white/20 focus:outline-none cursor-pointer transition"></select>
+      <div class="teacher-only inline-flex items-center gap-1">
+        <div class="relative flex items-center">
+          <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
+          <select id="class-selector" aria-label="切換班級"
+            class="bg-white/15 hover:bg-white/25 text-white font-black text-sm md:text-base pl-8 pr-6 py-1.5 rounded-xl border border-white/20 focus:outline-none cursor-pointer transition"></select>
+        </div>
+        <button id="btn-top-add-class" class="px-2 py-1.5 rounded-xl bg-emerald-500/80 hover:bg-emerald-500 text-white font-black text-xs md:text-sm border border-emerald-200/40 transition active:scale-95" title="立即建立新班級">＋班</button>
+        <button id="btn-top-del-class" class="px-2 py-1.5 rounded-xl bg-rose-500/35 hover:bg-rose-500/75 text-rose-100 font-black text-xs border border-rose-300/35 transition active:scale-95" title="刪除目前選取的班級">🗑</button>
       </div>
 
       <!-- 學生端僅顯示班級名稱徽章 -->
@@ -701,6 +705,27 @@
     <!-- 模組 1：大時鐘 -->
     <section id="view-clock" class="stage-pad w-full h-full flex flex-col items-center justify-center px-4 md:px-10 pb-20 pt-3 overflow-hidden">
       <div class="w-full max-w-5xl flex flex-col items-center justify-center gap-4">
+        <!-- 新老師全新空間：尚未建立任何班級時的快速建班引導卡 -->
+        <div id="new-teacher-onboarding-card" class="hidden teacher-only w-full max-w-3xl bg-gradient-to-r from-emerald-50 via-white to-amber-50 border-2 border-emerald-400 rounded-2xl p-4 shadow-md space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🎉</span>
+              <div>
+                <div class="font-black text-sm md:text-base text-[#234736]">歡迎進入您的全新教師空間！目前為乾淨空白狀態</div>
+                <div class="text-xs font-bold text-slate-600">不會有其他老師的舊班級，請立即建立您的第一個班級（日後隨時可在上方 ＋班／🗑 增刪）。</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="onboard-cls-name" type="text" placeholder="輸入班級名稱（例：801班）" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border-2 border-emerald-300 bg-white font-black text-sm focus:outline-none focus:border-[#234736]" />
+            <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-700">
+              <span>人數</span>
+              <input id="onboard-cls-count" type="number" min="1" max="45" value="24" class="w-12 text-center font-black text-sm focus:outline-none" />
+            </label>
+            <button type="button" id="btn-onboard-create-cls" class="px-4 py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs md:text-sm shadow-sm transition active:scale-95">＋ 建立第一個班級</button>
+          </div>
+        </div>
+
         <div class="helper-can hide-in-minimal bg-[#EFE6D5] p-1.5 rounded-2xl inline-flex items-center gap-1 shadow-inner">
           <button id="mode-btn-clock" class="px-5 py-2 rounded-xl text-sm md:text-base font-black transition shadow-sm bg-[#234736] text-white">🕒 數位時鐘</button>
           <button id="mode-btn-timer" class="px-5 py-2 rounded-xl text-sm md:text-base font-black transition text-slate-600 hover:text-slate-900">⏳ 倒數計時</button>
@@ -762,11 +787,24 @@
               <div id="clock-today-duty" class="text-base md:text-xl font-black text-[#2B241D] truncate">尚未排班</div>
             </div>
           </div>
-          <div class="bg-white/95 border-2 border-[#E8DEC8] rounded-2xl px-4 py-2.5 shadow-xs flex items-center gap-3">
-            <span class="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-xl shrink-0">📆</span>
-            <div class="min-w-0 flex-1 text-left">
-              <div class="text-[11px] font-black text-sky-800 tracking-wide">今日行事曆</div>
-              <div id="clock-today-calendar" class="text-base md:text-xl font-black text-[#234736] truncate">今日無特別行事</div>
+          <div class="bg-white/95 border-2 border-[#E8DEC8] rounded-2xl px-3.5 py-2.5 shadow-xs flex flex-col gap-1.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-xl shrink-0">📆</span>
+              <div class="min-w-0 flex-1 text-left">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-[11px] font-black text-sky-800 tracking-wide shrink-0">今日行事曆</span>
+                    <span id="clock-school-badge" class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-black text-[10px] truncate max-w-[110px]">🏫 預設學校</span>
+                  </div>
+                </div>
+                <div id="clock-today-calendar" class="text-base md:text-xl font-black text-[#234736] truncate">今日無特別行事</div>
+              </div>
+            </div>
+            <!-- 主畫面快速切換學校、帶入本校行事曆、放入行事曆 -->
+            <div class="teacher-only hide-in-minimal flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
+              <select id="clock-school-select" aria-label="主畫面切換學校行事曆" class="flex-1 min-w-[110px] px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50/70 text-indigo-950 font-black text-[11px] cursor-pointer focus:outline-none"></select>
+              <button type="button" id="btn-clock-pull-school-cal" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-black text-[11px] transition active:scale-95 shrink-0" title="立即同步並帶入所選學校的雲端行事曆">📥 帶入本校</button>
+              <button type="button" id="btn-clock-open-school-cal" class="px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] transition active:scale-95 shrink-0" title="為不同學校放入／匯入整學期行事曆">＋ 放入行事曆</button>
             </div>
           </div>
         </div>
@@ -2037,7 +2075,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入、小幫手權限與同步（v2.4）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入、小幫手權限與同步（v2.5）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2307,12 +2345,17 @@
               <input id="ws-new-pass" type="password" placeholder="自訂密碼" maxlength="20" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
             </div>
             <div>
-              <label class="text-[11px] font-black text-slate-600">所屬學校代碼（不同校分開）</label>
-              <input id="ws-new-school" type="text" placeholder="例：lkes（可留空）" maxlength="24" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
+              <label class="text-[11px] font-black text-slate-600">選擇或自訂學校代碼</label>
+              <select id="ws-new-school-select" class="w-full mt-0.5 px-2 py-1.5 rounded-xl border border-amber-300 bg-white font-bold text-xs cursor-pointer"></select>
             </div>
           </div>
-          <div class="flex justify-end">
-            <button type="button" id="btn-ws-create" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">🚀 檢查代碼並建立我的獨立空間</button>
+          <div id="ws-new-school-custom-row" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="ws-new-school" type="text" placeholder="新學校代碼（英數，例：lkes、fxjh）" maxlength="24" class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
+            <input id="ws-new-school-name" type="text" placeholder="新學校名稱（例：鹿港國小、福興國中）" class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-bold text-xs" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-amber-900/80">✨ 新老師將獲得 100% 乾淨空白空間（不會帶入前一位老師的班級），進入後即可自由建立班級！</span>
+            <button type="button" id="btn-ws-create" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">🚀 建立全新純淨獨立空間</button>
           </div>
         </div>
 
@@ -2441,6 +2484,88 @@
     </div>
   </div>
 
+
+  <!-- ==================== 視窗 10：主頁面多校行事曆快速放入與帶入 ==================== -->
+  <div id="modal-school-calendar" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 md:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
+      <div class="bg-gradient-to-r from-[#234736] to-sky-800 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 class="text-lg md:text-xl font-black">🏫 各校行事曆管理（放入與帶入）</h3>
+          <span id="sc-modal-school-pill" class="px-2.5 py-0.5 rounded-full bg-white/20 text-amber-200 text-xs font-black">預設學校</span>
+        </div>
+        <button id="btn-close-school-cal" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
+      </div>
+
+      <div class="p-4 md:p-5 space-y-4 overflow-y-auto custom-scroll flex-1">
+        <!-- 區塊 1：切換或建立學校 -->
+        <div class="bg-indigo-50/85 border-2 border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-black text-indigo-950">1. 選擇要「帶入」或「放入行事曆」的學校（不同學校彼此完全獨立）</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sc-school-select" class="px-2.5 py-1.5 rounded-xl border border-indigo-300 bg-white font-black text-xs text-indigo-950 cursor-pointer max-w-[180px]"></select>
+            <input id="sc-school-id" type="text" placeholder="學校代碼(英數)" maxlength="24" class="w-28 px-2.5 py-1.5 rounded-xl border border-indigo-300 bg-white font-mono font-bold text-xs" />
+            <input id="sc-school-name" type="text" placeholder="學校名稱(例：福興國中)" class="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-xl border border-indigo-300 bg-white font-bold text-xs" />
+            <button type="button" id="btn-sc-switch-school" class="px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-black text-xs transition active:scale-95 shrink-0">切換／建立學校</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-200/70">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-black text-indigo-950">
+              <input id="sc-use-shared-toggle" type="checkbox" checked class="accent-indigo-700 w-4 h-4" />
+              <span>🌐 主畫面與聯絡簿同步顯示此校行事曆</span>
+              <span id="sc-cloud-count-badge" class="px-2 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-700 text-[11px]">雲端 0 筆</span>
+            </label>
+            <button type="button" id="btn-sc-pull-to-local" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shadow-2xs transition active:scale-95">📥 一鍵帶入此校行事曆到本空間</button>
+          </div>
+        </div>
+
+        <!-- 區塊 2：為所選學校放入行事曆 -->
+        <div class="bg-sky-50/75 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs md:text-sm font-black text-[#234736]">2. 放入「<span id="sc-edit-school-label">預設學校</span>」行事曆（單筆／批次貼上／匯入檔案）</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label class="px-2.5 py-1 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs cursor-pointer shadow-2xs">
+                ⬆️ 匯入 CSV / TXT / ICS
+                <input id="input-sc-import" type="file" accept=".csv,.txt,.ics" class="hidden" />
+              </label>
+              <button type="button" id="btn-sc-sample" class="px-2.5 py-1 rounded-xl bg-white border border-sky-200 hover:bg-sky-100 text-sky-900 font-bold text-xs">⬇️ 範例檔</button>
+            </div>
+          </div>
+
+          <!-- 單筆新增 -->
+          <div class="flex flex-wrap items-center gap-2 bg-white border border-sky-200 rounded-xl p-2">
+            <input id="sc-add-date" type="date" class="px-2 py-1.5 rounded-lg border font-bold text-xs bg-slate-50" />
+            <input id="sc-add-title" type="text" placeholder="輸入行事曆事項（例：段考、校慶預演、朝會）" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border font-bold text-xs" />
+            <button type="button" id="btn-sc-add-event" class="px-3 py-1.5 rounded-lg bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs">＋ 加入</button>
+          </div>
+
+          <!-- 批次貼上 -->
+          <details class="bg-white/95 border border-sky-200 rounded-xl p-2.5">
+            <summary class="text-xs font-black text-sky-900 cursor-pointer select-none">📋 點此展開「批次貼上整學期行事曆」（支援西元、民國年、Excel 兩欄）</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="sc-bulk-text" rows="4" placeholder="每行一筆，例如：&#10;2026-12-15 朝會升旗&#10;115/12/18 段考複習&#10;12/25 聖誕同樂會"
+                class="w-full p-2.5 rounded-xl border border-slate-300 font-mono font-bold text-xs"></textarea>
+              <div class="flex justify-end">
+                <button type="button" id="btn-sc-bulk-add" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">📥 批次加入下方清單</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 區塊 3：學校行事曆清單與發佈 -->
+        <div class="bg-white border border-[#E8DEC8] rounded-2xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs md:text-sm font-black text-[#234736]">📅 本校雲端行事曆預覽與編輯（<span id="sc-list-count">共 0 筆</span>）</span>
+            <button type="button" id="btn-sc-clear-list" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">🗑 清空清單</button>
+          </div>
+          <div id="sc-events-list" class="space-y-1.5 max-h-52 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-500">發佈後，本校所有開啟同步的老師在主畫面都會即時看到這份行事曆！</span>
+        <button type="button" id="btn-sc-publish" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:opacity-95 text-white font-black text-sm shadow transition active:scale-95">🚀 儲存並發佈為本校共用行事曆</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 遠端推播：頂部醒目橫幅 ==================== -->
   <div id="banner-remote-broadcast" style="display:none;z-index:9980;" class="hidden bc-banner-in fixed top-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-5xl rounded-2xl border-2 px-5 py-3 shadow-2xl flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
@@ -2550,7 +2675,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v2.4';
+        const APP_VERSION = 'v2.5';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -2995,8 +3120,116 @@
           };
         }
 
-        function createInitialState(tid = activeTeacherId, displayName = '') {
-          const savedPass = safeGetStorage(getPassKey(tid), '') || safeGetStorage('smart_classroom_teacher_passcode', '8888') || '8888';
+        function createBlankClass(id, name, studentCount = 24) {
+          const cnt = Math.max(0, Math.min(45, parseInt(studentCount, 10) || 0));
+          const students = Array.from({ length: cnt }, (_, i) => {
+            const no = i + 1;
+            return {
+              no,
+              name: `學生${no}`,
+              pin: getDefaultStudentPin(no),
+              score: 0,
+              avatarSeed: i,
+              animal: CUTE_ANIMALS[i % CUTE_ANIMALS.length].id,
+              photoData: ''
+            };
+          });
+          const seatCols = 6;
+          const seatRows = Math.max(2, Math.min(8, Math.ceil(Math.max(1, cnt) / seatCols)));
+          const seatOrder = students.map(s => s.no);
+          const today = todayISO();
+          return {
+            id,
+            name,
+            helperAccount: 'class',
+            helperPasscode: '1234',
+            students,
+            absentNos: [],
+            seatRows,
+            seatCols,
+            seatOrder,
+            appearance: {
+              theme: 'classroom',
+              holiday: 'none',
+              hideEmptySeats: false,
+              hideBulletin: false,
+              bulletinText: `${name} 學習園地`,
+              teacherPerspective: true,
+              sceneAnim: true,
+              studentPose: 'chair',
+              floorType: 'terrazzo',
+              deskItem: 'empty',
+              showAC: false,
+              clockStyle: 'analog',
+              hideScores: false
+            },
+            reminder: '☀️ 歡迎使用班級互動大螢幕',
+            tasks: [],
+            classScore: 0,
+            hwZone: {
+              bonusRule: 'submitted',
+              skipAbsent: true,
+              items: []
+            },
+            homeworks: [],
+            contactBooks: {},
+            freeBoard: {
+              title: '📢 班級公告',
+              content: '',
+              chalk: 'white'
+            },
+            exam: {
+              title: `${new Date().getFullYear() - 1911}學年度 定期評量`,
+              offsetMin: 0,
+              autoStart: true,
+              rules: '• 桌面淨空，僅留文具與水壺\n• 提早寫完請安靜檢查，不可交談',
+              slots: [
+                { id: 'e1', subject: '國文', start: '08:15', end: '09:05', note: '' },
+                { id: 'e2', subject: '數學', start: '09:20', end: '10:10', note: '' }
+              ]
+            },
+            gacha: {
+              coins: 3,
+              prizes: ['🍬 全班一人一顆糖果', '🎵 午休前放一首點播歌', '⏰ 下課延長 3 分鐘', '🌟 全班每人加 2 分'],
+              history: []
+            },
+            checkin: {
+              date: today,
+              lateTime: '07:50',
+              cutoffTime: '08:10',
+              enableCutoff: true,
+              records: {}
+            },
+            pomodoro: {
+              presetMins: 25,
+              accumulatedSec: 0,
+              totalFocusSec: 0,
+              bonusAwarded: 0
+            },
+            dutySchedule: {
+              entries: {},
+              perDay: 2,
+              startDate: today,
+              endDate: shiftISO(today, 120),
+              startNo: 1,
+              format: 'no',
+              skipWeekends: true
+            },
+            groupRace: createDefaultGroupRace(students)
+          };
+        }
+
+        const EMPTY_CLASS_PLACEHOLDER = createBlankClass('__empty__', '尚未建立班級', 0);
+
+        function createInitialState(tid = activeTeacherId, displayName = '', opts = {}) {
+          const isBlankSpace = !!opts.blank || tid !== 'default';
+          const savedPass = isBlankSpace
+            ? (safeGetStorage(getPassKey(tid), '') || '8888')
+            : (safeGetStorage(getPassKey(tid), '') || safeGetStorage('smart_classroom_teacher_passcode', '8888') || '8888');
+          const sid = sanitizeTeacherId(opts.schoolId) || 'default';
+          const sname = (opts.schoolName && String(opts.schoolName).trim())
+            ? String(opts.schoolName).trim()
+            : (sid === 'default' ? '預設學校' : `${sid} 學校`);
           const today = todayISO();
           const nextSchool = getNextSchoolDayInfo(today).iso;
           return {
@@ -3005,19 +3238,19 @@
             academicYear: `${new Date().getFullYear() - 1911}學年度`,
             workspaceId: tid,
             workspaceName: displayName || (tid === 'default' ? '預設教師空間' : `${tid} 老師空間`),
-            schoolId: 'default',
-            schoolName: '預設學校',
+            schoolId: sid,
+            schoolName: sname,
             useSharedCalendar: true,
             useSharedSchedule: true,
             teacherAccount: safeGetStorage(getAccKey(tid), 'teacher') || 'teacher',
             teacherPasscode: savedPass,
             schedule: DEFAULT_SCHEDULE.map(p => ({ ...p })),
-            calendarEvents: [
+            calendarEvents: isBlankSpace ? [] : [
               { id: 'cal1', date: today, title: '朝會升旗・服裝儀容檢查' },
               { id: 'cal2', date: nextSchool, title: '週會・繳交班級回條' }
             ],
-            currentClassId: 'c702',
-            classes: [
+            currentClassId: isBlankSpace ? '' : 'c702',
+            classes: isBlankSpace ? [] : [
               createDefaultClass('c702', '702班'),
               createDefaultClass('c706', '706班'),
               createDefaultClass('c907', '907班'),
@@ -3045,10 +3278,12 @@
         }
 
         function normalizeState(raw) {
-          const base = createInitialState();
+          const base = createInitialState(activeTeacherId);
           if (!raw || typeof raw !== 'object') return base;
+          // 允許新老師空間擁有 0 個班級（純淨空白），絕不自動塞入前一位老師的 702/706 班級！
+          const hasClassesProp = Object.prototype.hasOwnProperty.call(raw, 'classes') || !!raw.workspaceId;
           const rawClasses = toArray(raw.classes);
-          if (!rawClasses.length) return base;
+          if (!hasClassesProp && !rawClasses.length) return base;
           raw.classes = rawClasses;
           raw.version = APP_VERSION;
           raw.academicYear = (typeof raw.academicYear === 'string' && raw.academicYear.trim())
@@ -3189,7 +3424,8 @@
               });
             }
           });
-          if (!raw.classes.some(c => c.id === raw.currentClassId)) raw.currentClassId = raw.classes[0].id;
+          if (!raw.classes.length) raw.currentClassId = '';
+          else if (!raw.classes.some(c => c.id === raw.currentClassId)) raw.currentClassId = raw.classes[0].id;
           return raw;
         }
 
@@ -3203,7 +3439,15 @@
         }
 
         let state = loadState(activeTeacherId);
-        const getCls = () => state.classes.find(c => c.id === state.currentClassId) || state.classes[0];
+        const hasAnyClass = () => Array.isArray(state?.classes) && state.classes.length > 0;
+        const getCls = () => (state.classes.find(c => c.id === state.currentClassId) || state.classes[0] || EMPTY_CLASS_PLACEHOLDER);
+        function requireClassOrWarn() {
+          if (hasAnyClass()) return true;
+          toast('👋 請先建立您的第一個班級（點上方「＋班」或在主畫面輸入班級名稱）！', 'warn');
+          switchTab('clock', true);
+          if ($('onboard-cls-name')) $('onboard-cls-name').focus();
+          return false;
+        }
 
         const savedSeat = parseInt(safeGetStorage(getSeatKey(), '') || (activeTeacherId === 'default' ? safeGetStorage('smart_classroom_student_seat_v1', '') : ''), 10);
         const savedAuthedPin = safeGetStorage(getAuthPinKey(), '') || (activeTeacherId === 'default' ? safeGetStorage('smart_classroom_student_authed_pin_v1', '') : '');
@@ -3276,6 +3520,8 @@
           hwzActiveId: null,
           hwzBrush: 'cycle',
           nyBackupDone: false,
+          scDraftEvents: [],
+          pendingReloadScModal: false,
           cbDate: todayISO(),
           cbHighlighted: new Set(),
           examSimSlotId: null,
@@ -3518,8 +3764,8 @@
               const isFirst = !firstSnapshotHandled;
               firstSnapshotHandled = true;
 
-              const remoteClasses = remote ? toArray(remote.classes) : [];
-              if (!remote || !remoteClasses.length) {
+              const hasValidRemote = !!(remote && typeof remote === 'object' && (remote.workspaceId || toArray(remote.classes).length));
+              if (!hasValidRemote) {
                 if (isFirst && (runtime.isTeacher || (state.updatedAt || 0) > 0)) {
                   saveState(true);
                   registerTeacherDirectoryEntry(tid, state.workspaceName);
@@ -3613,10 +3859,30 @@
           if (!runtime.firebaseDb) return;
           const db = runtime.firebaseDb;
           const sid = sanitizeTeacherId(forceSchoolId || state?.schoolId) || 'default';
+          const schoolChanged = runtime.attachedSchoolId !== sid;
           runtime.attachedSchoolId = sid;
 
           try { if (runtime.sharedCalRef) runtime.sharedCalRef.off(); } catch (_) {}
           try { if (runtime.sharedSchedRef) runtime.sharedSchedRef.off(); } catch (_) {}
+
+          if (schoolChanged) {
+            runtime.sharedCalendar = [];
+            runtime.sharedCalendarMeta = '';
+            runtime.sharedSchedule = [];
+          }
+
+          const syncScModalIfPending = () => {
+            if (runtime.pendingReloadScModal && $('modal-school-calendar') && !$('modal-school-calendar').classList.contains('hidden')) {
+              runtime.pendingReloadScModal = false;
+              runtime.scDraftEvents = (runtime.sharedCalendar || []).map((ev, i) => ({
+                id: ev.id || ('sc_' + Date.now() + '_' + i),
+                date: ev.date,
+                title: ev.title
+              }));
+              syncSchoolCalendarModalHeader();
+              renderSchoolCalDraftList();
+            }
+          };
 
           runtime.sharedCalRef = db.ref(`schools/${sid}/calendar`);
           runtime.sharedCalRef.on('value', (snap) => {
@@ -3626,12 +3892,13 @@
                 // 相容舊版單校共用節點
                 db.ref('school_shared/calendar').once('value').then(oldSnap => {
                   const ov = oldSnap.val();
-                  if (ov && runtime.attachedSchoolId === 'default') {
-                    runtime.sharedCalendar = toArray(ov.events).filter(e => e && e.date && String(e.title || '').trim());
-                    runtime.sharedCalendarMeta = ov.updatedBy ? `最近由「${ov.updatedBy}」更新` : '';
+                  if (runtime.attachedSchoolId === 'default') {
+                    runtime.sharedCalendar = ov ? toArray(ov.events).filter(e => e && e.date && String(e.title || '').trim()) : [];
+                    runtime.sharedCalendarMeta = (ov && ov.updatedBy) ? `最近由「${ov.updatedBy}」更新` : '';
                     renderClockTimer(); renderContact(); renderClassroomLandmarks(getCls()); updateSharedControlsUI();
+                    syncScModalIfPending();
                   }
-                }).catch(() => {});
+                }).catch(() => { syncScModalIfPending(); });
                 return;
               }
               runtime.sharedCalendar = val ? toArray(val.events).filter(e => e && e.date && String(e.title || '').trim()) : [];
@@ -3640,6 +3907,7 @@
               renderContact();
               renderClassroomLandmarks(getCls());
               updateSharedControlsUI();
+              syncScModalIfPending();
             } catch (err) { console.error('shared calendar error:', err); }
           });
 
@@ -3889,6 +4157,137 @@
           if ($('set-use-shared-sched')) $('set-use-shared-sched').checked = state.useSharedSchedule !== false;
           if ($('set-shared-sched-title')) $('set-shared-sched-title').textContent = `🌐 同步使用「${curSname}」共用作息鐘聲表`;
           if ($('set-shared-sched-badge')) $('set-shared-sched-badge').textContent = `雲端 ${runtime.sharedSchedule.length} 時段`;
+
+          // 同步更新主頁面（大時鐘看板）的學校下拉選單、徽章與帶入按鈕
+          if ($('clock-school-badge')) $('clock-school-badge').textContent = `🏫 ${curSname}`;
+          if ($('btn-clock-pull-school-cal')) {
+            $('btn-clock-pull-school-cal').textContent = `📥 帶入(${runtime.sharedCalendar.length}筆)`;
+          }
+          const cSel = $('clock-school-select');
+          if (cSel) {
+            const entries = Object.entries(runtime.schoolsDirectory || {});
+            if (!entries.some(([id]) => id === curSid)) entries.unshift([curSid, { name: curSname }]);
+            entries.sort((a, b) => a[0].localeCompare(b[0]));
+            cSel.innerHTML = entries.map(([id, meta]) => {
+              const nm = (meta && meta.name) ? meta.name : id;
+              return `<option value="${escapeHTML(id)}">🏫 ${escapeHTML(nm)} (${escapeHTML(id)})</option>`;
+            }).join('') + `<option value="__new__">＋ 新增／管理其他學校...</option>`;
+            cSel.value = curSid;
+          }
+          // 若主頁多校行事曆彈窗正在開啟，同步其學校選單與筆數
+          if ($('modal-school-calendar') && !$('modal-school-calendar').classList.contains('hidden')) {
+            syncSchoolCalendarModalHeader();
+          }
+          // 同步新空間建立視窗的學校下拉選單
+          populateWsNewSchoolSelect();
+        }
+
+        function populateWsNewSchoolSelect() {
+          const sel = $('ws-new-school-select');
+          if (!sel) return;
+          const prevVal = sel.value;
+          const entries = Object.entries(runtime.schoolsDirectory || {});
+          const curSid = sanitizeTeacherId(state.schoolId) || 'default';
+          const curSname = state.schoolName || (curSid === 'default' ? '預設學校' : curSid);
+          if (!entries.some(([id]) => id === curSid)) entries.unshift([curSid, { name: curSname }]);
+          entries.sort((a, b) => a[0].localeCompare(b[0]));
+          sel.innerHTML = entries.map(([id, meta]) => {
+            const nm = (meta && meta.name) ? meta.name : id;
+            return `<option value="${escapeHTML(id)}">🏫 ${escapeHTML(nm)} (${escapeHTML(id)})</option>`;
+          }).join('') + `<option value="__custom__">＋ 輸入全新學校代碼...</option>`;
+          if (prevVal && (prevVal === '__custom__' || entries.some(([id]) => id === prevVal))) {
+            sel.value = prevVal;
+          } else {
+            sel.value = curSid;
+          }
+          if ($('ws-new-school-custom-row')) {
+            $('ws-new-school-custom-row').classList.toggle('hidden', sel.value !== '__custom__');
+          }
+        }
+
+        // ==================== 主頁面多校行事曆快速放入與帶入彈窗 ====================
+        function syncSchoolCalendarModalHeader() {
+          const curSid = sanitizeTeacherId(state.schoolId) || 'default';
+          const curSname = state.schoolName || (curSid === 'default' ? '預設學校' : curSid);
+          if ($('sc-modal-school-pill')) $('sc-modal-school-pill').textContent = `${curSname} (${curSid})`;
+          if ($('sc-edit-school-label')) $('sc-edit-school-label').textContent = curSname;
+          if ($('sc-use-shared-toggle')) $('sc-use-shared-toggle').checked = state.useSharedCalendar !== false;
+          if ($('sc-cloud-count-badge')) $('sc-cloud-count-badge').textContent = `雲端 ${runtime.sharedCalendar.length} 筆`;
+          if ($('sc-school-id') && document.activeElement !== $('sc-school-id')) $('sc-school-id').value = curSid;
+          if ($('sc-school-name') && document.activeElement !== $('sc-school-name')) $('sc-school-name').value = curSname;
+          const sel = $('sc-school-select');
+          if (sel) {
+            const entries = Object.entries(runtime.schoolsDirectory || {});
+            if (!entries.some(([id]) => id === curSid)) entries.unshift([curSid, { name: curSname }]);
+            entries.sort((a, b) => a[0].localeCompare(b[0]));
+            sel.innerHTML = entries.map(([id, meta]) => {
+              const nm = (meta && meta.name) ? meta.name : id;
+              return `<option value="${escapeHTML(id)}">${escapeHTML(nm)} (${escapeHTML(id)})</option>`;
+            }).join('');
+            sel.value = curSid;
+          }
+        }
+
+        function renderSchoolCalDraftList() {
+          const listEl = $('sc-events-list');
+          if (!listEl) return;
+          runtime.scDraftEvents.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+          if ($('sc-list-count')) $('sc-list-count').textContent = `共 ${runtime.scDraftEvents.length} 筆`;
+          listEl.innerHTML = runtime.scDraftEvents.map((ev, idx) => `
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5" data-idx="${idx}">
+              <input type="date" data-idx="${idx}" value="${escapeHTML(ev.date)}" class="sc-edit-date px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-xs" />
+              <input type="text" data-idx="${idx}" value="${escapeHTML(ev.title)}" class="sc-edit-title flex-1 min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-xs text-slate-800" />
+              <button type="button" data-idx="${idx}" class="sc-del-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs">✕</button>
+            </div>`).join('') || '<div class="text-center py-6 text-slate-400 font-bold text-xs">此學校目前尚無行事曆，可由上方單筆加入、批次貼上或匯入 CSV/TXT/ICS 檔案！</div>';
+        }
+
+        function openSchoolCalendarModal(focusNewSchool = false) {
+          if (!runtime.isTeacher) return;
+          runtime.scDraftEvents = (runtime.sharedCalendar || []).map((ev, i) => ({
+            id: ev.id || ('sc_' + Date.now() + '_' + i),
+            date: ev.date,
+            title: ev.title
+          }));
+          if ($('sc-add-date') && !$('sc-add-date').value) $('sc-add-date').value = todayISO();
+          syncSchoolCalendarModalHeader();
+          renderSchoolCalDraftList();
+          if ($('modal-school-calendar')) $('modal-school-calendar').classList.remove('hidden');
+          if (focusNewSchool && $('sc-school-id')) {
+            $('sc-school-id').value = '';
+            if ($('sc-school-name')) $('sc-school-name').value = '';
+            $('sc-school-id').focus();
+          }
+        }
+
+        function switchSchoolAndLoadCalendar(sid, sname) {
+          const cleanSid = sanitizeTeacherId(sid);
+          if (!cleanSid) return toast('學校代碼限 2～24 碼英數字（例：lkes、fxjh）', 'warn');
+          const dirMeta = runtime.schoolsDirectory && runtime.schoolsDirectory[cleanSid];
+          const finalName = (sname && sname.trim()) ? sname.trim() : ((dirMeta && dirMeta.name) ? dirMeta.name : (cleanSid === 'default' ? '預設學校' : `${cleanSid} 學校`));
+          state.schoolId = cleanSid;
+          state.schoolName = finalName;
+          state.useSharedCalendar = true;
+          saveState(true);
+          registerSchoolDirectoryEntry(cleanSid, finalName);
+          attachSchoolSharedListeners(cleanSid);
+          updateSharedControlsUI();
+          renderClockTimer();
+          playSound('pop');
+          toast(`🏫 已切換至「${finalName} (${cleanSid})」，並即時同步該校行事曆！`);
+          // 若多校行事曆彈窗開啟中，標記待雲端資料回傳立即更新編輯區（離線時立即刷新）
+          if ($('modal-school-calendar') && !$('modal-school-calendar').classList.contains('hidden')) {
+            if (runtime.firebaseDb) {
+              runtime.pendingReloadScModal = true;
+            } else {
+              runtime.scDraftEvents = (runtime.sharedCalendar || []).map((ev, i) => ({
+                id: ev.id || ('sc_' + Date.now() + '_' + i),
+                date: ev.date,
+                title: ev.title
+              }));
+              syncSchoolCalendarModalHeader();
+              renderSchoolCalDraftList();
+            }
+          }
         }
 
         function renderWorkspaceModal() {
@@ -3926,6 +4325,7 @@
 
         function openWorkspaceModal() {
           renderWorkspaceModal();
+          populateWsNewSchoolSelect();
           if ($('modal-workspace')) $('modal-workspace').classList.remove('hidden');
         }
 
@@ -4300,6 +4700,7 @@
 
         function openBroadcastModal() {
           if (!runtime.isTeacher) return;
+          if (!requireClassOrWarn()) return;
           const cls = getCls();
           const curBc = runtime.liveBroadcasts && runtime.liveBroadcasts[cls.id];
           if (curBc && curBc.active) {
@@ -4366,9 +4767,19 @@
           document.body.classList.toggle('is-helper', !!runtime.isHelper);
 
           const sel = $('class-selector');
+          const hasCls = hasAnyClass();
           if (sel) {
-            sel.innerHTML = state.classes.map(c => `<option value="${c.id}" class="text-slate-900">${escapeHTML(c.name)}</option>`).join('');
-            sel.value = cls.id;
+            if (hasCls) {
+              sel.innerHTML = state.classes.map(c => `<option value="${c.id}" class="text-slate-900">${escapeHTML(c.name)}</option>`).join('');
+              sel.value = cls.id;
+            } else {
+              sel.innerHTML = '<option value="" class="text-slate-500">尚未建立班級</option>';
+              sel.value = '';
+            }
+          }
+          if ($('btn-top-del-class')) $('btn-top-del-class').classList.toggle('hidden', !hasCls);
+          if ($('new-teacher-onboarding-card')) {
+            $('new-teacher-onboarding-card').classList.toggle('hidden', hasCls || !runtime.isTeacher);
           }
 
           if ($('header-workspace-name')) $('header-workspace-name').textContent = state.workspaceName || runtime.teacherId;
@@ -4553,10 +4964,25 @@
           }
           const todayCal = getCalendarEventsForDate(today);
           if ($('clock-today-calendar')) {
-            const calStr = todayCal.length ? todayCal.map(ev => ev.title).join(' ｜ ') : '今日無特別行事';
+            let calStr = '';
+            if (todayCal.length) {
+              calStr = todayCal.map(ev => ev.title).join(' ｜ ');
+            } else {
+              // 尋找未來 14 天內最近的一筆學校／個人行事曆作為預告
+              let upcoming = null;
+              for (let dOff = 1; dOff <= 14; dOff++) {
+                const iso = shiftISO(today, dOff);
+                const evs = getCalendarEventsForDate(iso);
+                if (evs.length) { upcoming = { iso, title: evs[0].title }; break; }
+              }
+              calStr = upcoming
+                ? `今日無特別行事（近期 ${formatShortTWDate(upcoming.iso)}：${upcoming.title}）`
+                : '今日無特別行事（可由下方切換學校或放入行事曆）';
+            }
             $('clock-today-calendar').textContent = calStr;
             $('clock-today-calendar').title = calStr;
           }
+          updateSharedControlsUI();
         }
 
         // ==================== 任務完成 100% 灑彩帶慶祝引擎 ====================
@@ -7240,7 +7666,7 @@
         }
 
         function openGroupManagerModal() {
-          if (!runtime.isTeacher) return;
+          if (!runtime.isTeacher || !requireClassOrWarn()) return;
           const gr = getCls().groupRace;
           if (!runtime.groupMgrActiveId || !gr.groups.some(g => g.id === runtime.groupMgrActiveId)) {
             runtime.groupMgrActiveId = gr.groups[0]?.id || null;
@@ -7765,6 +8191,7 @@
         // ==================== 缺席編輯彈窗 ====================
         function openAttendanceModal() {
           if (!canAssist()) return;
+          if (!requireClassOrWarn()) return;
           const cls = getCls();
           const grid = $('attendance-modal-grid');
           if (!grid) return;
@@ -7922,7 +8349,7 @@
             if (e.key === 'Escape') {
               if (runtime.screenMasked) { toggleScreenMask(false); return; }
               stopConfettiCelebration();
-              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'modal-group-icon', 'modal-group-manager', 'modal-workspace', 'modal-remote-broadcast', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
+              ['modal-settings', 'modal-hw-checklist', 'modal-attendance', 'modal-tablet-sync', 'modal-animal-picker', 'modal-group-icon', 'modal-group-manager', 'modal-workspace', 'modal-remote-broadcast', 'modal-school-calendar', 'drawer-exam-slots', 'overlay-cb-project'].forEach(id => {
                 if ($(id)) $(id).classList.add('hidden');
               });
               return;
@@ -8040,7 +8467,7 @@
             if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
-            toast('👩‍🏫 已以最高權限老師身分登入（v2.4）！');
+            toast('👩‍🏫 已以最高權限老師身分登入（v2.5）！');
           });
 
           on('btn-save-new-passcode', 'click', () => {
@@ -8223,7 +8650,7 @@
           on('task-mode-no', 'click', () => { state.ui.taskShowName = false; saveState(false); renderTasks(); });
           on('task-mode-name', 'click', () => { state.ui.taskShowName = true; saveState(false); renderTasks(); });
           on('btn-add-task', 'click', () => {
-            if (!canAssist()) return;
+            if (!canAssist() || !requireClassOrWarn()) return;
             const title = prompt('請輸入新任務名稱（例如：繳交回條）：');
             if (!title?.trim()) return;
             const clsTasks = getCls().tasks; clsTasks.push({ id: 't_' + Date.now(), title: title.trim(), doneNos: [], top10Rewarded: false, allDoneRewarded: false, animal: CUTE_ANIMALS[clsTasks.length % CUTE_ANIMALS.length].id });
@@ -8354,7 +8781,7 @@
           on('btn-open-hw-checklist', 'click', () => openHwChecklist());
           on('btn-zoom-to-checklist', 'click', () => openHwChecklist(runtime.zoomHwId));
           on('btn-add-hw-quick', 'click', () => {
-            if (!canAssist()) return;
+            if (!canAssist() || !requireClassOrWarn()) return;
             const title = prompt('請輸入新作業名稱（例如：數學習作 P.30）：');
             if (!title?.trim()) return;
             const hw = { id: 'hw_' + Date.now(), title: title.trim(), date: todayISO(), missingNos: [], corrNos: [], struckMissing: [], struckCorr: [] };
@@ -8525,7 +8952,7 @@
             saveState(); renderContact(); toast('📋 已複製前一天聯絡簿');
           });
           const addContactItemWithTag = (tagId = '') => {
-            if (!canAssist()) return;
+            if (!canAssist() || !requireClassOrWarn()) return;
             const day = getContactDay(getCls(), runtime.cbDate);
             const placeholders = { write: '寫作／習作項目', exam: '考試／背誦範圍', bring: '記得攜帶物品', other: '其他提醒事項' };
             const newId = 'ci_' + Date.now() + '_' + Math.floor(Math.random() * 100);
@@ -9362,10 +9789,235 @@
             const pick = e.target.closest('.set-holiday-pick');
             if (pick) { getCls().appearance.holiday = pick.dataset.holiday; renderSettingsAppearance(); renderSeats(); playSound('pop'); }
           });
+          function createAndSwitchCleanClass(name, stuCount = 24) {
+            const cleanName = String(name || '').trim();
+            if (!cleanName) return toast('請輸入班級名稱（例如：801班）', 'warn');
+            const nc = createBlankClass('c_' + Date.now() + '_' + Math.floor(Math.random() * 100), cleanName, stuCount);
+            state.classes.push(nc);
+            state.currentClassId = nc.id;
+            runtime.seatSelected.clear();
+            runtime.zoomHwId = null;
+            runtime.hwzActiveId = null;
+            saveState(true);
+            renderAll();
+            playSound('chime');
+            toast(`🏫 已建立全新乾淨班級「${nc.name}」（${nc.students.length} 人）！`);
+            return nc;
+          }
+
+          function deleteCurrentClassWithConfirm() {
+            if (!hasAnyClass()) return toast('目前沒有可刪除的班級', 'warn');
+            const cls = getCls();
+            if (!confirm(`確定要刪除「${cls.name}」？\n（將同步清除該班所有紀錄，此操作無法復原）`)) return;
+            clearClassLiveFirebaseNodes(cls.id, true);
+            state.classes = state.classes.filter(c => c.id !== cls.id);
+            state.currentClassId = state.classes[0]?.id || '';
+            runtime.seatSelected.clear();
+            runtime.zoomHwId = null;
+            runtime.hwzActiveId = null;
+            saveState(true);
+            renderAll();
+            playSound('pop');
+            toast(`🗑 已刪除「${cls.name}」`);
+          }
+
+          on('btn-top-add-class', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const nm = prompt('請輸入新班級名稱（例如：801班）：');
+            if (!nm || !nm.trim()) return;
+            const cntStr = prompt(`請輸入「${nm.trim()}」學生人數（預設 24 人）：`, '24');
+            if (cntStr === null) return;
+            const cnt = Math.max(1, Math.min(45, parseInt(cntStr, 10) || 24));
+            createAndSwitchCleanClass(nm.trim(), cnt);
+          });
+          on('btn-top-del-class', 'click', () => {
+            if (!runtime.isTeacher) return;
+            deleteCurrentClassWithConfirm();
+          });
+          on('btn-onboard-create-cls', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const nm = ($('onboard-cls-name')?.value || '').trim();
+            const cnt = Math.max(1, Math.min(45, parseInt($('onboard-cls-count')?.value, 10) || 24));
+            const created = createAndSwitchCleanClass(nm, cnt);
+            if (created && $('onboard-cls-name')) $('onboard-cls-name').value = '';
+          });
+
+          // ==================== 主頁面多校行事曆事件 ====================
+          on('clock-school-select', 'change', (e) => {
+            if (!runtime.isTeacher) return;
+            const val = e.target.value;
+            if (val === '__new__') {
+              openSchoolCalendarModal(true);
+              return;
+            }
+            const meta = runtime.schoolsDirectory && runtime.schoolsDirectory[val];
+            switchSchoolAndLoadCalendar(val, meta?.name || '');
+          });
+          on('btn-clock-pull-school-cal', 'click', () => {
+            if (!runtime.isTeacher) return;
+            state.useSharedCalendar = true;
+            if (!runtime.sharedCalendar.length) {
+              saveState(true);
+              renderClockTimer();
+              openSchoolCalendarModal(false);
+              return toast(`「${state.schoolName}」雲端目前尚無行事曆，請在此放入！`, 'warn');
+            }
+            if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+            const seen = new Set(state.calendarEvents.map(e => `${e.date}|${e.title}`));
+            let added = 0;
+            runtime.sharedCalendar.forEach((ev, idx) => {
+              const key = `${ev.date}|${ev.title}`;
+              if (!seen.has(key)) {
+                state.calendarEvents.push({ id: 'cal_sh_' + Date.now() + '_' + idx, date: ev.date, title: ev.title });
+                seen.add(key);
+                added++;
+              }
+            });
+            saveState(true);
+            renderClockTimer(); renderContact(); renderClassroomLandmarks(getCls());
+            playSound('chime');
+            toast(`📥 已帶入「${state.schoolName}」行事曆（共 ${runtime.sharedCalendar.length} 筆，新增 ${added} 筆至本空間）！`);
+          });
+          on('btn-clock-open-school-cal', 'click', () => openSchoolCalendarModal(false));
+          on('btn-close-school-cal', 'click', () => { if ($('modal-school-calendar')) $('modal-school-calendar').classList.add('hidden'); });
+
+          on('sc-school-select', 'change', (e) => {
+            const sid = sanitizeTeacherId(e.target.value) || 'default';
+            const meta = runtime.schoolsDirectory && runtime.schoolsDirectory[sid];
+            if ($('sc-school-id')) $('sc-school-id').value = sid;
+            if ($('sc-school-name')) $('sc-school-name').value = (meta && meta.name) ? meta.name : (sid === 'default' ? '預設學校' : `${sid} 學校`);
+          });
+          on('btn-sc-switch-school', 'click', () => {
+            if (!runtime.isTeacher) return;
+            switchSchoolAndLoadCalendar($('sc-school-id')?.value, $('sc-school-name')?.value);
+          });
+          on('sc-use-shared-toggle', 'change', (e) => {
+            if (!runtime.isTeacher) return;
+            state.useSharedCalendar = !!e.target.checked;
+            saveState(true);
+            renderClockTimer(); renderContact(); renderClassroomLandmarks(getCls()); updateSharedControlsUI();
+          });
+          on('btn-sc-pull-to-local', 'click', () => {
+            if (!runtime.isTeacher) return;
+            $('btn-clock-pull-school-cal')?.click();
+          });
+          on('btn-sc-add-event', 'click', () => {
+            const d = ($('sc-add-date')?.value || '').trim();
+            const t = ($('sc-add-title')?.value || '').trim();
+            if (!d || !t) return toast('請選擇日期並輸入行事曆事項', 'warn');
+            runtime.scDraftEvents.push({ id: 'sc_' + Date.now(), date: d, title: t });
+            if ($('sc-add-title')) $('sc-add-title').value = '';
+            renderSchoolCalDraftList();
+          });
+          on('btn-sc-bulk-add', 'click', () => {
+            const parsed = parseCalendarTextToEvents($('sc-bulk-text')?.value || '');
+            if (!parsed.length) return toast('無法辨識日期與事項，請確認格式如「2026-12-15 朝會」', 'warn');
+            const seen = new Set(runtime.scDraftEvents.map(e => `${e.date}|${e.title}`));
+            let added = 0;
+            parsed.forEach(ev => {
+              const k = `${ev.date}|${ev.title}`;
+              if (!seen.has(k)) { runtime.scDraftEvents.push(ev); seen.add(k); added++; }
+            });
+            if ($('sc-bulk-text')) $('sc-bulk-text').value = '';
+            renderSchoolCalDraftList();
+            toast(`📥 已加入 ${added} 筆至下方預覽清單（請按右下角「儲存並發佈」生效）`);
+          });
+          on('input-sc-import', 'change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const parsed = parseCalendarTextToEvents(reader.result);
+              if (!parsed.length) return toast('無法解析檔案內容，請參考範例檔格式', 'error');
+              const seen = new Set(runtime.scDraftEvents.map(ev => `${ev.date}|${ev.title}`));
+              let added = 0;
+              parsed.forEach(ev => {
+                const k = `${ev.date}|${ev.title}`;
+                if (!seen.has(k)) { runtime.scDraftEvents.push(ev); seen.add(k); added++; }
+              });
+              renderSchoolCalDraftList();
+              toast(`⬆️ 已匯入 ${added} 筆行事曆（請按右下角「儲存並發佈」生效）`);
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+          });
+          on('btn-sc-sample', 'click', () => {
+            const d0 = todayISO();
+            const csv = `\uFEFF日期,行事曆事項\n${d0},朝會升旗\n${shiftISO(d0, 3)},校慶預演\n${shiftISO(d0, 10)},第一次定期評量\n`;
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `學校行事曆匯入範例.csv`;
+            a.click();
+          });
+          on('btn-sc-clear-list', 'click', () => {
+            if (!confirm('確定要清空目前預覽清單中的所有行事曆？')) return;
+            runtime.scDraftEvents = [];
+            renderSchoolCalDraftList();
+          });
+          on('sc-events-list', 'input', (e) => {
+            const idx = Number(e.target.dataset.idx);
+            const ev = runtime.scDraftEvents[idx];
+            if (!ev) return;
+            if (e.target.classList.contains('sc-edit-date')) ev.date = e.target.value;
+            if (e.target.classList.contains('sc-edit-title')) ev.title = e.target.value;
+          });
+          on('sc-events-list', 'click', (e) => {
+            const del = e.target.closest('.sc-del-btn');
+            if (!del) return;
+            const idx = Number(del.dataset.idx);
+            if (Number.isFinite(idx)) {
+              runtime.scDraftEvents.splice(idx, 1);
+              renderSchoolCalDraftList();
+            }
+          });
+          on('btn-sc-publish', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const sid = sanitizeTeacherId($('sc-school-id')?.value || state.schoolId) || 'default';
+            const sname = ($('sc-school-name')?.value || state.schoolName || sid).trim() || sid;
+            const cleanEvs = runtime.scDraftEvents
+              .filter(ev => ev && ev.date && String(ev.title || '').trim())
+              .map((ev, idx) => ({ id: ev.id || ('sc_' + Date.now() + '_' + idx), date: String(ev.date), title: String(ev.title).trim() }))
+              .sort((a, b) => a.date.localeCompare(b.date));
+
+            state.schoolId = sid;
+            state.schoolName = sname;
+            state.useSharedCalendar = true;
+            saveState(true);
+
+            if (!runtime.firebaseDb) {
+              // 離線單機備援：直接存進本空間行事曆
+              state.calendarEvents = cleanEvs;
+              saveState(false);
+              renderClockTimer(); renderContact(); renderClassroomLandmarks(getCls());
+              if ($('modal-school-calendar')) $('modal-school-calendar').classList.add('hidden');
+              return toast(`⚠️ 離線模式：已儲存 ${cleanEvs.length} 筆行事曆至本機`, 'warn');
+            }
+            registerSchoolDirectoryEntry(sid, sname);
+            runtime.firebaseDb.ref(`schools/${sid}/calendar`).set({
+              events: cleanEvs,
+              schoolName: sname,
+              updatedAt: Date.now(),
+              updatedBy: state.workspaceName || runtime.teacherId
+            }).then(() => {
+              attachSchoolSharedListeners(sid);
+              runtime.sharedCalendar = cleanEvs;
+              renderClockTimer(); renderContact(); renderClassroomLandmarks(getCls()); updateSharedControlsUI();
+              playSound('chime');
+              if ($('modal-school-calendar')) $('modal-school-calendar').classList.add('hidden');
+              toast(`🚀 已發佈 ${cleanEvs.length} 筆行事曆至「${sname} (${sid})」雲端，主畫面已即時更新！`);
+            }).catch(err => {
+              console.error('Publish school calendar error:', err);
+              toast(`❌ 發佈失敗（${err?.code || err?.message || '請檢查 Firebase 權限'}）`, 'error');
+            });
+          });
+
           on('btn-add-new-class', 'click', () => {
-            const nm = prompt('請輸入新班級名稱（例如：703班）：');
+            const nm = prompt('請輸入新班級名稱（例如：801班）：');
             if (!nm?.trim()) return;
-            const nc = createDefaultClass('c_' + Date.now(), nm.trim());
+            const cntStr = prompt(`請輸入「${nm.trim()}」學生人數（預設 24 人）：`, '24');
+            const cnt = Math.max(1, Math.min(45, parseInt(cntStr, 10) || 24));
+            const nc = createBlankClass('c_' + Date.now(), nm.trim(), cnt);
             state.classes.push(nc);
             state.currentClassId = nc.id;
             if ($('set-class-name')) $('set-class-name').value = nc.name;
@@ -9374,17 +10026,47 @@
             if ($('set-roster-textarea')) $('set-roster-textarea').value = nc.students.map(s => `${s.no} ${s.name}`).join('\n');
             renderStudentPinsEditor();
             renderSettingsAppearance();
-            toast(`已新增 ${nc.name}`);
+            saveState(true);
+            renderAll();
+            toast(`🏫 已新增全新乾淨班級「${nc.name}」`);
           });
           on('btn-del-cur-class', 'click', () => {
-            if (state.classes.length <= 1) return toast('至少需保留一個班級', 'warn');
+            if (!hasAnyClass()) return toast('目前沒有可刪除的班級', 'warn');
             const cls = getCls();
             if (!confirm(`確定要刪除「${cls.name}」？`)) return;
+            clearClassLiveFirebaseNodes(cls.id, true);
             state.classes = state.classes.filter(c => c.id !== cls.id);
-            state.currentClassId = state.classes[0].id;
+            state.currentClassId = state.classes[0]?.id || '';
+            saveState(true);
+            renderAll();
             openSettingsModal();
+            toast(`🗑 已刪除「${cls.name}」`);
           });
           on('btn-save-settings', 'click', () => {
+            if (!hasAnyClass()) {
+              const tAccVal = ($('set-teacher-account')?.value || '').trim();
+              const tPwdVal = ($('set-teacher-passcode')?.value || '').trim();
+              if (tAccVal.length >= 2) { state.teacherAccount = tAccVal; runtime.teacherAccount = tAccVal; safeSetStorage(getAccKey(), tAccVal); }
+              if (tPwdVal.length >= 4) { state.teacherPasscode = tPwdVal; runtime.teacherPasscode = tPwdVal; safeSetStorage(getPassKey(), tPwdVal); }
+              const schedRows = document.querySelectorAll('#set-schedule-list .sched-row');
+              if (schedRows.length) {
+                const nextSched = [];
+                schedRows.forEach(row => {
+                  const nm = (row.querySelector('.sched-name')?.value || '').trim();
+                  const st = (row.querySelector('.sched-start')?.value || '').trim();
+                  const en = (row.querySelector('.sched-end')?.value || '').trim();
+                  if (nm && st && en) nextSched.push({ name: nm, s: st, e: en });
+                });
+                if (nextSched.length) state.schedule = nextSched;
+              }
+              if (Array.isArray(state.calendarEvents)) {
+                state.calendarEvents = state.calendarEvents.filter(ev => ev && ev.date && String(ev.title || '').trim()).sort((a, b) => a.date.localeCompare(b.date));
+              }
+              saveState(true);
+              if ($('modal-settings')) $('modal-settings').classList.add('hidden');
+              renderAll(); tickClock();
+              return toast('💾 空間設定與行事曆已儲存並同步');
+            }
             const cls = getCls();
             cls.name = ($('set-class-name')?.value || '').trim() || cls.name;
             cls.appearance.bulletinText = `${cls.name} 學習園地`;
@@ -9554,6 +10236,11 @@
             switchWorkspace(tid);
             setTimeout(() => openTabletModal(), 180);
           });
+          on('ws-new-school-select', 'change', (e) => {
+            if ($('ws-new-school-custom-row')) {
+              $('ws-new-school-custom-row').classList.toggle('hidden', e.target.value !== '__custom__');
+            }
+          });
           on('btn-ws-create', 'click', async () => {
             const nm = ($('ws-new-name')?.value || '').trim();
             const tid = sanitizeTeacherId($('ws-new-id')?.value);
@@ -9572,20 +10259,30 @@
                 console.error('Check teacher id error:', err);
               }
             }
-            const newSid = sanitizeTeacherId($('ws-new-school')?.value) || sanitizeTeacherId(state.schoolId) || 'default';
-            const dirSchool = runtime.schoolsDirectory && runtime.schoolsDirectory[newSid];
-            const fresh = createInitialState(tid, nm);
+            const selSchoolVal = $('ws-new-school-select')?.value || 'default';
+            let newSid = 'default';
+            let newSname = '預設學校';
+            if (selSchoolVal === '__custom__') {
+              newSid = sanitizeTeacherId($('ws-new-school')?.value);
+              if (!newSid) return toast('請輸入新學校代碼（2～24 碼英數字，例：lkes）', 'warn');
+              newSname = ($('ws-new-school-name')?.value || '').trim() || `${newSid} 學校`;
+            } else {
+              newSid = sanitizeTeacherId(selSchoolVal) || 'default';
+              const dirSchool = runtime.schoolsDirectory && runtime.schoolsDirectory[newSid];
+              newSname = (dirSchool && dirSchool.name) ? dirSchool.name : (newSid === 'default' ? '預設學校' : `${newSid} 學校`);
+            }
+            const fresh = createInitialState(tid, nm, { blank: true, schoolId: newSid, schoolName: newSname });
             fresh.teacherPasscode = pwd;
-            fresh.schoolId = newSid;
-            fresh.schoolName = (dirSchool && dirSchool.name) ? dirSchool.name : (newSid === state.schoolId ? state.schoolName : `${newSid} 學校`);
             safeSetStorage(getPassKey(tid), pwd);
+            safeSetStorage(getAccKey(tid), fresh.teacherAccount || 'teacher');
             if ($('ws-new-name')) $('ws-new-name').value = '';
             if ($('ws-new-id')) $('ws-new-id').value = '';
             if ($('ws-new-pass')) $('ws-new-pass').value = '';
             if ($('ws-new-school')) $('ws-new-school').value = '';
+            if ($('ws-new-school-name')) $('ws-new-school-name').value = '';
             if ($('modal-workspace')) $('modal-workspace').classList.add('hidden');
             switchWorkspace(tid, { initialState: fresh, asTeacher: true, pushImmediately: true });
-            toast(`🎉 獨立空間「${nm} (${tid})」已建立並登入！`);
+            toast(`🎉 全新純淨空間「${nm} (${tid})」已建立！請開始建立您的第一個班級！`);
           });
           on('btn-ws-migrate-legacy', 'click', migrateLegacyDataToCurrentWorkspace);
 
@@ -9875,7 +10572,7 @@
             saveState(true); renderHwZone(); renderPoints(); renderSeats();
           });
           on('btn-hwz-add', 'click', () => {
-            if (!canAssist()) return;
+            if (!canAssist() || !requireClassOrWarn()) return;
             const title = prompt(`請輸入 ${formatShortTWDate(runtime.hwzDate)} 新作業名稱（例如：數學習作 P.28）：`);
             if (!title?.trim()) return;
             const cls = getCls();
@@ -9892,7 +10589,7 @@
             saveState(true); renderHwZone();
           });
           on('btn-hwz-import-cb', 'click', () => {
-            if (!canAssist()) return;
+            if (!canAssist() || !requireClassOrWarn()) return;
             const cls = getCls();
             const day = getContactDay(cls, runtime.hwzDate);
             const allCbItems = (day.items || []).filter(it => String(it.text || '').trim());
