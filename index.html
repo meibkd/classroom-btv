@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.4 行事曆PDF匯入＋假日值日生＋名牌與選單修正版</title>
+  <title>班級經營互動大螢幕系統 v3.5 作業缺交互通匯出Excel＋聯絡簿行事曆連動排序版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -644,7 +644,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.4 PDF行事曆＋假日值日生</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.5 作業缺交互通＋Excel匯出</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -869,7 +869,7 @@
       <div id="tasks-grid" class="flex-1 min-h-0 grid gap-3 overflow-y-auto custom-scroll pb-2 content-start"></div>
     </section>
 
-    <!-- 模組 2B：獨立作業區（完成／待訂正／缺交三欄清單＋當日全班總覽＋交齊加班級分數 1 分） -->
+    <!-- 模組 2B：獨立作業區（與缺交作業互通・已完成／缺交單欄整合・日期區間 Excel 匯出・即時上傳雲端） -->
     <section id="view-hwzone" class="stage-pad hidden w-full h-full flex-col px-2.5 md:px-5 pt-2 pb-16 overflow-hidden">
       <div class="w-full h-full bg-white border-2 border-[#E8DEC8] rounded-3xl shadow-sm flex flex-col overflow-hidden">
         <!-- 頂部控制列：標題、班級分數、日期、檢視切換 -->
@@ -890,6 +890,7 @@
               </div>
             </div>
             <span id="hwz-day-bonus-pill" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-xs">本日已交齊 0/0 項</span>
+            <span class="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 font-black text-[11px]">☁️ 與缺交作業即時互通儲存</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
@@ -901,9 +902,9 @@
               <button type="button" id="hwz-today-btn" class="px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-black text-xs">今天</button>
             </div>
 
-            <!-- 檢視切換：分類三欄清單 / 全班總覽表 / 學生缺交總覽 -->
+            <!-- 檢視切換：作業單欄清單 / 全班總覽表 / 學生缺交總覽 -->
             <div class="bg-[#EFE6D5] p-0.5 rounded-xl inline-flex flex-wrap text-xs font-black">
-              <button type="button" id="hwz-view-columns" class="px-2.5 py-1 rounded-lg bg-[#234736] text-white transition">📋 三欄分類清單</button>
+              <button type="button" id="hwz-view-columns" class="px-2.5 py-1 rounded-lg bg-[#234736] text-white transition">📋 作業清單</button>
               <button type="button" id="hwz-view-matrix" class="px-2.5 py-1 rounded-lg text-slate-600 transition">📊 全班總覽表</button>
               <button type="button" id="hwz-view-students" class="px-2.5 py-1 rounded-lg text-slate-600 transition">👤 學生缺交總覽</button>
             </div>
@@ -911,17 +912,27 @@
             <button type="button" id="btn-hwz-toggle-name" class="px-2.5 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] font-black text-xs">座號＋名字</button>
 
             <div class="helper-can flex flex-wrap items-center gap-1.5">
-              <select id="hwz-bonus-rule" class="teacher-only px-2 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 font-black text-xs cursor-pointer" title="設定何時自動加班級分數 1 分">
-                <option value="submitted">🎯 全班無缺交即 +1 分</option>
-                <option value="all_done">🎯 全員皆「完成」才 +1 分</option>
-              </select>
               <label class="teacher-only inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1.5 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" title="勾選後請假同學不計入未交">
                 <input id="hwz-skip-absent" type="checkbox" checked class="accent-emerald-700 w-3.5 h-3.5" />
                 <span>略過請假</span>
               </label>
-              <button type="button" id="btn-hwz-import-cb" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shadow-2xs transition active:scale-95" title="將當日聯絡簿標記「寫」的功課一次帶入作業區">📋 帶入當日聯絡簿</button>
-              <button type="button" id="btn-hwz-add" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-2xs transition active:scale-95">＋ 新增當日作業</button>
+              <button type="button" id="btn-hwz-import-cb" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shadow-2xs transition active:scale-95" title="將當日聯絡簿標記「寫」的功課一次帶入作業區">📋 帶入聯絡簿</button>
+              <button type="button" id="btn-hwz-add" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-2xs transition active:scale-95">＋ 新增作業</button>
             </div>
+          </div>
+        </div>
+
+        <!-- 日期區間一鍵下載 Excel 工具列（老師專用・註明準時／遲交／未繳交） -->
+        <div class="teacher-only px-3 md:px-5 py-1.5 bg-emerald-50/75 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs font-black">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[#234736]">📊 匯出作業明細（含準時／遲交／未繳交）：</span>
+            <input id="hwz-export-start" type="date" class="px-2 py-1 rounded-lg border border-emerald-300 bg-white font-bold text-xs cursor-pointer" />
+            <span class="text-slate-500">～</span>
+            <input id="hwz-export-end" type="date" class="px-2 py-1 rounded-lg border border-emerald-300 bg-white font-bold text-xs cursor-pointer" />
+            <button type="button" id="btn-hwz-export-excel" class="px-3 py-1 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-2xs transition active:scale-95">📥 一鍵下載 Excel 明細</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-hwz-go-missing-tab" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-2xs transition active:scale-95" title="切換至黑板投影風格的缺交作業分頁">📝 查看缺交黑板 →</button>
           </div>
         </div>
 
@@ -929,17 +940,17 @@
         <div id="hwz-day-tabs-bar" class="px-3 md:px-5 py-2 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
           <div id="hwz-day-tabs" class="flex items-center gap-2 overflow-x-auto custom-scroll py-0.5 flex-1"></div>
           <div class="helper-can flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btn-hwz-copy-list" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 hover:bg-amber-50 text-slate-700 font-black text-xs transition active:scale-95" title="複製目前作業的完成／待訂正／缺交名單文字">📋 複製清單</button>
+            <button type="button" id="btn-hwz-copy-list" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 hover:bg-amber-50 text-slate-700 font-black text-xs transition active:scale-95" title="複製目前作業的完成／缺交名單文字">📋 複製清單</button>
           </div>
         </div>
 
-        <!-- 老師快速標記工具列（三欄模式專用） -->
+        <!-- 老師／小幫手快速標記工具列（簡化為已完成［準時／遲交］與缺交） -->
         <div id="hwz-brush-bar" class="helper-can px-3 md:px-5 py-1.5 bg-amber-50/60 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs font-black">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-slate-600">點擊學生狀態：</span>
-            <button type="button" data-hwzbrush="cycle" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-[#234736] text-white transition">🔄 循環(缺→完→訂)</button>
-            <button type="button" data-hwzbrush="done" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 transition">✅ 標為「完成」</button>
-            <button type="button" data-hwzbrush="corr" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 transition">🟡 標為「待訂正」</button>
+            <button type="button" data-hwzbrush="toggle" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-[#234736] text-white transition">🔄 切換(缺交⇄完成)</button>
+            <button type="button" data-hwzbrush="ontime" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 transition">✅ 標為「準時完成」</button>
+            <button type="button" data-hwzbrush="late" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 transition">🟠 標為「遲交完成」</button>
             <button type="button" data-hwzbrush="missing" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 transition">🔴 標為「缺交」</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -948,34 +959,44 @@
           </div>
         </div>
 
-        <!-- 檢視 1：完成 / 待訂正 / 缺交 三欄分類清單 -->
-        <div id="hwz-columns-panel" class="flex-1 min-h-0 p-3 md:p-4 grid grid-cols-1 md:grid-cols-3 gap-3 overflow-y-auto custom-scroll">
-          <!-- 完成欄 -->
-          <div class="bg-emerald-50/60 border-2 border-emerald-300 rounded-2xl p-3 flex flex-col min-h-[220px] overflow-hidden">
-            <div class="flex items-center justify-between pb-2 mb-2 border-b border-emerald-200 shrink-0">
-              <h3 class="text-lg md:text-xl font-black text-emerald-900">✅ 完成清單</h3>
-              <span id="hwz-cnt-done" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-black text-xs tabular-nums">0 人</span>
+        <!-- 檢視 1：單一合併作業欄位（同時呈現「已完成（準時／遲交）」與「缺交」） -->
+        <div id="hwz-columns-panel" class="flex-1 min-h-0 p-3 md:p-4 overflow-y-auto custom-scroll">
+          <div class="w-full min-h-full bg-[#FBF9F4] border-2 border-[#E8DEC8] rounded-2xl p-3.5 md:p-4 flex flex-col gap-3 shadow-xs">
+            <!-- 單欄摘要標題與完成進度條 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E8DEC8] shrink-0">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <h3 id="hwz-unified-title" class="text-lg md:text-xl font-black text-[#234736] truncate">請先新增或選擇當日作業</h3>
+                <span id="hwz-unified-date-badge" class="hidden px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-black text-xs tabular-nums"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-black">
+                <span id="hwz-cnt-missing" class="px-2.5 py-1 rounded-full bg-rose-600 text-white tabular-nums">🔴 缺交 0 人</span>
+                <span id="hwz-cnt-done" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white tabular-nums">✅ 已完成 0 人 (0%)</span>
+                <span id="hwz-cnt-timeliness" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 tabular-nums">準時 0・遲交 0</span>
+              </div>
             </div>
-            <div id="hwz-list-done" class="flex-1 overflow-y-auto custom-scroll flex flex-wrap content-start gap-1.5 pr-1"></div>
-          </div>
 
-          <!-- 待訂正欄 -->
-          <div class="bg-amber-50/70 border-2 border-amber-300 rounded-2xl p-3 flex flex-col min-h-[220px] overflow-hidden">
-            <div class="flex items-center justify-between pb-2 mb-2 border-b border-amber-200 shrink-0">
-              <h3 class="text-lg md:text-xl font-black text-amber-900">🟡 待訂正清單</h3>
-              <span id="hwz-cnt-corr" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-xs tabular-nums">0 人</span>
-            </div>
-            <div id="hwz-list-corr" class="flex-1 overflow-y-auto custom-scroll flex flex-wrap content-start gap-1.5 pr-1"></div>
-          </div>
+            <!-- 同一欄內分為「缺交」與「已完成」兩區塊，一目了然 -->
+            <div class="flex-1 flex flex-col gap-3 min-h-0">
+              <!-- 缺交區塊 -->
+              <div class="bg-rose-50/75 border-2 border-rose-200 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs md:text-sm font-black text-rose-900">
+                  <span>🔴 缺交（未繳交）— 點擊座號立即標記為已完成</span>
+                  <span id="hwz-subcnt-missing" class="text-rose-700 tabular-nums">0 人</span>
+                </div>
+                <div id="hwz-list-missing" class="flex flex-wrap content-start gap-1.5"></div>
+              </div>
 
-          <!-- 缺交欄 -->
-          <div class="bg-rose-50/70 border-2 border-rose-300 rounded-2xl p-3 flex flex-col min-h-[220px] overflow-hidden">
-            <div class="flex items-center justify-between pb-2 mb-2 border-b border-rose-200 shrink-0">
-              <h3 class="text-lg md:text-xl font-black text-rose-900">🔴 缺交清單</h3>
-              <span id="hwz-cnt-missing" class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-black text-xs tabular-nums">0 人</span>
+              <!-- 已完成區塊（含準時／遲交標記） -->
+              <div class="bg-emerald-50/65 border-2 border-emerald-200 rounded-2xl p-3 space-y-2 flex-1">
+                <div class="flex items-center justify-between text-xs md:text-sm font-black text-emerald-900">
+                  <span>✅ 已完成（綠底＝準時・帶「遲」＝遲交）— 點擊可改回缺交</span>
+                  <span id="hwz-subcnt-done" class="text-emerald-700 tabular-nums">0 人</span>
+                </div>
+                <div id="hwz-list-done" class="flex flex-wrap content-start gap-1.5"></div>
+              </div>
             </div>
-            <div id="hwz-list-missing" class="flex-1 overflow-y-auto custom-scroll flex flex-wrap content-start gap-1.5 pr-1"></div>
-            <div id="hwz-absent-note" class="hidden mt-2 pt-2 border-t border-rose-200/80 text-[11px] font-bold text-slate-500 shrink-0"></div>
+
+            <div id="hwz-absent-note" class="hidden pt-2 border-t border-[#E8DEC8] text-[11px] font-bold text-slate-500 shrink-0"></div>
           </div>
         </div>
 
@@ -997,7 +1018,7 @@
             </select>
             <label class="inline-flex items-center gap-1.5 bg-white border border-rose-200 px-2.5 py-1.5 rounded-xl text-rose-900 cursor-pointer">
               <input id="hwz-stu-only-unpaid" type="checkbox" class="accent-rose-600 w-3.5 h-3.5" />
-              <span>只看有缺交／待訂正</span>
+              <span>只看有缺交</span>
             </label>
             <div class="inline-flex items-center bg-white border border-slate-300 rounded-xl px-2 py-1 gap-1">
               <span>🔍</span>
@@ -1007,11 +1028,11 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="hwz-stu-summary" class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-rose-900 font-black text-[11px]">統計中...</span>
-            <button type="button" id="btn-hwz-copy-all-students" class="helper-can px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-2xs transition active:scale-95">📋 複製全班個人缺交總表</button>
+            <button type="button" id="btn-hwz-copy-all-students" class="helper-can px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-2xs transition active:scale-95">📋 複製全班缺交總表</button>
           </div>
         </div>
 
-        <!-- 檢視 3：每位學生缺交／待訂正作業卡片總覽 -->
+        <!-- 檢視 3：每位學生缺交作業卡片總覽 -->
         <div id="hwz-students-panel" class="hidden flex-1 min-h-0 p-3 md:p-4 overflow-y-auto custom-scroll bg-slate-50/50"></div>
       </div>
     </section>
@@ -1027,7 +1048,7 @@
                 <span id="hw-overview-date" class="text-lg font-bold text-emerald-200"></span>
                 <span id="hw-overview-class" class="text-lg font-bold text-amber-300"></span>
               </div>
-              <p class="text-sm text-emerald-100/75 mt-1">老師可點選作業放大畫線或從名單檢查；學生端僅可檢視進度。</p>
+              <p class="text-sm text-emerald-100/75 mt-1">與「📚 作業區」即時互通同步！點選作業可放大畫線標記完成（自動記錄準時／遲交並上傳儲存）。</p>
             </div>
             <div class="helper-can flex flex-wrap items-center gap-2">
               <div class="bg-black/30 p-1 rounded-xl inline-flex items-center text-xs md:text-sm font-bold border border-white/15">
@@ -1075,9 +1096,9 @@
               <h3 id="hw-zoom-missing-title" class="text-2xl md:text-3xl font-black text-[#f89b7a]"></h3>
               <div id="hw-zoom-missing-list" class="flex flex-wrap gap-x-6 gap-y-4 items-center"></div>
             </div>
-            <div class="space-y-4 pt-3 border-t border-white/10">
-              <h3 id="hw-zoom-corr-title" class="text-2xl md:text-3xl font-black text-[#f6d04d]"></h3>
-              <div id="hw-zoom-corr-list" class="flex flex-wrap gap-x-6 gap-y-4 items-center"></div>
+            <div class="space-y-3 pt-3 border-t border-white/10">
+              <h3 id="hw-zoom-done-title" class="text-xl md:text-2xl font-black text-emerald-300"></h3>
+              <div id="hw-zoom-done-list" class="flex flex-wrap gap-2 items-center"></div>
             </div>
           </div>
           <button id="btn-zoom-back-bottom" class="helper-can absolute right-5 bottom-5 px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-base shadow-lg">關閉 / 返回總覽</button>
@@ -1149,12 +1170,15 @@
                 <span>值日生：</span>
                 <input id="cb-input-duty" type="text" class="w-32 px-2 py-0.5 rounded-lg border bg-white font-bold" />
               </label>
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input id="cb-chk-countdown" type="checkbox" class="accent-emerald-700 w-4 h-4" />
-                <span>倒數：</span>
-                <input id="cb-input-cd-title" type="text" class="w-20 px-1.5 py-0.5 rounded-lg border bg-white font-bold" />
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input id="cb-chk-countdown" type="checkbox" class="accent-emerald-700 w-4 h-4" />
+                  <span>倒數：</span>
+                </label>
+                <input id="cb-input-cd-title" type="text" placeholder="目標名稱" class="w-24 px-1.5 py-0.5 rounded-lg border bg-white font-bold" />
                 <input id="cb-input-cd-date" type="date" class="px-1.5 py-0.5 rounded-lg border bg-white font-bold" />
-              </label>
+                <select id="cb-cd-cal-select" title="自動連動行事曆中的段考或重要日期" class="px-1.5 py-0.5 rounded-lg border border-sky-300 bg-sky-50 text-sky-900 font-black text-[11px] max-w-[165px] cursor-pointer"></select>
+              </div>
               <label class="flex items-center gap-1.5 cursor-pointer">
                 <input id="cb-chk-attendance" type="checkbox" class="accent-emerald-700 w-4 h-4" />
                 <span>應到/實到</span>
@@ -2106,15 +2130,15 @@
 
       <div class="bg-[#FBF7F0] px-5 py-2.5 border-b border-[#E8DEC8] flex flex-wrap items-center justify-between gap-2">
         <div class="text-xs md:text-sm font-bold text-slate-600">
-          點一下座號直接切換狀態：<span class="text-emerald-700 font-black">🟢 已完成</span> → <span class="text-rose-600 font-black">🔴 缺交</span> → <span class="text-amber-600 font-black">🟡 需訂正</span>
+          與「📚 作業區」同步：點一下切換 <span class="text-emerald-700 font-black">✅ 準時完成</span>／<span class="text-amber-700 font-black">🟠 遲交完成</span>／<span class="text-rose-600 font-black">🔴 缺交</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button id="hw-cl-mode-cycle" class="px-2.5 py-1 rounded-lg bg-[#234736] text-white text-xs font-black">循環切換</button>
-          <button id="hw-cl-mode-missing" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-black">快速標「缺交」</button>
-          <button id="hw-cl-mode-corr" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-black">快速標「需訂正」</button>
-          <button id="hw-cl-mode-done" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black">快速標「已完成」</button>
+          <button id="hw-cl-mode-cycle" class="px-2.5 py-1 rounded-lg bg-[#234736] text-white text-xs font-black">🔄 切換(缺交⇄完成)</button>
+          <button id="hw-cl-mode-done" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black">✅ 標「準時完成」</button>
+          <button id="hw-cl-mode-late" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-black">🟠 標「遲交完成」</button>
+          <button id="hw-cl-mode-missing" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-black">🔴 標「缺交」</button>
           <span class="opacity-30">|</span>
-          <button id="hw-cl-all-done" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-black">✅ 全班已交/訂正完</button>
+          <button id="hw-cl-all-done" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-black">✅ 全班已完成</button>
         </div>
       </div>
 
@@ -2141,7 +2165,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.4）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.5）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2865,6 +2889,8 @@
 
 <!-- 引入 PDF.js 供行事曆直接匯入 PDF 解析 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- 引入 SheetJS 供作業繳交明細一鍵匯出標準 Excel (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <!-- 引入 Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2872,7 +2898,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.4';
+        const APP_VERSION = 'v3.5';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3253,15 +3279,14 @@
                   id: 'hwz_1',
                   date: today,
                   title: '數學習作 P.26-27',
-                  statuses: Object.fromEntries(students.map((s, idx) => [String(s.no), idx < 18 ? 'done' : (idx < 21 ? 'corr' : 'missing')])),
+                  statuses: Object.fromEntries(students.map((s, idx) => [String(s.no), idx < 21 ? 'done' : 'missing'])),
+                  doneDates: Object.fromEntries(students.filter((_, idx) => idx < 21).map(s => [String(s.no), today])),
+                  timeliness: Object.fromEntries(students.filter((_, idx) => idx < 21).map(s => [String(s.no), 'ontime'])),
                   classBonusAwarded: false
                 }
               ]
             },
-            homeworks: [
-              { id: 'hw1', title: '數學習作 P.24-25', date: today, missingNos: [3, 7, 12], corrNos: [4, 9, 15], struckMissing: [], struckCorr: [] },
-              { id: 'hw2', title: '國文生字甲本', date: today, missingNos: [5, 11], corrNos: [1, 8, 19], struckMissing: [], struckCorr: [] }
-            ],
+            homeworks: [],
             contactBooks: {
               [today]: {
                 duty: '1號、2號',
@@ -3485,6 +3510,30 @@
           };
         }
 
+        function syncHomeworksMirrorFromHwZone(cls) {
+          if (!cls || !cls.hwZone || !Array.isArray(cls.hwZone.items)) return;
+          const skipAbsent = cls.hwZone.skipAbsent !== false;
+          const absentSet = new Set(cls.absentNos || []);
+          const today = todayISO();
+          cls.homeworks = cls.hwZone.items.map(it => {
+            const missingNos = [];
+            (cls.students || []).forEach(s => {
+              if (skipAbsent && absentSet.has(s.no) && it.date === today) return;
+              const st = it.statuses && it.statuses[String(s.no)];
+              if (st !== 'done') missingNos.push(s.no);
+            });
+            return {
+              id: it.id,
+              title: it.title,
+              date: it.date,
+              missingNos,
+              corrNos: [],
+              struckMissing: [],
+              struckCorr: []
+            };
+          });
+        }
+
         function normalizeState(raw) {
           const base = createInitialState(activeTeacherId);
           if (!raw || typeof raw !== 'object') return base;
@@ -3557,28 +3606,82 @@
             if (!cls.hwZone || typeof cls.hwZone !== 'object') {
               cls.hwZone = { bonusRule: 'submitted', skipAbsent: true, items: [] };
             } else {
-              if (cls.hwZone.bonusRule !== 'all_done') cls.hwZone.bonusRule = 'submitted';
+              cls.hwZone.bonusRule = 'submitted';
               if (typeof cls.hwZone.skipAbsent !== 'boolean') cls.hwZone.skipAbsent = true;
               cls.hwZone.items = toArray(cls.hwZone.items).map((it, idx) => {
-                const stObj = (it && it.statuses && typeof it.statuses === 'object') ? it.statuses : {};
+                const rawSt = (it && it.statuses && typeof it.statuses === 'object') ? it.statuses : {};
+                const cleanSt = {};
+                Object.entries(rawSt).forEach(([k, v]) => {
+                  // 簡化為二態：done（已完成）與 missing（缺交）；舊資料 corr 視同未完成歸入 missing 以便老師追蹤
+                  cleanSt[String(k)] = (v === 'done') ? 'done' : 'missing';
+                });
+                const rawDates = (it && it.doneDates && typeof it.doneDates === 'object') ? it.doneDates : {};
+                const rawTime = (it && it.timeliness && typeof it.timeliness === 'object') ? it.timeliness : {};
+                const itDate = (it && it.date) ? String(it.date) : todayISO();
+                const cleanDates = {};
+                const cleanTime = {};
+                Object.entries(cleanSt).forEach(([k, v]) => {
+                  if (v === 'done') {
+                    const dd = rawDates[k] ? String(rawDates[k]) : itDate;
+                    cleanDates[k] = dd;
+                    cleanTime[k] = (rawTime[k] === 'late' || rawTime[k] === 'ontime')
+                      ? rawTime[k]
+                      : (dd > itDate ? 'late' : 'ontime');
+                  }
+                });
                 return {
                   id: (it && it.id) ? String(it.id) : ('hwz_' + Date.now() + '_' + idx),
-                  date: (it && it.date) ? String(it.date) : todayISO(),
+                  date: itDate,
                   title: (it && it.title) ? String(it.title) : '當日作業',
-                  statuses: stObj,
+                  statuses: cleanSt,
+                  doneDates: cleanDates,
+                  timeliness: cleanTime,
                   classBonusAwarded: !!(it && it.classBonusAwarded)
                 };
               });
             }
             cls.homeworks = toArray(cls.homeworks);
+            // 舊版「缺交作業」自動與「作業區」整合互通（若尚未存在於 hwZone 則自動併入，避免舊資料遺失）
+            const existingHwIds = new Set(cls.hwZone.items.map(it => it.id));
+            const existingHwKeys = new Set(cls.hwZone.items.map(it => `${it.date}|${it.title}`));
             cls.homeworks.forEach((hw, hIdx) => {
-              if (!hw.id) hw.id = 'hw_' + hIdx;
-              if (!hw.title) hw.title = '作業';
-              hw.missingNos = toArray(hw.missingNos).map(Number).filter(Number.isFinite);
-              hw.corrNos = toArray(hw.corrNos).map(Number).filter(Number.isFinite);
-              hw.struckMissing = toArray(hw.struckMissing).map(Number).filter(Number.isFinite);
-              hw.struckCorr = toArray(hw.struckCorr).map(Number).filter(Number.isFinite);
+              if (!hw) return;
+              const hid = hw.id ? String(hw.id) : ('hw_' + hIdx);
+              const hTitle = hw.title ? String(hw.title) : '作業';
+              const hDate = hw.date ? String(hw.date) : todayISO();
+              const missingNos = toArray(hw.missingNos).map(Number).filter(Number.isFinite);
+              const corrNos = toArray(hw.corrNos).map(Number).filter(Number.isFinite);
+              const struckMissing = toArray(hw.struckMissing).map(Number).filter(Number.isFinite);
+              const struckCorr = toArray(hw.struckCorr).map(Number).filter(Number.isFinite);
+              if (!existingHwIds.has(hid) && !existingHwKeys.has(`${hDate}|${hTitle}`)) {
+                const activeMissingSet = new Set([
+                  ...missingNos.filter(n => !struckMissing.includes(n)),
+                  ...corrNos.filter(n => !struckCorr.includes(n))
+                ]);
+                const stObj = {}, dtObj = {}, tmObj = {};
+                cls.students.forEach(s => {
+                  if (activeMissingSet.has(s.no)) {
+                    stObj[String(s.no)] = 'missing';
+                  } else {
+                    stObj[String(s.no)] = 'done';
+                    dtObj[String(s.no)] = hDate;
+                    tmObj[String(s.no)] = 'ontime';
+                  }
+                });
+                cls.hwZone.items.push({
+                  id: hid,
+                  date: hDate,
+                  title: hTitle,
+                  statuses: stObj,
+                  doneDates: dtObj,
+                  timeliness: tmObj,
+                  classBonusAwarded: false
+                });
+                existingHwIds.add(hid);
+                existingHwKeys.add(`${hDate}|${hTitle}`);
+              }
             });
+            syncHomeworksMirrorFromHwZone(cls);
             if (!cls.checkin || typeof cls.checkin !== 'object') cls.checkin = def.checkin;
             if (!cls.checkin.records || typeof cls.checkin.records !== 'object') cls.checkin.records = {};
             if (!cls.pomodoro || typeof cls.pomodoro !== 'object') cls.pomodoro = def.pomodoro;
@@ -3744,7 +3847,9 @@
           checklistBrush: 'cycle',
           hwzDate: todayISO(),
           hwzActiveId: null,
-          hwzBrush: 'cycle',
+          hwzBrush: 'toggle',
+          hwzExportStart: shiftISO(todayISO(), -29),
+          hwzExportEnd: todayISO(),
           hwzStuRange: 'all',
           hwzStuSort: 'no',
           hwzStuOnlyUnpaid: false,
@@ -3918,24 +4023,16 @@
                     date: (it && it.date) ? String(it.date) : todayISO(),
                     title: (it && it.title) ? String(it.title) : '當日作業',
                     statuses: (it && it.statuses && typeof it.statuses === 'object') ? it.statuses : {},
+                    doneDates: (it && it.doneDates && typeof it.doneDates === 'object') ? it.doneDates : {},
+                    timeliness: (it && it.timeliness && typeof it.timeliness === 'object') ? it.timeliness : {},
                     classBonusAwarded: prev ? !!prev.classBonusAwarded : !!(it && it.classBonusAwarded)
                   };
                 });
                 cls.hwZone.items = nextItems;
+                syncHomeworksMirrorFromHwZone(cls);
                 if (runtime.isTeacher) {
                   nextItems.forEach(it => reconcileHwZoneBonus(cls, it, false));
                 }
-              }
-              if (hRec.homeworks) {
-                cls.homeworks = toArray(hRec.homeworks).map((hw, hIdx) => ({
-                  id: hw.id || ('hw_' + hIdx),
-                  title: hw.title || '作業',
-                  date: hw.date || todayISO(),
-                  missingNos: toArray(hw.missingNos).map(Number).filter(Number.isFinite),
-                  corrNos: toArray(hw.corrNos).map(Number).filter(Number.isFinite),
-                  struckMissing: toArray(hw.struckMissing).map(Number).filter(Number.isFinite),
-                  struckCorr: toArray(hw.struckCorr).map(Number).filter(Number.isFinite)
-                }));
               }
               if (hRec.checkin && typeof hRec.checkin === 'object') {
                 cls.checkin = Object.assign({}, cls.checkin, hRec.checkin, {
@@ -6202,6 +6299,7 @@
           if (tab === 'seats') renderSeats();
           if (tab === 'points') renderPoints();
           if (tab === 'hwzone') renderHwZone();
+          if (tab === 'homeworks') renderHomeworks();
           if (tab === 'groups') renderGroupRace();
           if (tab === 'checkin') renderCheckin();
           if (tab === 'pomodoro') renderPomodoro();
@@ -6578,32 +6676,68 @@
           }
         }
 
-        // ==================== 模組 2B：每日作業區（完成／待訂正／缺交清單 ＋ 全班交齊班級分數 +1） ====================
+        // ==================== 模組 2B：每日作業區（已完成［準時／遲交］與缺交單欄整合・與缺交作業互通・Excel 匯出） ====================
         function getHwZoneStatus(hwItem, seatNo) {
           const v = hwItem?.statuses?.[String(seatNo)];
-          return (v === 'done' || v === 'corr' || v === 'missing') ? v : 'missing';
+          return (v === 'done') ? 'done' : 'missing';
         }
 
-        function setHwZoneStatus(hwItem, seatNo, status) {
+        function getHwZoneTimeliness(hwItem, seatNo) {
+          if (getHwZoneStatus(hwItem, seatNo) !== 'done') return 'missing';
+          const key = String(seatNo);
+          const explicit = hwItem?.timeliness?.[key];
+          if (explicit === 'ontime' || explicit === 'late') return explicit;
+          const dd = hwItem?.doneDates?.[key] || hwItem?.date || todayISO();
+          return (hwItem?.date && dd > hwItem.date) ? 'late' : 'ontime';
+        }
+
+        function getHwZoneDoneDate(hwItem, seatNo) {
+          if (getHwZoneStatus(hwItem, seatNo) !== 'done') return '';
+          return hwItem?.doneDates?.[String(seatNo)] || hwItem?.date || '';
+        }
+
+        function setHwZoneStatus(hwItem, seatNo, status, timelinessOverride = null) {
           if (!hwItem.statuses || typeof hwItem.statuses !== 'object') hwItem.statuses = {};
-          hwItem.statuses[String(seatNo)] = status;
+          if (!hwItem.doneDates || typeof hwItem.doneDates !== 'object') hwItem.doneDates = {};
+          if (!hwItem.timeliness || typeof hwItem.timeliness !== 'object') hwItem.timeliness = {};
+          const key = String(seatNo);
+          if (status === 'done' || status === 'ontime' || status === 'late') {
+            hwItem.statuses[key] = 'done';
+            const nowDate = todayISO();
+            hwItem.doneDates[key] = nowDate;
+            if (status === 'ontime' || timelinessOverride === 'ontime') {
+              hwItem.timeliness[key] = 'ontime';
+            } else if (status === 'late' || timelinessOverride === 'late') {
+              hwItem.timeliness[key] = 'late';
+            } else {
+              // 自動判定：當日（或之前）完成即「準時」，過了作業日期補交即「遲交」
+              hwItem.timeliness[key] = (hwItem.date && nowDate > hwItem.date) ? 'late' : 'ontime';
+            }
+          } else {
+            hwItem.statuses[key] = 'missing';
+            delete hwItem.doneDates[key];
+            delete hwItem.timeliness[key];
+          }
         }
 
         function evaluateHwZoneCompletion(cls, hwItem) {
           const skipAbsent = cls.hwZone?.skipAbsent !== false;
-          const bonusRule = cls.hwZone?.bonusRule === 'all_done' ? 'all_done' : 'submitted';
+          const today = todayISO();
           const absentSet = new Set(cls.absentNos || []);
-          const activeStudents = skipAbsent ? cls.students.filter(s => !absentSet.has(s.no)) : cls.students;
-          let doneCnt = 0, corrCnt = 0, missingCnt = 0;
+          const activeStudents = (skipAbsent && hwItem.date === today)
+            ? cls.students.filter(s => !absentSet.has(s.no))
+            : cls.students;
+          let ontimeCnt = 0, lateCnt = 0, missingCnt = 0;
           activeStudents.forEach(s => {
-            const st = getHwZoneStatus(hwItem, s.no);
-            if (st === 'done') doneCnt++;
-            else if (st === 'corr') corrCnt++;
+            const t = getHwZoneTimeliness(hwItem, s.no);
+            if (t === 'ontime') ontimeCnt++;
+            else if (t === 'late') lateCnt++;
             else missingCnt++;
           });
+          const doneCnt = ontimeCnt + lateCnt;
           const denom = activeStudents.length;
-          const isQualified = denom > 0 && (bonusRule === 'all_done' ? (doneCnt === denom) : (missingCnt === 0));
-          return { doneCnt, corrCnt, missingCnt, denom, submittedCnt: doneCnt + corrCnt, isQualified };
+          const isQualified = denom > 0 && missingCnt === 0;
+          return { doneCnt, ontimeCnt, lateCnt, missingCnt, denom, submittedCnt: doneCnt, isQualified };
         }
 
         function reconcileHwZoneBonus(cls, hwItem, showToast = true) {
@@ -6623,6 +6757,7 @@
               toast(`已取消「${hwItem.title}」交齊加分（班級分數目前 ${cls.classScore} 分）`, 'warn');
             }
           }
+          syncHomeworksMirrorFromHwZone(cls);
         }
 
         function getHwZoneItemsForDate(cls, iso) {
@@ -6662,18 +6797,120 @@
           const skipAbsent = cls.hwZone?.skipAbsent !== false;
           const today = todayISO();
           const isAbsentToday = (cls.absentNos || []).includes(stu.no);
-          const missing = [], corr = [], done = [], absent = [];
+          const missing = [], done = [], ontime = [], late = [], absent = [];
           scopedItems.forEach(it => {
             if (skipAbsent && isAbsentToday && it.date === today) {
               absent.push(it);
               return;
             }
-            const st = getHwZoneStatus(it, stu.no);
-            if (st === 'done') done.push(it);
-            else if (st === 'corr') corr.push(it);
-            else missing.push(it);
+            const t = getHwZoneTimeliness(it, stu.no);
+            if (t === 'ontime') { done.push(it); ontime.push(it); }
+            else if (t === 'late') { done.push(it); late.push(it); }
+            else { missing.push(it); }
           });
-          return { stu, missing, corr, done, absent, isAbsentToday };
+          return { stu, missing, done, ontime, late, absent, isAbsentToday };
+        }
+
+        function exportHwZoneToExcel(startISO, endISO) {
+          const cls = getCls();
+          if (!startISO || !endISO || startISO > endISO) {
+            return toast('請選擇正確的開始與結束日期區間', 'warn');
+          }
+          const items = (cls.hwZone?.items || [])
+            .filter(it => it && it.date >= startISO && it.date <= endISO)
+            .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+          if (!items.length) {
+            return toast(`📅 ${startISO} ～ ${endISO} 期間內沒有任何作業紀錄可匯出`, 'warn');
+          }
+
+          const skipAbsent = cls.hwZone?.skipAbsent !== false;
+          const today = todayISO();
+          const absentSet = new Set(cls.absentNos || []);
+
+          // 工作表 1：全班繳交矩陣（註明 準時 / 遲交 / 未繳交 / 請假）
+          const matrixHeaders = ['座號', '姓名', ...items.map(it => `${it.date} ${it.title}`), '準時數', '遲交數', '未繳交數', '繳交率'];
+          const matrixRows = [matrixHeaders];
+
+          // 工作表 2：逐筆作業繳交明細
+          const detailRows = [['作業日期', '作業名稱', '座號', '姓名', '繳交狀況', '完成登錄日期']];
+
+          // 工作表 3：學生個人彙總統計
+          const summaryRows = [['座號', '姓名', '應交作業數', '準時', '遲交', '未繳交', '繳交率', '未繳交作業明細', '遲交作業明細']];
+
+          const sortedStudents = [...cls.students].sort((a, b) => a.no - b.no);
+          sortedStudents.forEach(s => {
+            let cOntime = 0, cLate = 0, cMissing = 0;
+            const missingNames = [], lateNames = [];
+            const row = [s.no, s.name];
+
+            items.forEach(it => {
+              const isAbs = skipAbsent && absentSet.has(s.no) && it.date === today;
+              let statusLabel = '未繳交';
+              let doneDateStr = '';
+              if (isAbs) {
+                statusLabel = '請假';
+              } else {
+                const t = getHwZoneTimeliness(it, s.no);
+                if (t === 'ontime') {
+                  statusLabel = '準時';
+                  doneDateStr = getHwZoneDoneDate(it, s.no);
+                  cOntime++;
+                } else if (t === 'late') {
+                  statusLabel = '遲交';
+                  doneDateStr = getHwZoneDoneDate(it, s.no);
+                  cLate++;
+                  lateNames.push(`${formatHwShortDate(it.date)} ${it.title}`);
+                } else {
+                  statusLabel = '未繳交';
+                  cMissing++;
+                  missingNames.push(`${formatHwShortDate(it.date)} ${it.title}`);
+                }
+              }
+              row.push(statusLabel);
+              detailRows.push([it.date, it.title, s.no, s.name, statusLabel, doneDateStr]);
+            });
+
+            const totalActive = cOntime + cLate + cMissing;
+            const rateStr = totalActive > 0 ? `${Math.round(((cOntime + cLate) / totalActive) * 100)}%` : '100%';
+            row.push(cOntime, cLate, cMissing, rateStr);
+            matrixRows.push(row);
+            summaryRows.push([
+              s.no, s.name, totalActive, cOntime, cLate, cMissing, rateStr,
+              missingNames.join('、') || '無',
+              lateNames.join('、') || '無'
+            ]);
+          });
+
+          const fileBase = `${cls.name}_作業繳交明細_${startISO}_${endISO}`;
+
+          if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
+            const wb = XLSX.utils.book_new();
+            const ws1 = XLSX.utils.aoa_to_sheet(matrixRows);
+            const ws2 = XLSX.utils.aoa_to_sheet(detailRows);
+            const ws3 = XLSX.utils.aoa_to_sheet(summaryRows);
+            ws1['!cols'] = [{ wch: 6 }, { wch: 10 }, ...items.map(() => ({ wch: 18 })), { wch: 8 }, { wch: 8 }, { wch: 9 }, { wch: 8 }];
+            ws2['!cols'] = [{ wch: 12 }, { wch: 24 }, { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 13 }];
+            ws3['!cols'] = [{ wch: 6 }, { wch: 10 }, { wch: 11 }, { wch: 7 }, { wch: 7 }, { wch: 8 }, { wch: 8 }, { wch: 36 }, { wch: 30 }];
+            XLSX.utils.book_append_sheet(wb, ws1, '全班繳交總表');
+            XLSX.utils.book_append_sheet(wb, ws2, '逐筆繳交明細');
+            XLSX.utils.book_append_sheet(wb, ws3, '學生個人彙總');
+            XLSX.writeFile(wb, `${fileBase}.xlsx`);
+            playSound('chime');
+            toast(`📥 已下載 Excel 檔「${fileBase}.xlsx」（共 ${items.length} 項作業）！`);
+          } else {
+            // 離線備援：以 Excel 原生支援的 UTF-8 HTML 表格 (.xls) 匯出，確保中文絕不亂碼
+            const toTable = (title, rows) => `<h3>${escapeHTML(title)}</h3><table border="1"><tbody>` +
+              rows.map((r, ri) => `<tr>${r.map(v => ri === 0 ? `<th style="background:#234736;color:#fff;">${escapeHTML(v)}</th>` : `<td>${escapeHTML(v)}</td>`).join('')}</tr>`).join('') +
+              `</tbody></table>`;
+            const htmlDoc = `\uFEFF<html><head><meta charset="UTF-8"/></head><body>${toTable('全班繳交總表', matrixRows)}<br/>${toTable('學生個人彙總', summaryRows)}<br/>${toTable('逐筆繳交明細', detailRows)}</body></html>`;
+            const blob = new Blob([htmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${fileBase}.xls`;
+            a.click();
+            playSound('chime');
+            toast(`📥 已下載 Excel 檔「${fileBase}.xls」（共 ${items.length} 項作業）！`);
+          }
         }
 
         function renderHwZoneStudentsView(cls, dateISO) {
@@ -6709,16 +6946,16 @@
 
           const allSummaries = cls.students.map(s => buildStudentHwSummary(cls, s, scopedItems));
           const missingStuCnt = allSummaries.filter(r => r.missing.length > 0).length;
-          const corrStuCnt = allSummaries.filter(r => r.corr.length > 0).length;
-          const allDoneStuCnt = allSummaries.filter(r => r.missing.length === 0 && r.corr.length === 0).length;
+          const lateStuCnt = allSummaries.filter(r => r.late.length > 0).length;
+          const allDoneStuCnt = allSummaries.filter(r => r.missing.length === 0).length;
 
           if ($('hwz-stu-summary')) {
-            $('hwz-stu-summary').textContent = `共 ${scopedItems.length} 項作業・🔴 缺交 ${missingStuCnt} 人・🟡 待訂正 ${corrStuCnt} 人・✅ 全數交齊 ${allDoneStuCnt} 人`;
+            $('hwz-stu-summary').textContent = `共 ${scopedItems.length} 項作業・🔴 缺交 ${missingStuCnt} 人・🟠 曾遲交 ${lateStuCnt} 人・✅ 全數交齊 ${allDoneStuCnt} 人`;
           }
 
           let rows = allSummaries.slice();
           if (onlyUnpaid) {
-            rows = rows.filter(r => r.missing.length > 0 || r.corr.length > 0);
+            rows = rows.filter(r => r.missing.length > 0);
           }
           if (keyword) {
             rows = rows.filter(r =>
@@ -6729,11 +6966,7 @@
             );
           }
           if (sortKey === 'missing_desc') {
-            rows.sort((a, b) =>
-              (b.missing.length - a.missing.length) ||
-              (b.corr.length - a.corr.length) ||
-              (a.stu.no - b.stu.no)
-            );
+            rows.sort((a, b) => (b.missing.length - a.missing.length) || (b.late.length - a.late.length) || (a.stu.no - b.stu.no));
           } else {
             rows.sort((a, b) => a.stu.no - b.stu.no);
           }
@@ -6741,7 +6974,7 @@
           if (!rows.length) {
             panel.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-emerald-700 font-black text-base gap-2 py-12">
               <div class="text-4xl">🎉</div>
-              <div>${keyword ? `找不到符合「${escapeHTML(runtime.hwzStuSearch)}」的學生` : `太棒了！${escapeHTML(rangeLabel)} 全班沒有任何缺交或待訂正作業！`}</div>
+              <div>${keyword ? `找不到符合「${escapeHTML(runtime.hwzStuSearch)}」的學生` : `太棒了！${escapeHTML(rangeLabel)} 全班沒有任何缺交作業！`}</div>
             </div>`;
             return;
           }
@@ -6754,49 +6987,30 @@
               const s = r.stu;
               const ani = getStudentAnimal(s).emoji;
               const hasMissing = r.missing.length > 0;
-              const hasCorr = r.corr.length > 0;
-              const isAllOk = !hasMissing && !hasCorr;
+              const isAllOk = !hasMissing;
               const isMe = mySeatNo === s.no;
               const borderCls = isMe
                 ? 'border-amber-500 ring-2 ring-amber-300 bg-amber-50/40'
                 : hasMissing
                   ? 'border-rose-300 bg-white'
-                  : hasCorr
-                    ? 'border-amber-300 bg-white'
-                    : 'border-emerald-300 bg-emerald-50/35';
+                  : 'border-emerald-300 bg-emerald-50/35';
 
               const missingHTML = r.missing.length
                 ? `<div class="space-y-1">
                     <div class="text-[11px] font-black text-rose-700 flex items-center justify-between">
                       <span>🔴 缺交作業（${r.missing.length}）</span>
-                      ${assist ? '<span class="text-[10px] font-bold text-slate-400">點作業＝標完成</span>' : ''}
+                      ${assist ? '<span class="text-[10px] font-bold text-slate-400">點作業＝補交完成</span>' : ''}
                     </div>
                     <div class="space-y-1">
                       ${r.missing.map(it => `
                         <div class="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-xl px-2 py-1">
-                          <button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="done" ${assist ? '' : 'disabled'} title="${assist ? '點擊立即標記為「已完成」' : ''}"
+                          <button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="done" ${assist ? '' : 'disabled'} title="${assist ? '點擊標記已完成（自動判準時／遲交）' : ''}"
                             class="hwz-stu-item-btn flex-1 min-w-0 text-left flex items-center gap-1.5 text-xs font-black text-rose-900 ${assist ? 'hover:text-emerald-700 cursor-pointer' : 'cursor-default'}">
                             <span class="px-1.5 py-0.5 rounded-md bg-white border border-rose-200 text-rose-700 text-[10px] tabular-nums shrink-0">${formatHwShortDate(it.date)}</span>
                             <span class="truncate">${escapeHTML(it.title)}</span>
                           </button>
-                          ${assist ? `<button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="corr" title="改標為待訂正" class="hwz-stu-item-btn px-1.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-black shrink-0">🟡訂</button>` : ''}
-                        </div>`).join('')}
-                    </div>
-                  </div>`
-                : '';
-
-              const corrHTML = r.corr.length
-                ? `<div class="space-y-1">
-                    <div class="text-[11px] font-black text-amber-800">🟡 待訂正作業（${r.corr.length}）</div>
-                    <div class="space-y-1">
-                      ${r.corr.map(it => `
-                        <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-xl px-2 py-1">
-                          <button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="done" ${assist ? '' : 'disabled'} title="${assist ? '點擊立即標記為「已完成」' : ''}"
-                            class="hwz-stu-item-btn flex-1 min-w-0 text-left flex items-center gap-1.5 text-xs font-black text-amber-950 ${assist ? 'hover:text-emerald-700 cursor-pointer' : 'cursor-default'}">
-                            <span class="px-1.5 py-0.5 rounded-md bg-white border border-amber-200 text-amber-800 text-[10px] tabular-nums shrink-0">${formatHwShortDate(it.date)}</span>
-                            <span class="truncate">${escapeHTML(it.title)}</span>
-                          </button>
-                          ${assist ? `<button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="missing" title="改標為缺交" class="hwz-stu-item-btn px-1.5 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-black shrink-0">🔴缺</button>` : ''}
+                          ${assist ? `<button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="ontime" title="標記為準時完成" class="hwz-stu-item-btn px-1.5 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-black shrink-0">準時</button>` : ''}
+                          ${assist ? `<button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="late" title="標記為遲交完成" class="hwz-stu-item-btn px-1.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-black shrink-0">遲交</button>` : ''}
                         </div>`).join('')}
                     </div>
                   </div>`
@@ -6804,16 +7018,16 @@
 
               const doneSummaryHTML = r.done.length
                 ? `<details class="pt-1 border-t border-slate-100">
-                    <summary class="text-[11px] font-bold text-emerald-700 cursor-pointer select-none">✅ 已完成 ${r.done.length} / ${scopedItems.length - r.absent.length} 項（展開查看）</summary>
+                    <summary class="text-[11px] font-bold text-emerald-700 cursor-pointer select-none">✅ 已完成 ${r.done.length} / ${scopedItems.length - r.absent.length} 項（準時 ${r.ontime.length}・遲交 ${r.late.length}）</summary>
                     <div class="mt-1.5 space-y-1">
-                      ${r.done.map(it => `
-                        <div class="flex items-center justify-between gap-1 bg-emerald-50/70 border border-emerald-200/80 rounded-lg px-2 py-0.5 text-[11px] font-bold text-emerald-900">
-                          <span class="truncate"><span class="text-emerald-700 tabular-nums mr-1">${formatHwShortDate(it.date)}</span>${escapeHTML(it.title)}</span>
-                          ${assist ? `<div class="inline-flex items-center gap-1 shrink-0">
-                            <button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="corr" title="退回待訂正" class="hwz-stu-item-btn px-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-black">🟡</button>
-                            <button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="missing" title="退回缺交" class="hwz-stu-item-btn px-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-black">🔴</button>
-                          </div>` : ''}
-                        </div>`).join('')}
+                      ${r.done.map(it => {
+                        const isLate = getHwZoneTimeliness(it, s.no) === 'late';
+                        return `
+                        <div class="flex items-center justify-between gap-1 ${isLate ? 'bg-amber-50/80 border-amber-200 text-amber-950' : 'bg-emerald-50/70 border-emerald-200/80 text-emerald-900'} border rounded-lg px-2 py-0.5 text-[11px] font-bold">
+                          <span class="truncate"><span class="tabular-nums mr-1 opacity-75">${formatHwShortDate(it.date)}</span>${escapeHTML(it.title)} <span class="px-1 rounded text-[10px] font-black ${isLate ? 'bg-amber-200 text-amber-900' : 'bg-emerald-200 text-emerald-900'}">${isLate ? '遲交' : '準時'}</span></span>
+                          ${assist ? `<button type="button" data-hwzid="${it.id}" data-no="${s.no}" data-next="missing" title="改回缺交" class="hwz-stu-item-btn px-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-black shrink-0">🔴缺</button>` : ''}
+                        </div>`;
+                      }).join('')}
                     </div>
                   </details>`
                 : '';
@@ -6830,23 +7044,24 @@
                     <div class="flex items-center gap-1 shrink-0">
                       ${isAllOk
                         ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-black text-[11px]">✅ 全數交齊</span>'
-                        : `${hasMissing ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-black text-[11px] tabular-nums">缺 ${r.missing.length}</span>` : ''}${hasCorr ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] tabular-nums">訂 ${r.corr.length}</span>` : ''}`
+                        : `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-black text-[11px] tabular-nums">缺 ${r.missing.length}</span>`
                       }
+                      ${r.late.length ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-950 font-black text-[10px] tabular-nums">遲 ${r.late.length}</span>` : ''}
                     </div>
                   </div>
 
                   <div class="flex-1 space-y-2">
                     ${isAllOk
                       ? '<div class="py-3 text-center text-xs font-black text-emerald-700 bg-emerald-50/70 rounded-xl border border-emerald-200/80">🌟 太棒了！所有作業皆已完成！</div>'
-                      : `${missingHTML}${corrHTML}`
+                      : missingHTML
                     }
                     ${doneSummaryHTML}
                   </div>
 
                   ${(assist && !isAllOk) ? `
                   <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-100">
-                    <button type="button" data-no="${s.no}" class="hwz-copy-stu-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 font-black text-[11px] transition active:scale-95" title="複製這位同學的缺交／待訂正提醒文字（方便貼給家長）">📋 複製通知</button>
-                    <button type="button" data-no="${s.no}" class="hwz-stu-clear-all-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] transition active:scale-95" title="將此生在此範圍內的所有缺交／待訂正一次標記為已完成">✅ 全部補齊</button>
+                    <button type="button" data-no="${s.no}" class="hwz-copy-stu-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 font-black text-[11px] transition active:scale-95" title="複製這位同學的缺交提醒文字">📋 複製通知</button>
+                    <button type="button" data-no="${s.no}" class="hwz-stu-clear-all-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] transition active:scale-95" title="將此生在此範圍內的所有缺交一次標記完成">✅ 全部補齊</button>
                   </div>` : ''}
                 </div>`;
             }).join('')}
@@ -6861,8 +7076,9 @@
 
           if ($('hwz-class-score')) $('hwz-class-score').textContent = String(cls.classScore || 0);
           if ($('hwz-date-picker')) $('hwz-date-picker').value = dateISO;
-          if ($('hwz-bonus-rule')) $('hwz-bonus-rule').value = cls.hwZone.bonusRule === 'all_done' ? 'all_done' : 'submitted';
           if ($('hwz-skip-absent')) $('hwz-skip-absent').checked = cls.hwZone.skipAbsent !== false;
+          if ($('hwz-export-start') && !$('hwz-export-start').value) $('hwz-export-start').value = runtime.hwzExportStart || shiftISO(todayISO(), -29);
+          if ($('hwz-export-end') && !$('hwz-export-end').value) $('hwz-export-end').value = runtime.hwzExportEnd || todayISO();
 
           const showName = state.ui.hwzShowName !== false;
           if ($('btn-hwz-toggle-name')) $('btn-hwz-toggle-name').textContent = showName ? '座號＋名字' : '只顯示座號';
@@ -6901,14 +7117,14 @@
           const tabsEl = $('hwz-day-tabs');
           if (tabsEl) {
             if (!dayItems.length) {
-              tabsEl.innerHTML = `<div class="text-xs font-bold text-slate-400">📅 ${formatShortTWDate(dateISO)} 尚未建立作業，老師可點右上方「＋ 新增當日作業」或「📋 帶入當日聯絡簿」</div>`;
+              tabsEl.innerHTML = `<div class="text-xs font-bold text-slate-400">📅 ${formatShortTWDate(dateISO)} 尚未建立作業，老師可點右上方「＋ 新增作業」或「📋 帶入聯絡簿」</div>`;
             } else {
               tabsEl.innerHTML = dayItems.map(it => {
                 const st = evaluateHwZoneCompletion(cls, it);
                 const isAct = it.id === runtime.hwzActiveId;
                 const badgeHTML = it.classBonusAwarded
                   ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[10px] font-black">🏆+1</span>`
-                  : `<span class="px-1.5 py-0.5 rounded-full ${isAct ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'} text-[10px] font-black tabular-nums">${st.submittedCnt}/${st.denom}</span>`;
+                  : `<span class="px-1.5 py-0.5 rounded-full ${isAct ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'} text-[10px] font-black tabular-nums">${st.doneCnt}/${st.denom}</span>`;
                 return `
                   <div data-hwzid="${it.id}" class="hwz-tab-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition ${
                     isAct
@@ -6926,57 +7142,80 @@
 
           const skipAbsent = cls.hwZone.skipAbsent !== false;
           const absentSet = new Set(cls.absentNos || []);
+          const today = todayISO();
 
-          // 檢視 3：學生缺交總覽（檢視每個學生所缺的作業）
+          // 檢視 3：學生缺交總覽
           if (isStudents) {
             renderHwZoneStudentsView(cls, dateISO);
             return;
           }
 
-          // 檢視 1：三欄分類清單（完成 / 待訂正 / 缺交）
+          // 檢視 1：單一合併作業欄位（已完成［準時／遲交］＋ 缺交）
           if (!isMatrix) {
             const cur = dayItems.find(it => it.id === runtime.hwzActiveId) || null;
             if (!cur) {
-              if ($('hwz-cnt-done')) $('hwz-cnt-done').textContent = '0 人';
-              if ($('hwz-cnt-corr')) $('hwz-cnt-corr').textContent = '0 人';
-              if ($('hwz-cnt-missing')) $('hwz-cnt-missing').textContent = '0 人';
-              const emptyMsg = '<div class="w-full text-center py-10 text-slate-400 font-bold text-sm">請先新增或選擇當日作業</div>';
+              if ($('hwz-unified-title')) $('hwz-unified-title').textContent = '請先新增或選擇當日作業';
+              if ($('hwz-unified-date-badge')) $('hwz-unified-date-badge').classList.add('hidden');
+              if ($('hwz-cnt-done')) $('hwz-cnt-done').textContent = '✅ 已完成 0 人 (0%)';
+              if ($('hwz-cnt-missing')) $('hwz-cnt-missing').textContent = '🔴 缺交 0 人';
+              if ($('hwz-cnt-timeliness')) $('hwz-cnt-timeliness').textContent = '準時 0・遲交 0';
+              if ($('hwz-subcnt-missing')) $('hwz-subcnt-missing').textContent = '0 人';
+              if ($('hwz-subcnt-done')) $('hwz-subcnt-done').textContent = '0 人';
+              const emptyMsg = '<div class="w-full text-center py-6 text-slate-400 font-bold text-sm">請先新增或選擇當日作業</div>';
               if ($('hwz-list-done')) $('hwz-list-done').innerHTML = emptyMsg;
-              if ($('hwz-list-corr')) $('hwz-list-corr').innerHTML = emptyMsg;
               if ($('hwz-list-missing')) $('hwz-list-missing').innerHTML = emptyMsg;
               if ($('hwz-absent-note')) $('hwz-absent-note').classList.add('hidden');
               return;
             }
 
-            const doneList = [], corrList = [], missingList = [], absentList = [];
+            if ($('hwz-unified-title')) $('hwz-unified-title').textContent = `📚 ${cur.title}`;
+            if ($('hwz-unified-date-badge')) {
+              $('hwz-unified-date-badge').classList.remove('hidden');
+              $('hwz-unified-date-badge').textContent = cur.date;
+            }
+
+            const doneList = [], missingList = [], absentList = [];
+            let ontimeCnt = 0, lateCnt = 0;
             cls.students.forEach(s => {
-              if (skipAbsent && absentSet.has(s.no)) {
+              if (skipAbsent && absentSet.has(s.no) && cur.date === today) {
                 absentList.push(s);
                 return;
               }
-              const st = getHwZoneStatus(cur, s.no);
-              if (st === 'done') doneList.push(s);
-              else if (st === 'corr') corrList.push(s);
-              else missingList.push(s);
+              const t = getHwZoneTimeliness(cur, s.no);
+              if (t === 'ontime') { doneList.push({ s, late: false }); ontimeCnt++; }
+              else if (t === 'late') { doneList.push({ s, late: true }); lateCnt++; }
+              else { missingList.push(s); }
             });
 
-            const activeDenom = Math.max(1, doneList.length + corrList.length + missingList.length);
+            const activeDenom = Math.max(1, doneList.length + missingList.length);
             const donePct = Math.round((doneList.length / activeDenom) * 100);
-            if ($('hwz-cnt-done')) $('hwz-cnt-done').textContent = `${doneList.length} 人 (${donePct}%)`;
-            if ($('hwz-cnt-corr')) $('hwz-cnt-corr').textContent = `${corrList.length} 人`;
-            if ($('hwz-cnt-missing')) $('hwz-cnt-missing').textContent = `${missingList.length} 人`;
+            if ($('hwz-cnt-done')) $('hwz-cnt-done').textContent = `✅ 已完成 ${doneList.length} 人 (${donePct}%)`;
+            if ($('hwz-cnt-missing')) $('hwz-cnt-missing').textContent = `🔴 缺交 ${missingList.length} 人`;
+            if ($('hwz-cnt-timeliness')) $('hwz-cnt-timeliness').textContent = `準時 ${ontimeCnt}・遲交 ${lateCnt}`;
+            if ($('hwz-subcnt-missing')) $('hwz-subcnt-missing').textContent = `${missingList.length} 人`;
+            if ($('hwz-subcnt-done')) $('hwz-subcnt-done').textContent = `${doneList.length} 人（準時 ${ontimeCnt} / 遲交 ${lateCnt}）`;
 
-            const renderChips = (arr, styleCls, emptyText) => {
-              if (!arr.length) return `<div class="w-full text-center py-8 text-slate-400 font-black text-sm">${emptyText}</div>`;
-              return arr.map(s => {
-                const lbl = showName ? `${pad2(s.no)} ${escapeHTML(s.name)}` : `${s.no}號`;
-                return `<button type="button" data-hwzid="${cur.id}" data-no="${s.no}" class="hwz-stu-chip px-3 py-2 rounded-xl border-2 font-black text-sm md:text-base tabular-nums transition ${canAssist() ? 'active:scale-95 cursor-pointer hover:shadow-sm' : 'cursor-default'} ${styleCls}">${lbl}</button>`;
-              }).join('');
-            };
+            if ($('hwz-list-missing')) {
+              $('hwz-list-missing').innerHTML = missingList.length
+                ? missingList.map(s => {
+                    const lbl = showName ? `${pad2(s.no)} ${escapeHTML(s.name)}` : `${s.no}號`;
+                    return `<button type="button" data-hwzid="${cur.id}" data-no="${s.no}" class="hwz-stu-chip px-3 py-2 rounded-xl border-2 bg-white border-rose-400 text-rose-800 hover:bg-rose-100 font-black text-sm md:text-base tabular-nums transition ${canAssist() ? 'active:scale-95 cursor-pointer hover:shadow-sm' : 'cursor-default'}">${lbl}</button>`;
+                  }).join('')
+                : '<div class="w-full text-center py-4 text-emerald-700 font-black text-sm">🎉 全班無人缺交！</div>';
+            }
 
-            if ($('hwz-list-done')) $('hwz-list-done').innerHTML = renderChips(doneList, 'bg-white border-emerald-400 text-emerald-900 hover:bg-emerald-100', '尚無已完成同學');
-            if ($('hwz-list-corr')) $('hwz-list-corr').innerHTML = renderChips(corrList, 'bg-white border-amber-400 text-amber-950 hover:bg-amber-100', '目前沒有待訂正 ✨');
-            if ($('hwz-list-missing')) $('hwz-list-missing').innerHTML = renderChips(missingList, 'bg-white border-rose-400 text-rose-800 hover:bg-rose-100', '🎉 全班無人缺交！');
+            if ($('hwz-list-done')) {
+              $('hwz-list-done').innerHTML = doneList.length
+                ? doneList.map(({ s, late }) => {
+                    const lbl = showName ? `${pad2(s.no)} ${escapeHTML(s.name)}` : `${s.no}號`;
+                    const styleCls = late
+                      ? 'bg-amber-50 border-amber-400 text-amber-950 hover:bg-amber-100'
+                      : 'bg-white border-emerald-400 text-emerald-900 hover:bg-emerald-100';
+                    const lateBadge = late ? '<span class="ml-1 px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black leading-none">遲</span>' : '';
+                    return `<button type="button" data-hwzid="${cur.id}" data-no="${s.no}" class="hwz-stu-chip inline-flex items-center px-3 py-2 rounded-xl border-2 ${styleCls} font-black text-sm md:text-base tabular-nums transition ${canAssist() ? 'active:scale-95 cursor-pointer hover:shadow-sm' : 'cursor-default'}">${lbl}${lateBadge}</button>`;
+                  }).join('')
+                : '<div class="w-full text-center py-4 text-slate-400 font-black text-sm">尚無已完成同學</div>';
+            }
 
             if ($('hwz-absent-note')) {
               if (absentList.length) {
@@ -6987,11 +7226,11 @@
               }
             }
           } else {
-            // 檢視 2：當日全班作業完成總覽表（學生 × 當日各項作業矩陣）
+            // 檢視 2：當日全班作業完成總覽表（學生 × 當日各項作業矩陣：準時／遲交／未繳交）
             const panel = $('hwz-matrix-panel');
             if (!panel) return;
             if (!dayItems.length) {
-              panel.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400 font-black text-base">📅 ${formatShortTWDate(dateISO)} 尚無作業，請先新增或帶入當日聯絡簿</div>`;
+              panel.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400 font-black text-base">📅 ${formatShortTWDate(dateISO)} 尚無作業，請先新增或帶入聯絡簿</div>`;
               return;
             }
             const headCols = dayItems.map(it => {
@@ -6999,26 +7238,26 @@
               return `<th class="sticky top-0 bg-[#234736] text-white px-3 py-2.5 text-center font-black text-xs md:text-sm border-l border-white/15 min-w-[110px]">
                 <div class="truncate max-w-[150px] mx-auto">${escapeHTML(it.title)}</div>
                 <div class="text-[10px] mt-0.5 ${it.classBonusAwarded ? 'text-amber-300' : 'text-emerald-200'}">
-                  ${it.classBonusAwarded ? '🏆 已交齊 +1分' : `完${st.doneCnt} / 訂${st.corrCnt} / 缺${st.missingCnt}`}
+                  ${it.classBonusAwarded ? '🏆 已交齊 +1分' : `準${st.ontimeCnt} / 遲${st.lateCnt} / 缺${st.missingCnt}`}
                 </div>
               </th>`;
             }).join('');
 
             const bodyRows = cls.students.map(s => {
-              const isAbs = skipAbsent && absentSet.has(s.no);
+              const isAbs = skipAbsent && absentSet.has(s.no) && dateISO === today;
               let stuDone = 0;
               const cells = dayItems.map(it => {
                 if (isAbs) {
                   return `<td class="px-2 py-1.5 text-center border-l border-slate-200 text-slate-400 text-xs font-bold bg-slate-50">請假</td>`;
                 }
-                const st = getHwZoneStatus(it, s.no);
-                if (st === 'done') stuDone++;
-                const pill = st === 'done'
+                const t = getHwZoneTimeliness(it, s.no);
+                if (t !== 'missing') stuDone++;
+                const pill = t === 'ontime'
                   ? 'bg-emerald-500 text-white border-emerald-600'
-                  : st === 'corr'
+                  : t === 'late'
                     ? 'bg-amber-400 text-slate-950 border-amber-500'
                     : 'bg-rose-100 text-rose-800 border-rose-300';
-                const label = st === 'done' ? '✅ 完成' : st === 'corr' ? '🟡 待訂正' : '🔴 缺交';
+                const label = t === 'ontime' ? '✅ 準時' : t === 'late' ? '🟠 遲交' : '🔴 缺交';
                 return `<td class="px-1.5 py-1 text-center border-l border-slate-200">
                   <button type="button" data-hwzid="${it.id}" data-no="${s.no}" class="hwz-stu-chip w-full py-1 px-2 rounded-lg border font-black text-xs transition ${canAssist() ? 'active:scale-95 cursor-pointer hover:opacity-90' : 'cursor-default'} ${pill}">${label}</button>
                 </td>`;
@@ -7237,6 +7476,8 @@
 
         function renderHomeworks() {
           const cls = getCls();
+          if (!cls.hwZone) cls.hwZone = { bonusRule: 'submitted', skipAbsent: true, items: [] };
+          syncHomeworksMirrorFromHwZone(cls);
           if ($('hw-overview-date')) $('hw-overview-date').textContent = formatTWDate();
           if ($('hw-overview-class')) $('hw-overview-class').textContent = cls.name;
 
@@ -7255,35 +7496,48 @@
 
           const grid = $('hw-overview-grid');
           if (!grid) return;
-          grid.innerHTML = cls.homeworks.map(hw => {
-            const mLeft = (hw.missingNos || []).filter(n => !(hw.struckMissing || []).includes(n));
-            const cLeft = (hw.corrNos || []).filter(n => !(hw.struckCorr || []).includes(n));
+          const items = (cls.hwZone.items || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.id || '').localeCompare(String(a.id || '')));
+          const skipAbsent = cls.hwZone.skipAbsent !== false;
+          const absentSet = new Set(cls.absentNos || []);
+          const today = todayISO();
+
+          grid.innerHTML = items.map(it => {
+            const mLeft = [];
+            let ontimeCnt = 0, lateCnt = 0;
+            cls.students.forEach(s => {
+              if (skipAbsent && absentSet.has(s.no) && it.date === today) return;
+              const t = getHwZoneTimeliness(it, s.no);
+              if (t === 'ontime') ontimeCnt++;
+              else if (t === 'late') lateCnt++;
+              else mLeft.push(s.no);
+            });
+            const doneTotal = ontimeCnt + lateCnt;
             return `
-              <div data-hwid="${hw.id}" class="hw-card bg-black/25 hover:bg-black/35 border border-white/15 rounded-2xl p-4 flex flex-col gap-3 cursor-pointer transition">
+              <div data-hwid="${it.id}" class="hw-card bg-black/25 hover:bg-black/35 border ${mLeft.length ? 'border-rose-300/35' : 'border-emerald-300/45'} rounded-2xl p-4 flex flex-col gap-3 cursor-pointer transition">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <h3 class="text-xl md:text-2xl font-black text-white">${escapeHTML(hw.title)}</h3>
-                    <div class="text-xs text-emerald-200/75 font-bold">${hw.date || ''}</div>
+                    <h3 class="text-xl md:text-2xl font-black text-white">${escapeHTML(it.title)}</h3>
+                    <div class="text-xs text-emerald-200/80 font-bold">${it.date || ''} ・ ✅ 已完成 ${doneTotal} 人（準時 ${ontimeCnt} / 遲交 ${lateCnt}）</div>
                   </div>
                   <div class="helper-can flex items-center gap-1 shrink-0">
-                    <button data-hwid="${hw.id}" class="hw-card-checklist-btn px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs shadow">☰ 從名單檢查</button>
-                    <button data-hwid="${hw.id}" class="teacher-only hw-card-del-btn px-2 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white text-xs font-bold">🗑</button>
+                    <button data-hwid="${it.id}" class="hw-card-checklist-btn px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs shadow">☰ 從名單檢查</button>
+                    <button data-hwid="${it.id}" class="teacher-only hw-card-del-btn px-2 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white text-xs font-bold">🗑</button>
                   </div>
                 </div>
-                <div class="space-y-1.5 text-sm font-black">
-                  <div class="text-[#f89b7a]">🔴 缺交 (${mLeft.length})：${mLeft.length ? mLeft.map(n => getStudentLabel(cls, n, state.ui.hwShowName)).join('、') : '全部已交 🎉'}</div>
-                  <div class="text-[#f6d04d]">🟡 需訂正 (${cLeft.length})：${cLeft.length ? cLeft.map(n => getStudentLabel(cls, n, state.ui.hwShowName)).join('、') : '全部完成 ✨'}</div>
+                <div class="space-y-1.5 text-sm md:text-base font-black">
+                  <div class="${mLeft.length ? 'text-[#f89b7a]' : 'text-emerald-300'}">🔴 缺交 (${mLeft.length})：${mLeft.length ? mLeft.map(n => getStudentLabel(cls, n, state.ui.hwShowName)).join('、') : '全部已交 🎉'}</div>
                 </div>
               </div>`;
-          }).join('') || `<div class="col-span-full text-center py-12 text-emerald-100/60 font-black text-lg">目前沒有作業項目</div>`;
+          }).join('') || `<div class="col-span-full text-center py-12 text-emerald-100/60 font-black text-lg">目前沒有作業項目（可在「📚 作業區」或右上方「＋ 新增作業」登錄）</div>`;
 
           if (runtime.zoomHwId) renderHwZoom();
         }
 
         function renderHwZoom() {
           const cls = getCls();
-          const hw = cls.homeworks.find(h => h.id === runtime.zoomHwId);
-          if (!hw) {
+          const items = (cls.hwZone && Array.isArray(cls.hwZone.items)) ? cls.hwZone.items : [];
+          const it = items.find(h => h.id === runtime.zoomHwId);
+          if (!it) {
             runtime.zoomHwId = null;
             if ($('hw-overview-mode')) $('hw-overview-mode').classList.remove('hidden');
             if ($('hw-zoom-mode')) $('hw-zoom-mode').classList.add('hidden');
@@ -7295,64 +7549,87 @@
             $('hw-zoom-mode').classList.add('flex');
           }
 
-          if ($('hw-zoom-title')) $('hw-zoom-title').textContent = hw.title;
-          if ($('hw-zoom-meta')) $('hw-zoom-meta').textContent = `${cls.name} • ${hw.date || ''}`;
+          if ($('hw-zoom-title')) $('hw-zoom-title').textContent = it.title;
+          if ($('hw-zoom-meta')) $('hw-zoom-meta').textContent = `${cls.name} • ${it.date || ''}`;
           const sw = $('hw-zoom-switcher');
           if (sw) {
-            sw.innerHTML = cls.homeworks.map(h => `<option value="${h.id}" class="text-slate-900">切換作業：${escapeHTML(h.title)}</option>`).join('');
-            sw.value = hw.id;
+            sw.innerHTML = items.map(h => `<option value="${h.id}" class="text-slate-900">切換作業：${escapeHTML(h.date || '')} ${escapeHTML(h.title)}</option>`).join('');
+            sw.value = it.id;
           }
 
-          const renderNumChips = (nos, struckArr, kind) => {
-            if (!nos.length) return `<span class="text-emerald-200/70 font-black text-xl">🎉 全部完成！</span>`;
-            return nos.map(no => {
-              const struck = (struckArr || []).includes(no);
-              const label = getStudentLabel(cls, no, state.ui.hwShowName);
-              return `
-                <button data-hwid="${hw.id}" data-kind="${kind}" data-no="${no}"
-                  class="hw-zoom-num-btn relative overflow-hidden px-5 py-3 rounded-2xl font-black text-3xl md:text-5xl tabular-nums transition active:scale-95 border-2 ${
-                    struck
-                      ? 'bg-white/5 text-white/35 border-white/15 line-through decoration-4 decoration-emerald-400'
-                      : (kind === 'missing'
-                          ? 'bg-[#f89b7a]/20 text-[#ffd5c6] border-[#f89b7a]/60 hover:bg-[#f89b7a]/35'
-                          : 'bg-[#f6d04d]/20 text-[#fff1b8] border-[#f6d04d]/60 hover:bg-[#f6d04d]/35')
-                  }">
-                  ${escapeHTML(label)}
-                  <span class="longpress-bar"></span>
-                </button>`;
-            }).join('');
-          };
+          const skipAbsent = cls.hwZone.skipAbsent !== false;
+          const absentSet = new Set(cls.absentNos || []);
+          const today = todayISO();
+          const missingNos = [];
+          const doneEntries = [];
+          cls.students.forEach(s => {
+            if (skipAbsent && absentSet.has(s.no) && it.date === today) return;
+            const t = getHwZoneTimeliness(it, s.no);
+            if (t === 'missing') missingNos.push(s.no);
+            else doneEntries.push({ no: s.no, late: t === 'late' });
+          });
 
-          const mRem = (hw.missingNos || []).filter(n => !(hw.struckMissing || []).includes(n)).length;
-          const cRem = (hw.corrNos || []).filter(n => !(hw.struckCorr || []).includes(n)).length;
-          if ($('hw-zoom-missing-title')) $('hw-zoom-missing-title').textContent = `🔴 尚未繳交（剩 ${mRem} 人）`;
-          if ($('hw-zoom-corr-title')) $('hw-zoom-corr-title').textContent = `🟡 需要訂正（剩 ${cRem} 人）`;
-          if ($('hw-zoom-missing-list')) $('hw-zoom-missing-list').innerHTML = renderNumChips(hw.missingNos || [], hw.struckMissing || [], 'missing');
-          if ($('hw-zoom-corr-list')) $('hw-zoom-corr-list').innerHTML = renderNumChips(hw.corrNos || [], hw.struckCorr || [], 'corr');
+          if ($('hw-zoom-missing-title')) $('hw-zoom-missing-title').textContent = `🔴 缺交名單（剩 ${missingNos.length} 人）`;
+          if ($('hw-zoom-missing-list')) {
+            $('hw-zoom-missing-list').innerHTML = missingNos.length
+              ? missingNos.map(no => {
+                  const label = getStudentLabel(cls, no, state.ui.hwShowName);
+                  return `
+                    <button data-hwid="${it.id}" data-kind="missing" data-no="${no}"
+                      class="hw-zoom-num-btn relative overflow-hidden px-5 py-3 rounded-2xl font-black text-3xl md:text-5xl tabular-nums transition active:scale-95 border-2 bg-[#f89b7a]/20 text-[#ffd5c6] border-[#f89b7a]/60 hover:bg-[#f89b7a]/35">
+                      ${escapeHTML(label)}
+                      <span class="longpress-bar"></span>
+                    </button>`;
+                }).join('')
+              : `<span class="text-emerald-200/85 font-black text-2xl">🎉 全班皆已繳交完成！</span>`;
+          }
+
+          const ontimeCnt = doneEntries.filter(x => !x.late).length;
+          const lateCnt = doneEntries.filter(x => x.late).length;
+          if ($('hw-zoom-done-title')) $('hw-zoom-done-title').textContent = `✅ 已完成（${doneEntries.length} 人・準時 ${ontimeCnt} / 遲交 ${lateCnt}；按住 1 秒可復原為缺交）`;
+          if ($('hw-zoom-done-list')) {
+            $('hw-zoom-done-list').innerHTML = doneEntries.length
+              ? doneEntries.map(({ no, late }) => {
+                  const label = getStudentLabel(cls, no, state.ui.hwShowName);
+                  return `
+                    <button data-hwid="${it.id}" data-kind="done" data-no="${no}"
+                      class="hw-zoom-num-btn relative overflow-hidden px-3.5 py-1.5 rounded-xl font-black text-lg md:text-2xl tabular-nums transition border ${
+                        late
+                          ? 'bg-amber-400/20 text-amber-200 border-amber-300/45'
+                          : 'bg-emerald-500/20 text-emerald-100 border-emerald-300/35'
+                      }">
+                      ${escapeHTML(label)}${late ? ' <span class="text-xs px-1 rounded bg-amber-400 text-slate-950">遲</span>' : ''}
+                      <span class="longpress-bar"></span>
+                    </button>`;
+                }).join('')
+              : `<span class="text-emerald-100/55 font-bold text-base">尚無已完成同學</span>`;
+          }
         }
 
         function openHwChecklist(hwId) {
           if (!canAssist()) return;
           const cls = getCls();
-          if (!cls.homeworks.length) return toast('請先新增一份作業', 'warn');
-          runtime.checklistHwId = hwId && cls.homeworks.some(h => h.id === hwId) ? hwId : cls.homeworks[0].id;
+          const items = (cls.hwZone && Array.isArray(cls.hwZone.items)) ? cls.hwZone.items : [];
+          if (!items.length) return toast('請先新增一份作業', 'warn');
+          runtime.checklistHwId = hwId && items.some(h => h.id === hwId) ? hwId : items[0].id;
           if ($('modal-hw-checklist')) $('modal-hw-checklist').classList.remove('hidden');
           renderHwChecklist();
         }
 
         function renderHwChecklist() {
           const cls = getCls();
-          const hw = cls.homeworks.find(h => h.id === runtime.checklistHwId) || cls.homeworks[0];
-          if (!hw) return;
-          runtime.checklistHwId = hw.id;
+          const items = (cls.hwZone && Array.isArray(cls.hwZone.items)) ? cls.hwZone.items : [];
+          const it = items.find(h => h.id === runtime.checklistHwId) || items[0];
+          if (!it) return;
+          runtime.checklistHwId = it.id;
 
           const sw = $('hw-cl-switcher');
           if (sw) {
-            sw.innerHTML = cls.homeworks.map(h => `<option value="${h.id}">${escapeHTML(h.title)}</option>`).join('');
-            sw.value = hw.id;
+            sw.innerHTML = items.map(h => `<option value="${h.id}">${escapeHTML(h.date || '')} ${escapeHTML(h.title)}</option>`).join('');
+            sw.value = it.id;
           }
 
-          const brushMap = { cycle: 'hw-cl-mode-cycle', missing: 'hw-cl-mode-missing', corr: 'hw-cl-mode-corr', done: 'hw-cl-mode-done' };
+          const brushMap = { cycle: 'hw-cl-mode-cycle', done: 'hw-cl-mode-done', late: 'hw-cl-mode-late', missing: 'hw-cl-mode-missing' };
           Object.entries(brushMap).forEach(([k, id]) => {
             if (!$(id)) return;
             $(id).classList.toggle('ring-2', runtime.checklistBrush === k);
@@ -7362,17 +7639,16 @@
           const grid = $('hw-cl-grid');
           if (!grid) return;
           const absentSet = new Set(cls.absentNos || []);
+          const today = todayISO();
           grid.innerHTML = cls.students.map(s => {
-            const isAbsent = absentSet.has(s.no);
-            const isMissing = (hw.missingNos || []).includes(s.no) && !(hw.struckMissing || []).includes(s.no);
-            const isCorr = (hw.corrNos || []).includes(s.no) && !(hw.struckCorr || []).includes(s.no);
-            const status = isMissing ? 'missing' : isCorr ? 'corr' : 'done';
-            const clsStyle = status === 'missing'
+            const isAbsent = absentSet.has(s.no) && it.date === today;
+            const t = getHwZoneTimeliness(it, s.no);
+            const clsStyle = t === 'missing'
               ? 'bg-rose-50 border-rose-400 text-rose-800'
-              : status === 'corr'
+              : t === 'late'
                 ? 'bg-amber-50 border-amber-400 text-amber-900'
                 : 'bg-emerald-50 border-emerald-400 text-emerald-900';
-            const badge = status === 'missing' ? '🔴 缺交' : status === 'corr' ? '🟡 需訂正' : '🟢 已完成';
+            const badge = t === 'missing' ? '🔴 缺交' : t === 'late' ? '🟠 遲交完成' : '✅ 準時完成';
             const absentTag = isAbsent ? '<span class="ml-1 px-1 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px]">請假</span>' : '';
             return `
               <button data-no="${s.no}" class="hw-cl-student-btn p-2.5 rounded-2xl border-2 ${clsStyle} ${isAbsent ? 'opacity-70' : ''} flex flex-col items-center justify-center gap-0.5 font-black transition active:scale-95">
@@ -7401,19 +7677,58 @@
           return `<span class="cb-sticker ${st.boardCls}" style="width:${boxPx}px;height:${boxPx}px;font-size:${fontPx}px;" title="${st.title}">${st.label}</span>`;
         }
 
+        function getUpcomingCalendarEvents(baseISO) {
+          const personal = Array.isArray(state?.calendarEvents) ? state.calendarEvents : [];
+          const shared = (state?.useSharedCalendar !== false && Array.isArray(runtime?.sharedCalendar)) ? runtime.sharedCalendar : [];
+          const seen = new Set();
+          const merged = [];
+          [...shared, ...personal].forEach(ev => {
+            if (!ev || !ev.date || ev.date < baseISO) return;
+            const title = String(ev.title || '').trim();
+            if (!title) return;
+            const k = `${ev.date}|${title}`;
+            if (!seen.has(k)) {
+              seen.add(k);
+              merged.push({ date: ev.date, title });
+            }
+          });
+          return merged.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function findUpcomingExamFromCalendar(baseISO) {
+          const upcoming = getUpcomingCalendarEvents(baseISO);
+          if (!upcoming.length) return null;
+          const examRe = /(段考|定期評量|定期考|期中考|期末考|會考|模擬考|月考|評量)/;
+          return upcoming.find(ev => examRe.test(ev.title)) || upcoming[0];
+        }
+
         function getContactDay(cls, iso) {
           if (!cls.contactBooks || typeof cls.contactBooks !== 'object') cls.contactBooks = {};
           const schedDuty = getDutyForDate(cls, iso);
+          const calExam = findUpcomingExamFromCalendar(iso);
           if (!cls.contactBooks[iso]) {
             cls.contactBooks[iso] = {
-              duty: schedDuty || '1號、2號', showDuty: true, showCountdown: false,
-              cdTitle: '段考', cdDate: shiftISO(iso, 14), showAttendance: true,
-              items: [], dutyManual: false
+              duty: schedDuty || '1號、2號',
+              showDuty: true,
+              showCountdown: !!calExam,
+              cdTitle: calExam ? calExam.title : '段考',
+              cdDate: calExam ? calExam.date : '',
+              cdManual: false,
+              showAttendance: true,
+              items: [],
+              dutyManual: false
             };
           } else {
-            if (!Array.isArray(cls.contactBooks[iso].items)) cls.contactBooks[iso].items = toArray(cls.contactBooks[iso].items);
-            if (schedDuty && !cls.contactBooks[iso].dutyManual) {
-              cls.contactBooks[iso].duty = schedDuty;
+            const d = cls.contactBooks[iso];
+            if (!Array.isArray(d.items)) d.items = toArray(d.items);
+            if (schedDuty && !d.dutyManual) {
+              d.duty = schedDuty;
+            }
+            // 自動修正舊版寫死的 14 天假段考日期，並持續與行事曆最新日期連動（除非老師手動覆寫）
+            const isLegacyDefault14 = (!d.cdManual && (d.cdTitle === '段考' || !d.cdTitle) && d.cdDate === shiftISO(iso, 14));
+            if (calExam && (!d.cdManual || isLegacyDefault14)) {
+              d.cdTitle = calExam.title;
+              d.cdDate = calExam.date;
             }
           }
           return cls.contactBooks[iso];
@@ -7494,9 +7809,27 @@
           if ($('cb-chk-duty')) $('cb-chk-duty').checked = !!day.showDuty;
           if ($('cb-input-duty')) $('cb-input-duty').value = day.duty || '';
           if ($('cb-chk-countdown')) $('cb-chk-countdown').checked = !!day.showCountdown;
-          if ($('cb-input-cd-title')) $('cb-input-cd-title').value = day.cdTitle || '';
-          if ($('cb-input-cd-date')) $('cb-input-cd-date').value = day.cdDate || '';
+          if ($('cb-input-cd-title') && document.activeElement !== $('cb-input-cd-title')) $('cb-input-cd-title').value = day.cdTitle || '';
+          if ($('cb-input-cd-date') && document.activeElement !== $('cb-input-cd-date')) $('cb-input-cd-date').value = day.cdDate || '';
           if ($('cb-chk-attendance')) $('cb-chk-attendance').checked = !!day.showAttendance;
+
+          const cdSel = $('cb-cd-cal-select');
+          if (cdSel) {
+            const upcoming = getUpcomingCalendarEvents(runtime.cbDate);
+            const examRe = /(段考|定期評量|定期考|期中考|期末考|會考|模擬考|月考|評量)/;
+            const opts = ['<option value="__auto__">📆 自動連動行事曆</option>'];
+            upcoming.slice(0, 30).forEach(ev => {
+              const mark = examRe.test(ev.title) ? '📝 ' : '📅 ';
+              opts.push(`<option value="${escapeHTML(ev.date)}||${escapeHTML(ev.title)}">${mark}${formatHwShortDate(ev.date)} ${escapeHTML(ev.title)}</option>`);
+            });
+            cdSel.innerHTML = opts.join('');
+            const matchVal = `${day.cdDate || ''}||${day.cdTitle || ''}`;
+            if (day.cdManual && upcoming.some(ev => `${ev.date}||${ev.title}` === matchVal)) {
+              cdSel.value = matchVal;
+            } else {
+              cdSel.value = '__auto__';
+            }
+          }
 
           const nextInfo = getNextSchoolDayInfo(runtime.cbDate);
           const nextEvs = getCalendarEventsForDate(nextInfo.iso);
@@ -7515,12 +7848,18 @@
                 return `<button type="button" data-id="${it.id}" data-tag="${st.id}" title="${st.title}（再點一次可取消）"
                   class="cb-tag-btn w-7 h-7 rounded-lg border font-black text-xs transition active:scale-95 shrink-0 ${on ? st.btnOn : st.btnOff}">${st.label}</button>`;
               }).join('');
+              const isFirst = idx === 0;
+              const isLast = idx === day.items.length - 1;
               return `
-                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                  <span class="w-6 h-6 rounded-full bg-[#234736] text-white text-xs font-black flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
+                <div class="cb-item-row flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5" draggable="true" data-idx="${idx}" data-id="${it.id}">
+                  <span class="w-6 h-6 rounded-full bg-[#234736] text-white text-xs font-black flex items-center justify-center shrink-0 tabular-nums cursor-grab" title="可按右側上下鈕或拖曳調整順序">${idx + 1}</span>
                   <div class="flex items-center gap-1 shrink-0">${tagBtns}</div>
                   <input data-id="${it.id}" type="text" value="${escapeHTML(it.text)}" class="cb-item-input flex-1 min-w-0 bg-white/80 focus:bg-white rounded-lg px-2 py-1 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
-                  <button data-id="${it.id}" class="cb-item-del text-rose-500 hover:text-rose-700 font-black text-sm px-1 shrink-0">✕</button>
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" data-id="${it.id}" ${isFirst ? 'disabled' : ''} title="往上移動" class="cb-item-up w-6 h-6 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-slate-700 font-black text-[11px] flex items-center justify-center transition active:scale-95 ${isFirst ? 'opacity-30 cursor-not-allowed' : ''}">▲</button>
+                    <button type="button" data-id="${it.id}" ${isLast ? 'disabled' : ''} title="往下移動" class="cb-item-down w-6 h-6 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-slate-700 font-black text-[11px] flex items-center justify-center transition active:scale-95 ${isLast ? 'opacity-30 cursor-not-allowed' : ''}">▼</button>
+                  </div>
+                  <button data-id="${it.id}" class="cb-item-del text-rose-500 hover:text-rose-700 font-black text-sm px-1 shrink-0" title="刪除此項">✕</button>
                 </div>`;
             }).join('') || `<div class="text-center py-8 text-slate-400 font-bold text-sm">尚無聯絡簿項目，點上方「＋寫／＋考／＋帶／＋其」快速新增</div>`;
           }
@@ -7548,7 +7887,8 @@
           if (day.showDuty && day.duty) metaParts.push(`值日生：${escapeHTML(day.duty)}`);
           if (day.showAttendance) metaParts.push(`應到 ${total}／實到 ${total - absent}`);
           if (day.showCountdown && day.cdDate) {
-            const diff = Math.ceil((new Date(day.cdDate + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 86400000);
+            const baseIso = runtime.cbDate || todayISO();
+            const diff = Math.ceil((new Date(day.cdDate + 'T00:00:00') - new Date(baseIso + 'T00:00:00')) / 86400000);
             metaParts.push(`距離${escapeHTML(day.cdTitle || '目標')} ${diff >= 0 ? diff : 0} 天`);
           }
 
@@ -10651,10 +10991,22 @@
             if (!canAssist() || !requireClassOrWarn()) return;
             const title = prompt('請輸入新作業名稱（例如：數學習作 P.30）：');
             if (!title?.trim()) return;
-            const hw = { id: 'hw_' + Date.now(), title: title.trim(), date: todayISO(), missingNos: [], corrNos: [], struckMissing: [], struckCorr: [] };
-            getCls().homeworks.push(hw);
-            saveState(); renderHomeworks();
-            openHwChecklist(hw.id);
+            const cls = getCls();
+            if (!cls.hwZone) cls.hwZone = { bonusRule: 'submitted', skipAbsent: true, items: [] };
+            const newItem = {
+              id: 'hwz_' + Date.now(),
+              date: todayISO(),
+              title: title.trim(),
+              statuses: {},
+              doneDates: {},
+              timeliness: {},
+              classBonusAwarded: false
+            };
+            cls.hwZone.items.push(newItem);
+            runtime.hwzActiveId = newItem.id;
+            syncHomeworksMirrorFromHwZone(cls);
+            saveState(true); renderHomeworks(); renderHwZone();
+            openHwChecklist(newItem.id);
           });
           on('hw-overview-grid', 'click', (e) => {
             if (!canAssist()) return;
@@ -10663,9 +11015,14 @@
             const delBtn = e.target.closest('.hw-card-del-btn');
             if (delBtn && runtime.isTeacher) {
               e.stopPropagation();
-              if (!confirm('確定刪除此份作業？')) return;
-              getCls().homeworks = getCls().homeworks.filter(h => h.id !== delBtn.dataset.hwid);
-              saveState(); renderHomeworks();
+              const cls = getCls();
+              const it = (cls.hwZone?.items || []).find(x => x.id === delBtn.dataset.hwid);
+              if (!it || !confirm(`確定刪除作業「${it.title}」？（將同步從作業區移除）`)) return;
+              if (it.classBonusAwarded) cls.classScore = Math.max(0, (cls.classScore || 0) - 1);
+              cls.hwZone.items = cls.hwZone.items.filter(h => h.id !== it.id);
+              if (runtime.hwzActiveId === it.id) runtime.hwzActiveId = null;
+              syncHomeworksMirrorFromHwZone(cls);
+              saveState(true); renderHomeworks(); renderHwZone(); renderPoints(); renderSeats();
               return;
             }
             const card = e.target.closest('.hw-card');
@@ -10690,17 +11047,18 @@
               const btn = e.target.closest('.hw-zoom-num-btn');
               if (!btn || !state.ui.hwClickToDone) return;
               const no = Number(btn.dataset.no);
-              const hw = getCls().homeworks.find(h => h.id === btn.dataset.hwid);
-              const arr = btn.dataset.kind === 'missing' ? hw.struckMissing : hw.struckCorr;
+              const cls = getCls();
+              const it = (cls.hwZone?.items || []).find(h => h.id === btn.dataset.hwid);
+              if (!it) return;
               lpTriggered = false;
-              if (arr.includes(no)) {
+              if (btn.dataset.kind === 'done') {
                 btn.classList.add('longpress-active');
                 lpTimer = setTimeout(() => {
                   lpTriggered = true;
-                  const idx = arr.indexOf(no);
-                  if (idx >= 0) arr.splice(idx, 1);
-                  saveState(); renderHwZoom();
-                  toast(`已復原 ${no} 號`);
+                  setHwZoneStatus(it, no, 'missing');
+                  reconcileHwZoneBonus(cls, it, true);
+                  saveState(true); renderHwZoom(); renderHwZone(); renderPoints(); renderSeats();
+                  toast(`↺ 已將 ${no} 號復原為缺交並同步上傳`);
                 }, 900);
               }
             });
@@ -10714,27 +11072,32 @@
               if (!canAssist()) return;
               const btn = e.target.closest('.hw-zoom-num-btn');
               if (!btn || !state.ui.hwClickToDone || lpTriggered) return;
+              if (btn.dataset.kind !== 'missing') return;
               const no = Number(btn.dataset.no);
-              const hw = getCls().homeworks.find(h => h.id === btn.dataset.hwid);
-              const arr = btn.dataset.kind === 'missing' ? hw.struckMissing : hw.struckCorr;
-              if (!arr.includes(no)) {
-                arr.push(no);
-                playSound('pop');
-                saveState(); renderHwZoom();
-              }
+              const cls = getCls();
+              const it = (cls.hwZone?.items || []).find(h => h.id === btn.dataset.hwid);
+              if (!it) return;
+              setHwZoneStatus(it, no, 'done');
+              const tl = getHwZoneTimeliness(it, no);
+              playSound('pop');
+              reconcileHwZoneBonus(cls, it, true);
+              saveState(true); renderHwZoom(); renderHwZone(); renderPoints(); renderSeats();
+              toast(`✅ ${no} 號已完成（${tl === 'late' ? '遲交' : '準時'}）並同步作業區`);
             });
           }
 
-          on('btn-close-hw-checklist', 'click', () => { if ($('modal-hw-checklist')) $('modal-hw-checklist').classList.add('hidden'); renderHomeworks(); });
+          on('btn-close-hw-checklist', 'click', () => { if ($('modal-hw-checklist')) $('modal-hw-checklist').classList.add('hidden'); renderHomeworks(); renderHwZone(); });
           on('hw-cl-switcher', 'change', (e) => { runtime.checklistHwId = e.target.value; renderHwChecklist(); });
           on('hw-cl-prev', 'click', () => {
-            const list = getCls().homeworks;
+            const list = getCls().hwZone?.items || [];
+            if (!list.length) return;
             const idx = list.findIndex(h => h.id === runtime.checklistHwId);
             runtime.checklistHwId = list[(idx - 1 + list.length) % list.length].id;
             renderHwChecklist();
           });
           on('hw-cl-next', 'click', () => {
-            const list = getCls().homeworks;
+            const list = getCls().hwZone?.items || [];
+            if (!list.length) return;
             const idx = list.findIndex(h => h.id === runtime.checklistHwId);
             runtime.checklistHwId = list[(idx + 1) % list.length].id;
             renderHwChecklist();
@@ -10746,34 +11109,35 @@
           });
           on('hw-cl-mode-cycle', 'click', () => { runtime.checklistBrush = 'cycle'; renderHwChecklist(); });
           on('hw-cl-mode-missing', 'click', () => { runtime.checklistBrush = 'missing'; renderHwChecklist(); });
-          on('hw-cl-mode-corr', 'click', () => { runtime.checklistBrush = 'corr'; renderHwChecklist(); });
+          on('hw-cl-mode-late', 'click', () => { runtime.checklistBrush = 'late'; renderHwChecklist(); });
           on('hw-cl-mode-done', 'click', () => { runtime.checklistBrush = 'done'; renderHwChecklist(); });
           on('hw-cl-all-done', 'click', () => {
-            const hw = getCls().homeworks.find(h => h.id === runtime.checklistHwId);
-            if (!hw) return;
-            hw.missingNos = []; hw.corrNos = []; hw.struckMissing = []; hw.struckCorr = [];
-            saveState(); renderHwChecklist(); renderHomeworks();
-            toast('✅ 全班已標記為完成！');
+            const cls = getCls();
+            const it = (cls.hwZone?.items || []).find(h => h.id === runtime.checklistHwId);
+            if (!it) return;
+            cls.students.forEach(s => setHwZoneStatus(it, s.no, 'ontime'));
+            reconcileHwZoneBonus(cls, it, true);
+            saveState(true); renderHwChecklist(); renderHomeworks(); renderHwZone(); renderPoints(); renderSeats();
+            toast('✅ 全班已標記為準時完成並同步上傳！');
           });
           on('hw-cl-grid', 'click', (e) => {
             const btn = e.target.closest('.hw-cl-student-btn');
             if (!btn) return;
             const no = Number(btn.dataset.no);
-            const hw = getCls().homeworks.find(h => h.id === runtime.checklistHwId);
-            if (!hw) return;
-            const rm = (arr) => { const i = arr.indexOf(no); if (i >= 0) arr.splice(i, 1); };
-            const curMissing = hw.missingNos.includes(no) && !hw.struckMissing.includes(no);
-            const curCorr = hw.corrNos.includes(no) && !hw.struckCorr.includes(no);
+            const cls = getCls();
+            const it = (cls.hwZone?.items || []).find(h => h.id === runtime.checklistHwId);
+            if (!it) return;
+            const curSt = getHwZoneStatus(it, no);
             let next = runtime.checklistBrush;
-            if (next === 'cycle') next = curMissing ? 'corr' : curCorr ? 'done' : 'missing';
-            rm(hw.missingNos); rm(hw.corrNos); rm(hw.struckMissing); rm(hw.struckCorr);
-            if (next === 'missing') hw.missingNos.push(no);
-            if (next === 'corr') hw.corrNos.push(no);
+            if (next === 'cycle') next = curSt === 'missing' ? 'done' : 'missing';
+            else if (next === 'done') next = 'ontime';
+            setHwZoneStatus(it, no, next);
             playSound('pop');
-            saveState(); renderHwChecklist(); renderHomeworks();
+            reconcileHwZoneBonus(cls, it, true);
+            saveState(true); renderHwChecklist(); renderHomeworks(); renderHwZone(); renderPoints(); renderSeats();
           });
 
-          on('cb-subtab-book', 'click', () => { state.ui.cbSubTab = 'book'; saveState(true); renderContact(); if (runtime.isTeacher && runtime.autoFollowTv) sendRemoteTvControl({ tab: 'contact', cbSubTab: 'book', cbProject: false }); });
+                    on('cb-subtab-book', 'click', () => { state.ui.cbSubTab = 'book'; saveState(true); renderContact(); if (runtime.isTeacher && runtime.autoFollowTv) sendRemoteTvControl({ tab: 'contact', cbSubTab: 'book', cbProject: false }); });
           on('cb-subtab-free', 'click', () => { state.ui.cbSubTab = 'free'; saveState(true); renderContact(); if (runtime.isTeacher && runtime.autoFollowTv) sendRemoteTvControl({ tab: 'contact', cbSubTab: 'free', cbProject: false }); });
           on('cb-dir-h', 'click', () => { state.ui.cbDir = 'h'; saveState(false); renderContact(); });
           on('cb-dir-v', 'click', () => { state.ui.cbDir = 'v'; saveState(false); renderContact(); });
@@ -10857,11 +11221,38 @@
               if (id === 'cb-input-duty') day.dutyManual = true;
               day.duty = $('cb-input-duty')?.value || '';
               day.showCountdown = !!$('cb-chk-countdown')?.checked;
+              if (id === 'cb-input-cd-title' || id === 'cb-input-cd-date') day.cdManual = true;
               day.cdTitle = $('cb-input-cd-title')?.value || '';
               day.cdDate = $('cb-input-cd-date')?.value || '';
               day.showAttendance = !!$('cb-chk-attendance')?.checked;
-              saveState(); renderContact();
+              saveState(true); renderContact();
             });
+          });
+          on('cb-cd-cal-select', 'change', (e) => {
+            if (!canAssist()) return;
+            const val = e.target.value;
+            const day = getContactDay(getCls(), runtime.cbDate);
+            if (val === '__auto__') {
+              day.cdManual = false;
+              const calExam = findUpcomingExamFromCalendar(runtime.cbDate);
+              if (calExam) {
+                day.cdTitle = calExam.title;
+                day.cdDate = calExam.date;
+                day.showCountdown = true;
+                toast(`📆 已自動連動行事曆：${calExam.title}（${calExam.date}）`);
+              } else {
+                toast('目前行事曆中尚無未來日期事件，請先至「⚙️ 班級設定 → 📆 行事曆」匯入', 'warn');
+              }
+            } else if (val && val.includes('||')) {
+              const [cDate, cTitle] = val.split('||');
+              day.cdManual = true;
+              day.cdTitle = cTitle || '重要行事';
+              day.cdDate = cDate || '';
+              day.showCountdown = true;
+              toast(`📆 已設定倒數為：${day.cdTitle}（${day.cdDate}）`);
+            }
+            playSound('pop');
+            saveState(true); renderContact();
           });
           on('cb-items-list', 'input', (e) => {
             if (!canAssist() || !e.target.classList.contains('cb-item-input')) return;
@@ -10869,7 +11260,7 @@
             const it = day.items.find(x => x.id === e.target.dataset.id);
             if (it) {
               it.text = e.target.value;
-              saveState();
+              saveState(true);
               if ($('cb-preview-board')) $('cb-preview-board').innerHTML = buildContactBoardHTML(getCls(), day, false);
               refreshContactProjection();
             }
@@ -10883,8 +11274,30 @@
               if (it) {
                 it.tag = (it.tag === tagBtn.dataset.tag) ? '' : tagBtn.dataset.tag;
                 playSound('pop');
-                saveState();
+                saveState(true);
                 renderContact();
+              }
+              return;
+            }
+            const upBtn = e.target.closest('.cb-item-up');
+            if (upBtn) {
+              const day = getContactDay(getCls(), runtime.cbDate);
+              const idx = day.items.findIndex(x => x.id === upBtn.dataset.id);
+              if (idx > 0) {
+                [day.items[idx - 1], day.items[idx]] = [day.items[idx], day.items[idx - 1]];
+                playSound('pop');
+                saveState(true); renderContact();
+              }
+              return;
+            }
+            const downBtn = e.target.closest('.cb-item-down');
+            if (downBtn) {
+              const day = getContactDay(getCls(), runtime.cbDate);
+              const idx = day.items.findIndex(x => x.id === downBtn.dataset.id);
+              if (idx >= 0 && idx < day.items.length - 1) {
+                [day.items[idx], day.items[idx + 1]] = [day.items[idx + 1], day.items[idx]];
+                playSound('pop');
+                saveState(true); renderContact();
               }
               return;
             }
@@ -10892,7 +11305,39 @@
             if (!del) return;
             const day = getContactDay(getCls(), runtime.cbDate);
             day.items = day.items.filter(x => x.id !== del.dataset.id);
-            saveState(); renderContact();
+            saveState(true); renderContact();
+          });
+          let cbDragFromIdx = null;
+          on('cb-items-list', 'dragstart', (e) => {
+            if (!canAssist()) return;
+            const row = e.target.closest('.cb-item-row');
+            if (!row) return;
+            cbDragFromIdx = Number(row.dataset.idx);
+            row.classList.add('opacity-50');
+          });
+          on('cb-items-list', 'dragend', (e) => {
+            const row = e.target.closest('.cb-item-row');
+            if (row) row.classList.remove('opacity-50');
+            cbDragFromIdx = null;
+          });
+          on('cb-items-list', 'dragover', (e) => {
+            if (cbDragFromIdx !== null) e.preventDefault();
+          });
+          on('cb-items-list', 'drop', (e) => {
+            if (!canAssist() || cbDragFromIdx === null) return;
+            const row = e.target.closest('.cb-item-row');
+            if (!row) return;
+            e.preventDefault();
+            const toIdx = Number(row.dataset.idx);
+            if (!Number.isFinite(toIdx) || toIdx === cbDragFromIdx) return;
+            const day = getContactDay(getCls(), runtime.cbDate);
+            const [moved] = day.items.splice(cbDragFromIdx, 1);
+            if (moved) {
+              day.items.splice(toIdx, 0, moved);
+              playSound('pop');
+              saveState(true); renderContact();
+            }
+            cbDragFromIdx = null;
           });
           on('fb-input-title', 'input', (e) => { if (canAssist()) { getCls().freeBoard.title = e.target.value; saveState(); renderContact(); } });
           on('fb-input-content', 'input', (e) => { if (canAssist()) { getCls().freeBoard.content = e.target.value; saveState(); renderContact(); } });
@@ -12660,6 +13105,17 @@
           on('hwz-next-day', 'click', () => { runtime.hwzDate = shiftISO(runtime.hwzDate, 1); runtime.hwzActiveId = null; if (state.ui.hwzViewMode === 'students') runtime.hwzStuRange = 'day'; renderHwZone(); });
           on('hwz-today-btn', 'click', () => { runtime.hwzDate = todayISO(); runtime.hwzActiveId = null; if (state.ui.hwzViewMode === 'students') runtime.hwzStuRange = 'day'; renderHwZone(); });
           on('hwz-date-picker', 'change', (e) => { if (e.target.value) { runtime.hwzDate = e.target.value; runtime.hwzActiveId = null; if (state.ui.hwzViewMode === 'students') runtime.hwzStuRange = 'day'; renderHwZone(); } });
+          on('hwz-export-start', 'change', (e) => { if (e.target.value) runtime.hwzExportStart = e.target.value; });
+          on('hwz-export-end', 'change', (e) => { if (e.target.value) runtime.hwzExportEnd = e.target.value; });
+          on('btn-hwz-export-excel', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const sIso = $('hwz-export-start')?.value || runtime.hwzExportStart || shiftISO(todayISO(), -29);
+            const eIso = $('hwz-export-end')?.value || runtime.hwzExportEnd || todayISO();
+            exportHwZoneToExcel(sIso, eIso);
+          });
+          on('btn-hwz-go-missing-tab', 'click', () => {
+            switchTab('homeworks');
+          });
           on('hwz-view-columns', 'click', () => { state.ui.hwzViewMode = 'columns'; saveState(false); renderHwZone(); });
           on('hwz-view-matrix', 'click', () => { state.ui.hwzViewMode = 'matrix'; saveState(false); renderHwZone(); });
           on('hwz-view-students', 'click', () => { state.ui.hwzViewMode = 'students'; saveState(false); renderHwZone(); });
@@ -12674,36 +13130,25 @@
             const scopedItems = getHwZoneItemsInRange(cls, rangeKey, runtime.hwzDate || todayISO());
             if (!scopedItems.length) return toast('此範圍尚無作業可複製', 'warn');
             const rangeLabel = getHwZoneRangeLabel(rangeKey, runtime.hwzDate || todayISO());
-            const lines = [`📚 ${cls.name} 學生個人缺交／待訂正總表（${rangeLabel}・共 ${scopedItems.length} 項作業）`];
+            const lines = [`📚 ${cls.name} 學生個人缺交總表（${rangeLabel}・共 ${scopedItems.length} 項作業）`];
             let unpaidCount = 0;
             cls.students.forEach(s => {
               const r = buildStudentHwSummary(cls, s, scopedItems);
-              if (!r.missing.length && !r.corr.length) return;
+              if (!r.missing.length) return;
               unpaidCount++;
-              const parts = [];
-              if (r.missing.length) parts.push(`缺交(${r.missing.length})：${r.missing.map(it => `${formatHwShortDate(it.date)} ${it.title}`).join('、')}`);
-              if (r.corr.length) parts.push(`待訂正(${r.corr.length})：${r.corr.map(it => `${formatHwShortDate(it.date)} ${it.title}`).join('、')}`);
-              lines.push(`• ${pad2(s.no)} ${s.name}｜${parts.join('；')}`);
+              lines.push(`• ${pad2(s.no)} ${s.name}｜缺交(${r.missing.length})：${r.missing.map(it => `${formatHwShortDate(it.date)} ${it.title}`).join('、')}`);
             });
             if (!unpaidCount) lines.push('🎉 全班所有作業皆已完成！');
             navigator.clipboard?.writeText(lines.join('\n'));
-            toast('📋 已複製全班「每位學生缺交／待訂正總表」文字！');
+            toast('📋 已複製全班「每位學生缺交總表」文字！');
           });
           on('btn-hwz-toggle-name', 'click', () => { state.ui.hwzShowName = state.ui.hwzShowName === false; saveState(false); renderHwZone(); });
-          on('hwz-bonus-rule', 'change', (e) => {
-            if (!runtime.isTeacher) return;
-            const cls = getCls();
-            cls.hwZone.bonusRule = e.target.value === 'all_done' ? 'all_done' : 'submitted';
-            getHwZoneItemsForDate(cls, runtime.hwzDate).forEach(it => reconcileHwZoneBonus(cls, it, false));
-            saveState(true); renderHwZone(); renderPoints(); renderSeats();
-            toast(cls.hwZone.bonusRule === 'all_done' ? '🎯 已切換：全員皆「完成」才加班級分 +1' : '🎯 已切換：全班無缺交即算交齊（加班級分 +1）');
-          });
           on('hwz-skip-absent', 'change', (e) => {
             if (!runtime.isTeacher) return;
             const cls = getCls();
             cls.hwZone.skipAbsent = !!e.target.checked;
             getHwZoneItemsForDate(cls, runtime.hwzDate).forEach(it => reconcileHwZoneBonus(cls, it, false));
-            saveState(true); renderHwZone(); renderPoints(); renderSeats();
+            saveState(true); renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
           });
           on('btn-hwz-add', 'click', () => {
             if (!canAssist() || !requireClassOrWarn()) return;
@@ -12715,12 +13160,16 @@
               date: runtime.hwzDate,
               title: title.trim(),
               statuses: {},
+              doneDates: {},
+              timeliness: {},
               classBonusAwarded: false
             };
             cls.hwZone.items.push(newItem);
             runtime.hwzActiveId = newItem.id;
+            syncHomeworksMirrorFromHwZone(cls);
             playSound('pop');
-            saveState(true); renderHwZone();
+            saveState(true); renderHwZone(); renderHomeworks();
+            toast(`✅ 已登錄作業「${newItem.title}」並同步上傳！`);
           });
           on('btn-hwz-import-cb', 'click', () => {
             if (!canAssist() || !requireClassOrWarn()) return;
@@ -12735,7 +13184,7 @@
             sourceItems.forEach((cbIt, idx) => {
               const t = String(cbIt.text).trim();
               if (!existingTitles.has(t)) {
-                const newItem = { id: 'hwz_cb_' + Date.now() + '_' + idx, date: runtime.hwzDate, title: t, statuses: {}, classBonusAwarded: false };
+                const newItem = { id: 'hwz_cb_' + Date.now() + '_' + idx, date: runtime.hwzDate, title: t, statuses: {}, doneDates: {}, timeliness: {}, classBonusAwarded: false };
                 cls.hwZone.items.push(newItem);
                 if (!runtime.hwzActiveId) runtime.hwzActiveId = newItem.id;
                 existingTitles.add(t);
@@ -12743,9 +13192,10 @@
               }
             });
             if (!added) return toast('當日聯絡簿的作業都已經在作業區裡囉！', 'warn');
+            syncHomeworksMirrorFromHwZone(cls);
             playSound('chime');
-            saveState(true); renderHwZone();
-            toast(`📋 已從當日聯絡簿帶入 ${added} 項作業！`);
+            saveState(true); renderHwZone(); renderHomeworks();
+            toast(`📋 已從當日聯絡簿帶入 ${added} 項作業並同步上傳！`);
           });
           on('hwz-day-tabs', 'click', (e) => {
             const cls = getCls();
@@ -12753,11 +13203,12 @@
             if (delBtn && runtime.isTeacher) {
               e.stopPropagation();
               const it = cls.hwZone.items.find(x => x.id === delBtn.dataset.hwzid);
-              if (!it || !confirm(`確定要刪除作業「${it.title}」？`)) return;
+              if (!it || !confirm(`確定要刪除作業「${it.title}」？（將同步從缺交作業移除）`)) return;
               if (it.classBonusAwarded) cls.classScore = Math.max(0, (cls.classScore || 0) - 1);
               cls.hwZone.items = cls.hwZone.items.filter(x => x.id !== it.id);
               if (runtime.hwzActiveId === it.id) runtime.hwzActiveId = null;
-              saveState(true); renderHwZone(); renderPoints(); renderSeats();
+              syncHomeworksMirrorFromHwZone(cls);
+              saveState(true); renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
               return;
             }
             const renBtn = e.target.closest('.hwz-rename-btn');
@@ -12768,7 +13219,8 @@
               const nextName = prompt('修改作業名稱：', it.title);
               if (nextName && nextName.trim()) {
                 it.title = nextName.trim();
-                saveState(true); renderHwZone();
+                syncHomeworksMirrorFromHwZone(cls);
+                saveState(true); renderHwZone(); renderHomeworks();
               }
               return;
             }
@@ -12780,7 +13232,7 @@
           });
           document.querySelectorAll('.hwz-brush-btn').forEach(b => {
             b.addEventListener('click', () => {
-              runtime.hwzBrush = b.dataset.hwzbrush || 'cycle';
+              runtime.hwzBrush = b.dataset.hwzbrush || 'toggle';
               renderHwZone();
             });
           });
@@ -12789,9 +13241,9 @@
             const cls = getCls();
             const it = cls.hwZone.items.find(x => x.id === runtime.hwzActiveId);
             if (!it) return;
-            cls.students.forEach(s => setHwZoneStatus(it, s.no, 'done'));
+            cls.students.forEach(s => setHwZoneStatus(it, s.no, 'ontime'));
             reconcileHwZoneBonus(cls, it, true);
-            saveState(true); renderHwZone(); renderPoints(); renderSeats();
+            saveState(true); renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
           });
           on('btn-hwz-mark-all-missing', 'click', () => {
             if (!canAssist()) return;
@@ -12800,7 +13252,7 @@
             if (!it) return;
             cls.students.forEach(s => setHwZoneStatus(it, s.no, 'missing'));
             reconcileHwZoneBonus(cls, it, true);
-            saveState(true); renderHwZone(); renderPoints(); renderSeats();
+            saveState(true); renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
           });
           on('btn-hwz-copy-list', 'click', () => {
             const cls = getCls();
@@ -12808,18 +13260,19 @@
             if (!it) return toast('請先選擇一項作業', 'warn');
             const skipAbsent = cls.hwZone.skipAbsent !== false;
             const absentSet = new Set(cls.absentNos || []);
-            const dArr = [], cArr = [], mArr = [];
+            const today = todayISO();
+            const onArr = [], lateArr = [], mArr = [];
             cls.students.forEach(s => {
-              if (skipAbsent && absentSet.has(s.no)) return;
-              const st = getHwZoneStatus(it, s.no);
+              if (skipAbsent && absentSet.has(s.no) && it.date === today) return;
+              const t = getHwZoneTimeliness(it, s.no);
               const label = `${s.no}號${s.name}`;
-              if (st === 'done') dArr.push(label);
-              else if (st === 'corr') cArr.push(label);
+              if (t === 'ontime') onArr.push(label);
+              else if (t === 'late') lateArr.push(label);
               else mArr.push(label);
             });
-            const txt = `📚 ${cls.name} ${it.date}「${it.title}」繳交清單\n✅ 完成 (${dArr.length})：${dArr.join('、') || '無'}\n🟡 待訂正 (${cArr.length})：${cArr.join('、') || '無'}\n🔴 缺交 (${mArr.length})：${mArr.join('、') || '無'}`;
+            const txt = `📚 ${cls.name} ${it.date}「${it.title}」繳交清單\n✅ 準時 (${onArr.length})：${onArr.join('、') || '無'}\n🟠 遲交 (${lateArr.length})：${lateArr.join('、') || '無'}\n🔴 缺交 (${mArr.length})：${mArr.join('、') || '無'}`;
             navigator.clipboard?.writeText(txt);
-            toast('📋 已複製完成／待訂正／缺交分類清單文字！');
+            toast('📋 已複製準時／遲交／缺交名單文字！');
           });
           const handleHwZoneChipClick = (e) => {
             if (!canAssist()) return;
@@ -12829,15 +13282,17 @@
             const it = cls.hwZone.items.find(x => x.id === chip.dataset.hwzid);
             if (!it) return;
             const no = Number(chip.dataset.no);
-            const curSt = getHwZoneStatus(it, no);
+            const curT = getHwZoneTimeliness(it, no);
             let nextSt = runtime.hwzBrush;
-            if (nextSt === 'cycle' || state.ui.hwzViewMode === 'matrix') {
-              nextSt = curSt === 'missing' ? 'done' : (curSt === 'done' ? 'corr' : 'missing');
+            if (state.ui.hwzViewMode === 'matrix') {
+              nextSt = curT === 'missing' ? 'ontime' : (curT === 'ontime' ? 'late' : 'missing');
+            } else if (nextSt === 'toggle' || nextSt === 'cycle') {
+              nextSt = curT === 'missing' ? 'done' : 'missing';
             }
             setHwZoneStatus(it, no, nextSt);
             playSound('pop');
             reconcileHwZoneBonus(cls, it, true);
-            saveState(true); renderHwZone(); renderPoints(); renderSeats();
+            saveState(true); renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
           };
           on('hwz-columns-panel', 'click', handleHwZoneChipClick);
           on('hwz-matrix-panel', 'click', (e) => {
@@ -12866,10 +13321,10 @@
               const rangeLabel = getHwZoneRangeLabel(rangeKey, runtime.hwzDate || todayISO());
               const lines = [`📚 ${cls.name} ${stu.no}號 ${stu.name} 作業進度提醒（${rangeLabel}）`];
               if (r.missing.length) lines.push(`🔴 缺交 (${r.missing.length})：${r.missing.map(it => `${formatHwShortDate(it.date)} ${it.title}`).join('、')}`);
-              if (r.corr.length) lines.push(`🟡 待訂正 (${r.corr.length})：${r.corr.map(it => `${formatHwShortDate(it.date)} ${it.title}`).join('、')}`);
-              if (!r.missing.length && !r.corr.length) lines.push('✅ 所有作業皆已完成！');
+              if (r.late.length) lines.push(`🟠 遲交紀錄 (${r.late.length})：${r.late.map(it => `${formatHwShortDate(it.date)} ${it.title}`).join('、')}`);
+              if (!r.missing.length) lines.push('✅ 所有作業皆已完成！');
               navigator.clipboard?.writeText(lines.join('\n'));
-              toast(`📋 已複製 ${stu.no}號 ${stu.name} 的缺交作業通知！`);
+              toast(`📋 已複製 ${stu.no}號 ${stu.name} 的作業通知！`);
               return;
             }
             if (!canAssist()) return;
@@ -12881,16 +13336,15 @@
               const rangeKey = runtime.hwzStuRange || 'all';
               const scopedItems = getHwZoneItemsInRange(cls, rangeKey, runtime.hwzDate || todayISO());
               const r = buildStudentHwSummary(cls, stu, scopedItems);
-              const targets = [...r.missing, ...r.corr];
-              if (!targets.length) return;
-              targets.forEach(it => {
+              if (!r.missing.length) return;
+              r.missing.forEach(it => {
                 setHwZoneStatus(it, no, 'done');
                 reconcileHwZoneBonus(cls, it, true);
               });
               playSound('chime');
               saveState(true);
-              renderHwZone(); renderPoints(); renderSeats();
-              toast(`✅ 已將 ${stu.no}號 ${stu.name} 的 ${targets.length} 項作業全部標記為完成！`);
+              renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
+              toast(`✅ 已將 ${stu.no}號 ${stu.name} 的 ${r.missing.length} 項作業全部標記完成並同步上傳！`);
               return;
             }
             const itemBtn = e.target.closest('.hwz-stu-item-btn');
@@ -12903,7 +13357,7 @@
               playSound('pop');
               reconcileHwZoneBonus(cls, it, true);
               saveState(true);
-              renderHwZone(); renderPoints(); renderSeats();
+              renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
             }
           });
 
