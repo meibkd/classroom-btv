@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v2.7 總管理員全班總覽＋徹底刪除版</title>
+  <title>班級經營互動大螢幕系統 v3.0 Firebase 官方登入驗證安全版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -636,7 +636,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.7 總管理員全班總覽＋徹底刪除</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.0 Firebase 官方驗證安全版</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -1745,35 +1745,17 @@
         </div>
 
         <div id="stab-pins" class="hidden space-y-4">
-          <!-- 老師最高權限 & 本班教室小幫手共用帳密設定 -->
+          <!-- Firebase 官方驗證狀態 & 小幫手快捷入口 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="bg-emerald-50/85 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2">
-              <div class="text-sm font-black text-[#234736]">👩‍🏫 老師最高權限帳號與密碼</div>
-              <div class="text-[11px] font-bold text-slate-600">可隨時修改，改完按下方「儲存設定」即同步到雲端。</div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[11px] font-black text-slate-600">老師帳號</label>
-                  <input id="set-teacher-account" type="text" placeholder="teacher" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono font-black text-xs" />
-                </div>
-                <div>
-                  <label class="text-[11px] font-black text-slate-600">老師密碼</label>
-                  <input id="set-teacher-passcode" type="text" placeholder="8888" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono font-black text-xs" />
-                </div>
-              </div>
+              <div class="text-sm font-black text-[#234736]">🔒 老師最高權限（Firebase 官方驗證）</div>
+              <div id="set-auth-owner-info" class="text-xs font-bold text-emerald-900">已由 Firebase 官方帳號保護，資料庫不存放明文密碼。</div>
+              <button type="button" id="btn-set-open-auth" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs transition active:scale-95">🔐 管理登入帳號</button>
             </div>
             <div class="bg-sky-50/85 border-2 border-sky-200 rounded-2xl p-3.5 space-y-2">
-              <div class="text-sm font-black text-sky-950">🧑‍💻 本班「教室小幫手」共用帳號與密碼</div>
-              <div class="text-[11px] font-bold text-slate-600">每個班級可設不同共用帳密，小幫手登入後僅能協助編輯本班。</div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[11px] font-black text-slate-600">小幫手帳號</label>
-                  <input id="set-helper-account" type="text" placeholder="class" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white font-mono font-black text-xs" />
-                </div>
-                <div>
-                  <label class="text-[11px] font-black text-slate-600">小幫手密碼</label>
-                  <input id="set-helper-passcode" type="text" placeholder="1234" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white font-mono font-black text-xs" />
-                </div>
-              </div>
+              <div class="text-sm font-black text-sky-950">🧑‍💻 本班「教室小幫手」共用帳號（官方加密）</div>
+              <div id="set-helper-auth-info" class="text-xs font-bold text-sky-900">請點下方按鈕設定或重設本班小幫手（至少 6 碼密碼）。</div>
+              <button type="button" id="btn-set-open-helper-auth" class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs transition active:scale-95">🔑 設定／重設本班小幫手密碼</button>
             </div>
           </div>
 
@@ -2075,7 +2057,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入、小幫手權限與同步（v2.7）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、小幫手權限與同步（v3.0）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2102,34 +2084,48 @@
           </button>
         </div>
 
-        <!-- 角色 1：老師最高權限登入與帳密設定 -->
+        <!-- 角色 1：老師最高權限（Firebase 官方 Google / Email 驗證） -->
         <div id="teacher-login-fields" class="hidden space-y-3 bg-emerald-50 border border-emerald-300 rounded-2xl p-4">
-          <div id="teacher-login-hint" class="text-xs font-black text-emerald-950">請輸入老師帳號與密碼（預設帳號：<code class="bg-white px-1.5 py-0.5 rounded">teacher</code>・密碼：<code class="bg-white px-1.5 py-0.5 rounded">8888</code>）</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="teacher-account-input" type="text" placeholder="輸入老師帳號（預設 teacher）" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-black text-sm" />
-            <input id="teacher-passcode-input" type="password" placeholder="輸入老師密碼（預設 8888）" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-black text-sm" />
-          </div>
-          <button id="btn-confirm-teacher-login" class="w-full py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-sm shadow-xs transition active:scale-95">🔓 登入老師最高權限</button>
-
-          <!-- 老師登入後可見：修改老師帳密 ＋ 設定本班小幫手共用帳密 -->
-          <div id="teacher-change-pass-row" class="hidden pt-3 border-t border-emerald-200 space-y-3">
-            <div class="bg-white/90 border border-emerald-200 rounded-xl p-3 space-y-2">
-              <div class="text-xs font-black text-[#234736]">🔑 修改老師最高權限帳號與密碼（會同步至雲端）</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <input id="teacher-new-acc-input" type="text" placeholder="新老師帳號（至少2碼）" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs font-bold" />
-                <input id="teacher-new-pass-input" type="text" placeholder="新老師密碼（留空則不改）" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs font-bold" />
-              </div>
-              <button id="btn-save-new-passcode" class="w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition active:scale-95">💾 更新老師帳號與密碼</button>
+          <!-- 目前官方登入狀態卡 -->
+          <div id="auth-status-card" class="bg-white border border-emerald-200 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-black text-[#234736]" id="auth-status-text">🔒 尚未登入 Firebase 官方老師帳號</div>
+              <button type="button" id="btn-auth-signout" class="hidden px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-black text-[11px] transition active:scale-95">🚪 登出帳號</button>
             </div>
+            <div id="auth-claim-row" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-100">
+              <span class="text-[11px] font-bold text-amber-800">⚠️ 此舊空間尚未綁定官方擁有者</span>
+              <button type="button" id="btn-auth-claim-ws" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] shadow-2xs transition active:scale-95">🔒 認領並綁定為我的空間</button>
+            </div>
+          </div>
 
+          <!-- 未登入時顯示：Google 一鍵登入 ＋ Email/密碼登入註冊 -->
+          <div id="auth-login-controls" class="space-y-2.5">
+            <button type="button" id="btn-auth-google" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-900 font-black text-sm shadow-xs flex items-center justify-center gap-2 transition active:scale-95">
+              <span class="text-lg">🔵</span><span>使用 Google 帳號一鍵登入（推薦）</span>
+            </button>
+            <div class="text-[11px] font-bold text-slate-500 text-center">— 或使用 Email 與密碼登入／註冊 —</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="teacher-email-input" type="email" placeholder="輸入老師 Email" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold text-xs" />
+              <input id="teacher-email-pass-input" type="password" placeholder="輸入密碼（至少 6 碼）" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold text-xs" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" id="btn-auth-email-login" class="py-2 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-xs transition active:scale-95">🔓 Email 登入</button>
+              <button type="button" id="btn-auth-email-register" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition active:scale-95">✨ 首次註冊</button>
+              <button type="button" id="btn-auth-email-reset" class="py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-black text-xs transition active:scale-95">📧 忘記密碼</button>
+            </div>
+          </div>
+
+          <!-- 老師登入後可見：設定本班教室小幫手官方驗證帳密 -->
+          <div id="teacher-change-pass-row" class="hidden pt-3 border-t border-emerald-200 space-y-3">
             <div class="bg-sky-50/90 border border-sky-200 rounded-xl p-3 space-y-2">
-              <div class="text-xs font-black text-sky-950">🧑‍💻 設定「<span id="modal-helper-cls-name">本班</span>」教室大電視小幫手共用帳密</div>
-              <div class="text-[11px] font-bold text-slate-600">全班小幫手登入後僅能操作本班日常編輯（聯絡簿、作業區、缺交畫線、任務勾選、大時鐘、抽人、打卡、番茄鐘），無法更動分數、設定與切換他班。</div>
+              <div class="text-xs font-black text-sky-950">🧑‍💻 設定「<span id="modal-helper-cls-name">本班</span>」教室大電視小幫手共用帳密（官方加密驗證）</div>
+              <div class="text-[11px] font-bold text-slate-600">密碼請設至少 6 碼（例：123456）。儲存後將建立官方加密權限，小幫手僅能協助本班聯絡簿／作業區／任務／打卡，資料庫端鎖死分數與班級設定！</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <input id="helper-set-acc-input" type="text" placeholder="小幫手帳號（預設 class）" class="px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
-                <input id="helper-set-pass-input" type="text" placeholder="小幫手密碼（預設 1234）" class="px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
+                <input id="helper-set-acc-input" type="text" placeholder="小幫手帳號（例：class）" class="px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
+                <input id="helper-set-pass-input" type="text" placeholder="新密碼（至少 6 碼，例：123456）" class="px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
               </div>
-              <button type="button" id="btn-save-helper-creds" class="w-full py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-black transition active:scale-95">💾 儲存本班小幫手帳號與密碼</button>
+              <div id="helper-status-hint" class="text-[11px] font-bold text-sky-800"></div>
+              <button type="button" id="btn-save-helper-creds" class="w-full py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-black transition active:scale-95">💾 儲存並啟用本班小幫手帳密</button>
             </div>
           </div>
         </div>
@@ -2150,7 +2146,7 @@
               <input id="helper-acc-input" type="text" placeholder="輸入小幫手帳號" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-sky-300 bg-white font-mono font-black text-sm" />
             </div>
             <div>
-              <label class="text-[11px] font-black text-slate-600">班級共用密碼（預設 1234）</label>
+              <label class="text-[11px] font-black text-slate-600">班級共用密碼（至少 6 碼）</label>
               <input id="helper-pass-input" type="password" placeholder="輸入小幫手密碼" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-sky-300 bg-white font-mono font-black text-sm" />
             </div>
           </div>
@@ -2331,10 +2327,13 @@
           <div id="ws-directory-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
         </div>
 
-        <!-- 建立全新老師獨立空間 -->
+        <!-- 建立全新老師獨立空間（綁定官方 Google / Email 帳號） -->
         <div class="bg-amber-50/80 border border-amber-300 rounded-2xl p-4 space-y-2.5">
-          <div class="text-sm font-black text-amber-950">➕ 新同事首次使用？建立全新獨立空間</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-black text-amber-950">➕ 新同事首次使用？建立全新獨立空間</div>
+            <span id="ws-create-auth-pill" class="px-2 py-0.5 rounded-full bg-white border border-amber-300 text-[11px] font-black text-amber-900">請先登入 Google／Email</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label class="text-[11px] font-black text-slate-600">老師稱呼（顯示名稱）</label>
               <input id="ws-new-name" type="text" placeholder="例：王小明老師" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-bold text-xs" />
@@ -2342,10 +2341,6 @@
             <div>
               <label class="text-[11px] font-black text-slate-600">專屬英文代碼（限英數）</label>
               <input id="ws-new-id" type="text" placeholder="例：wang01" maxlength="24" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
-            </div>
-            <div>
-              <label class="text-[11px] font-black text-slate-600">專屬管理密碼（至少4碼）</label>
-              <input id="ws-new-pass" type="password" placeholder="自訂密碼" maxlength="20" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-xs" />
             </div>
             <div>
               <label class="text-[11px] font-black text-slate-600">選擇或自訂學校代碼</label>
@@ -2357,7 +2352,7 @@
             <input id="ws-new-school-name" type="text" placeholder="新學校名稱（例：鹿港國小、福興國中）" class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white font-bold text-xs" />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-amber-900/80">✨ 新老師將獲得 100% 乾淨空白空間（不會帶入前一位老師的班級），進入後即可自由建立班級！</span>
+            <span class="text-[11px] font-bold text-amber-900/80">✨ 將自動綁定您目前登入的 Google／Email 帳號，並建立 100% 乾淨空白空間（0 班級）！</span>
             <button type="button" id="btn-ws-create" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">🚀 建立全新純淨獨立空間</button>
           </div>
         </div>
@@ -2373,46 +2368,50 @@
           </div>
         </div>
 
-        <!-- 系統總管理員（最高權限密碼）：刪除多餘老師空間、協助修改任一老師帳密、強制進入 -->
+        <!-- 系統總管理員（Firebase 官方 Google 帳號最高權限）：管理全部老師與班級、複製安全規則 -->
         <div id="ws-superadmin-card" class="bg-purple-50/90 border-2 border-purple-300 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-sm font-black text-purple-950 flex items-center gap-1.5">
-                <span>🛡️</span><span>系統總管理員（全系統最高權限控制台）</span>
+                <span>🛡️</span><span>系統總管理員（Firebase 官方最高權限控制台）</span>
               </div>
-              <div class="text-[11px] font-bold text-purple-800/85 mt-0.5">可刪除多餘／測試老師帳號、協助忘記密碼的老師修改帳密，或強制進入任一空間排解問題。</div>
+              <div class="text-[11px] font-bold text-purple-800/85 mt-0.5">由 Firebase 官方伺服器驗證 <code class="bg-white px-1 rounded">fsjh801@gmail.com</code>，可查看全站所有老師與班級、刪除多餘帳號、協助重設密碼與更新安全規則。</div>
             </div>
-            <button type="button" id="btn-sa-lock" class="hidden px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-black text-xs transition active:scale-95">🔒 鎖定退出</button>
+            <span id="sa-verified-pill" class="hidden px-2.5 py-1 rounded-full bg-purple-700 text-white font-black text-[11px]">✅ 總管理員已驗證</span>
           </div>
 
-          <!-- 未解鎖狀態 -->
+          <!-- 未以總管理員 Google 帳號登入時 -->
           <div id="sa-unlock-row" class="space-y-2">
-            <div class="text-[11px] font-bold text-slate-600">請輸入「系統最高權限密碼」（預設：<code class="bg-white px-1.5 py-0.5 rounded border border-purple-200 font-mono text-purple-900">admin9999</code>，解鎖後可自行修改並同步雲端）：</div>
-            <div class="flex gap-2">
-              <input id="sa-pass-input" type="password" placeholder="輸入系統最高權限密碼" class="flex-1 px-3 py-2 rounded-xl border border-purple-300 bg-white font-mono font-black text-sm focus:outline-none focus:border-purple-600" />
-              <button type="button" id="btn-sa-unlock" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-black text-xs shadow-xs transition active:scale-95 shrink-0">🔓 解鎖最高權限</button>
-            </div>
+            <button type="button" id="btn-sa-google-login" class="w-full py-2.5 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-black text-xs md:text-sm shadow-xs transition active:scale-95">
+              🔐 使用總管理員 Google 帳號登入（fsjh801@gmail.com）
+            </button>
           </div>
 
-          <!-- 解鎖後：管理全部老師帳號、查看所有班級與修改總管理員密碼 -->
+          <!-- 總管理員已驗證：管理全部老師、全系統班級、舊空間認領與嚴格規則複製 -->
           <div id="sa-panel" class="hidden space-y-3 pt-2 border-t border-purple-200">
-            <!-- Firebase PERMISSION_DENIED 權限診斷警告框 -->
+            <!-- Firebase 權限異常提示框 -->
             <div id="sa-perm-warning" class="hidden bg-rose-50 border-2 border-rose-400 rounded-2xl p-3 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs font-black text-rose-800">⚠️ 偵測到 Firebase 雲端權限被拒（PERMISSION_DENIED）！</div>
-                <button type="button" id="btn-sa-copy-fb-rules" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[11px] shadow-2xs transition active:scale-95">📋 一鍵複製正確 Firebase 規則</button>
+                <button type="button" id="btn-sa-copy-fb-rules" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[11px] shadow-2xs transition active:scale-95">📋 一鍵複製 v3.0 嚴格安全規則</button>
               </div>
               <div class="text-[11px] font-bold text-rose-900/90 leading-relaxed">
-                您的 Firebase 資料庫規則已到期或未開放 v2 路徑，導致跨裝置推播失敗與老師資料顯示「僅本機」。請點右側按鈕複製規則 → 前往 Firebase 控制台「Realtime Database → 規則」貼上並按「發佈」即可恢復全雲端同步！
+                請點右側按鈕複製 v3.0 嚴格安全規則 → 前往 Firebase 控制台「Realtime Database → 規則」貼上並按「發佈」，即可徹底消除公開警告並恢復全雲端同步！
+              </div>
+            </div>
+
+            <!-- 常用總管理員工具列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-purple-200 rounded-xl p-2.5">
+              <span class="text-[11px] font-black text-purple-950">🛡️ 安全部署工具（徹底消除 Firebase 公開警告）</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btn-sa-copy-strict-rules" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] transition active:scale-95">📋 複製 v3.0 嚴格安全規則</button>
+                <button type="button" id="btn-sa-refresh" class="px-2.5 py-1 rounded-lg bg-white border border-purple-300 hover:bg-purple-100 text-purple-900 font-black text-[11px]">🔄 重新掃描雲端＋本機</button>
               </div>
             </div>
 
             <!-- 區塊 A：全部老師帳號與名下班級清單 -->
             <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-black text-purple-950">👥 全部老師帳號與名下班級（刪除帳號將一併徹底清除所有班級資料）</span>
-                <button type="button" id="btn-sa-refresh" class="px-2.5 py-1 rounded-lg bg-white border border-purple-300 hover:bg-purple-100 text-purple-900 font-black text-[11px]">🔄 重新掃描雲端＋本機</button>
-              </div>
+              <div class="text-xs font-black text-purple-950">👥 全部老師帳號與名下班級（刪除帳號將一併徹底清除所有班級資料）</div>
               <div id="sa-teachers-list" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
             </div>
 
@@ -2425,37 +2424,28 @@
               <div id="sa-all-classes-list" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
             </div>
 
-            <!-- 內嵌協助修改指定老師帳密表單 -->
+            <!-- 內嵌協助管理指定老師空間（修改稱呼／寄送重設密碼信／認領綁定） -->
             <div id="sa-edit-box" class="hidden bg-white border-2 border-amber-400 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
               <div class="flex items-center justify-between">
-                <div class="text-xs font-black text-amber-950">🔑 正在協助修改老師空間：<code id="sa-edit-tid" class="px-1.5 py-0.5 rounded bg-amber-100 font-mono text-amber-900"></code></div>
+                <div class="text-xs font-black text-amber-950">🛠️ 管理老師空間：<code id="sa-edit-tid" class="px-1.5 py-0.5 rounded bg-amber-100 font-mono text-amber-900"></code></div>
                 <button type="button" id="btn-sa-edit-cancel" class="text-xs font-black text-slate-500 hover:text-slate-800 px-1.5">✕ 取消</button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="text-[11px] font-black text-slate-600">顯示稱呼</label>
                   <input id="sa-edit-name" type="text" placeholder="例：吳老師" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs" />
                 </div>
                 <div>
-                  <label class="text-[11px] font-black text-slate-600">老師登入帳號</label>
-                  <input id="sa-edit-acc" type="text" placeholder="至少 2 碼" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono font-bold text-xs" />
-                </div>
-                <div>
-                  <label class="text-[11px] font-black text-slate-600">老師登入密碼</label>
-                  <input id="sa-edit-pwd" type="text" placeholder="至少 4 碼" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono font-bold text-xs" />
+                  <label class="text-[11px] font-black text-slate-600">綁定老師 Email（可供寄送官方重設密碼信）</label>
+                  <input id="sa-edit-email" type="email" placeholder="尚未綁定或輸入 Email" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono font-bold text-xs" />
                 </div>
               </div>
-              <div class="flex justify-end gap-2">
-                <button type="button" id="btn-sa-edit-save" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">💾 儲存修改並同步雲端</button>
-              </div>
-            </div>
-
-            <!-- 修改系統總管理員密碼 -->
-            <div class="bg-white/90 border border-purple-200 rounded-xl p-3 space-y-2">
-              <div class="text-xs font-black text-purple-950">⚙️ 修改「系統最高權限密碼」（同步雲端，所有裝置立即生效）</div>
-              <div class="flex gap-2">
-                <input id="sa-new-master-pass" type="text" placeholder="輸入新最高權限密碼（建議至少 6 碼）" class="flex-1 px-2.5 py-1.5 rounded-lg border border-purple-300 bg-white font-mono text-xs font-bold" />
-                <button type="button" id="btn-sa-save-master-pass" class="px-3.5 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-black text-xs shrink-0 transition active:scale-95">更新總管理密碼</button>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" id="btn-sa-send-reset-email" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs transition active:scale-95">📧 寄送官方重設密碼信</button>
+                  <button type="button" id="btn-sa-claim-owner" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs transition active:scale-95">🔒 綁定由總管理員接管</button>
+                </div>
+                <button type="button" id="btn-sa-edit-save" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">💾 儲存修改</button>
               </div>
             </div>
           </div>
@@ -2762,23 +2752,27 @@
 
 <!-- 引入 Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     (() => {
-        const APP_VERSION = 'v2.7';
+        const APP_VERSION = 'v3.0';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
-        const SUPER_ADMIN_KEY = 'smart_classroom_super_admin_pass_v2';
-        const DEFAULT_SUPER_ADMIN_PASS = 'admin9999';
-        const RECOMMENDED_FB_RULES = JSON.stringify({
-          rules: {
-            ".read": true,
-            ".write": true
-          }
-        }, null, 2);
-        const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const FIREBASE_CONFIG = {
+          apiKey: "AIzaSyDQkYXpn8pJcT7Zo83kIPxrTnWQOguJ_iE",
+          authDomain: "class-board-mei.firebaseapp.com",
+          databaseURL: "https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "class-board-mei",
+          storageBucket: "class-board-mei.firebasestorage.app",
+          messagingSenderId: "360645843648",
+          appId: "1:360645843648:web:62649753d7016d89dbab25"
+        };
+        const SUPER_ADMIN_EMAILS = ['fsjh801@gmail.com'];
+        const RECOMMENDED_FB_RULES = "{\n  \"rules\": {\n    \".read\": false,\n    \".write\": false,\n    \"teachers\": {\n      \".read\": \"auth != null && auth.token.email == 'fsjh801@gmail.com' && auth.token.email_verified == true\",\n      \".write\": \"auth != null && auth.token.email == 'fsjh801@gmail.com' && auth.token.email_verified == true\",\n      \"$tid\": {\n        \"meta\": {\n          \".read\": \"auth != null\",\n          \".write\": \"auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && ((!data.exists() && !root.child('teachers').child($tid).child('state').exists() && newData.child('ownerUid').val() == auth.uid) || data.child('ownerUid').val() == auth.uid)\"\n        },\n        \"owner_private\": {\n          \".read\": \"auth != null && root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid\",\n          \".write\": \"auth != null && root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid\"\n        },\n        \"state\": {\n          \".read\": \"auth != null\",\n          \".write\": \"auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid\"\n        },\n        \"live_helper\": {\n          \".read\": \"auth != null\",\n          \"$cid\": {\n            \".write\": \"auth != null && (root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid || root.child('teachers').child($tid).child('meta/helpers').child(auth.uid).child('classId').val() == $cid)\"\n          }\n        },\n        \"live_tasks\": {\n          \".read\": \"auth != null\",\n          \"$cid\": {\n            \".write\": \"auth != null && (root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid || root.child('teachers').child($tid).child('meta/helpers').child(auth.uid).child('classId').val() == $cid)\",\n            \"$taskId\": {\n              \"$seatNo\": {\n                \".write\": \"auth != null\",\n                \".validate\": \"newData.hasChildren(['done', 'ts']) && newData.child('done').isBoolean()\"\n              }\n            }\n          }\n        },\n        \"live_profiles\": {\n          \".read\": \"auth != null\",\n          \"$cid\": {\n            \".write\": \"auth != null && root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid\",\n            \"$seatNo\": {\n              \".write\": \"auth != null\",\n              \".validate\": \"(!newData.hasChild('photoData') || (newData.child('photoData').isString() && newData.child('photoData').val().length < 220000)) && (!newData.hasChild('pin') || (newData.child('pin').isString() && newData.child('pin').val().length <= 16))\"\n            }\n          }\n        },\n        \"live_group_icons\": {\n          \".read\": \"auth != null\",\n          \"$cid\": {\n            \".write\": \"auth != null && (root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid || root.child('teachers').child($tid).child('meta/helpers').child(auth.uid).child('classId').val() == $cid)\"\n          }\n        },\n        \"live_broadcast\": {\n          \".read\": \"auth != null\",\n          \"$cid\": {\n            \".write\": \"auth != null && root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid\"\n          }\n        },\n        \"live_tv_control\": {\n          \".read\": \"auth != null\",\n          \"$cid\": {\n            \".write\": \"auth != null && root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid\"\n          }\n        }\n      }\n    },\n    \"teachers_index\": {\n      \".read\": \"auth != null\",\n      \".write\": \"auth != null && auth.token.email == 'fsjh801@gmail.com' && auth.token.email_verified == true\",\n      \"$tid\": {\n        \".write\": \"auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('teachers').child($tid).child('meta/ownerUid').val() == auth.uid\"\n      }\n    },\n    \"schools\": {\n      \".read\": \"auth != null\",\n      \"$sid\": {\n        \".write\": \"auth != null && auth.token.firebase.sign_in_provider != 'anonymous'\"\n      }\n    },\n    \"schools_index\": {\n      \".read\": \"auth != null\",\n      \"$sid\": {\n        \".write\": \"auth != null && auth.token.firebase.sign_in_provider != 'anonymous'\"\n      }\n    },\n    \"smart_classroom_v1\": {\n      \".read\": \"auth != null && auth.token.firebase.sign_in_provider != 'anonymous'\",\n      \".write\": \"auth != null && auth.token.email == 'fsjh801@gmail.com' && auth.token.email_verified == true\"\n    },\n    \"school_shared\": {\n      \".read\": \"auth != null\",\n      \".write\": \"auth != null && auth.token.email == 'fsjh801@gmail.com' && auth.token.email_verified == true\"\n    }\n  }\n}";
+        const DEFAULT_FB_URL = FIREBASE_CONFIG.databaseURL;
 
         function sanitizeTeacherId(raw) {
           const clean = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
@@ -3441,7 +3435,9 @@
               if (typeof t.allDoneRewarded !== 'boolean') t.allDoneRewarded = false;
             });
             cls.helperAccount = (typeof cls.helperAccount === 'string' && cls.helperAccount.trim()) ? cls.helperAccount.trim() : 'class';
-            cls.helperPasscode = (typeof cls.helperPasscode === 'string' && cls.helperPasscode.trim()) ? cls.helperPasscode.trim() : '1234';
+            cls.helperPasscode = '';
+            cls.helperAuthEmail = (typeof cls.helperAuthEmail === 'string') ? cls.helperAuthEmail.trim() : '';
+            cls.helperAuthUid = (typeof cls.helperAuthUid === 'string') ? cls.helperAuthUid.trim() : '';
             cls.classScore = Number.isFinite(Number(cls.classScore)) ? Math.max(0, Number(cls.classScore)) : 0;
             if (!cls.hwZone || typeof cls.hwZone !== 'object') {
               cls.hwZone = { bonusRule: 'submitted', skipAbsent: true, items: [] };
@@ -3553,14 +3549,9 @@
         const initialSeatNo = Number.isFinite(savedSeat) ? savedSeat : (getCls().students[0]?.no || 1);
         const initialStuObj = getCls().students.find(s => s.no === initialSeatNo);
         const initialSeatAuthed = !!(initialStuObj && savedAuthedPin && savedAuthedPin === String(initialStuObj.pin));
-        const savedRole = safeGetStorage(getRoleKey(), '');
-        const initialIsTeacher = (savedRole === 'teacher')
-          || (activeTeacherId === 'default' && safeGetStorage('smart_classroom_role_v1', '') === 'teacher');
-        const initialIsHelper = !initialIsTeacher && savedRole === 'helper';
-        const savedHelperCls = safeGetStorage(getHelperClassKey(), '');
-        if (initialIsHelper && savedHelperCls && state.classes.some(c => c.id === savedHelperCls)) {
-          state.currentClassId = savedHelperCls;
-        }
+        // v3.0：權限改由 Firebase Authentication 官方驗證決定（載入前預設唯讀，登入完成後自動解鎖）
+        const initialIsTeacher = false;
+        const initialIsHelper = false;
 
         const runtime = {
           deviceId: getOrCreateDeviceId(),
@@ -3574,6 +3565,17 @@
           teacherAccount: state.teacherAccount || safeGetStorage(getAccKey(), 'teacher') || 'teacher',
           teacherPasscode: state.teacherPasscode || safeGetStorage(getPassKey(), '8888') || '8888',
           firebaseDbUrl: resolveFirebaseUrl(),
+          firebaseApp: null,
+          firebaseAuth: null,
+          authUser: null,
+          authReady: false,
+          authUnsub: null,
+          isSuperAdmin: false,
+          workspaceMeta: null,
+          workspaceMetaRef: null,
+          liveHelperRef: null,
+          liveHelpers: {},
+          helperClassId: '',
           firebaseDb: null,
           firebaseRef: null,
           liveTasksRef: null,
@@ -3585,8 +3587,6 @@
           sharedSchedRef: null,
           schoolsIndexRef: null,
           indexRef: null,
-          superAdminRef: null,
-          superAdminPass: safeGetStorage(SUPER_ADMIN_KEY, DEFAULT_SUPER_ADMIN_PASS) || DEFAULT_SUPER_ADMIN_PASS,
           isSuperAdminUnlocked: false,
           saEditTargetTid: '',
           saAllTeachersData: {},
@@ -3765,6 +3765,81 @@
               });
             }
 
+            // 2B. 合併教室小幫手安全協作區（live_helper/{clsId}：僅允許聯絡簿／作業區／缺交／任務／打卡／提醒）
+            const hRec = runtime.liveHelpers && runtime.liveHelpers[cls.id];
+            if (hRec && typeof hRec === 'object' && Number(hRec.updatedAt || 0) >= Number(state.updatedAt || 0)) {
+              if (typeof hRec.reminder === 'string') cls.reminder = hRec.reminder;
+              if (hRec.contactBooks && typeof hRec.contactBooks === 'object') {
+                Object.keys(hRec.contactBooks).forEach(iso => {
+                  const d = hRec.contactBooks[iso];
+                  if (d && typeof d === 'object') {
+                    cls.contactBooks[iso] = Object.assign({}, d, {
+                      items: toArray(d.items).map((it, idx) => ({
+                        id: (it && it.id) ? String(it.id) : ('ci_' + iso + '_' + idx),
+                        text: (it && it.text != null) ? String(it.text) : '',
+                        tag: (it && it.tag) ? String(it.tag) : ''
+                      }))
+                    });
+                  }
+                });
+              }
+              if (hRec.hwZone && typeof hRec.hwZone === 'object') {
+                const prevItemsMap = new Map((cls.hwZone?.items || []).map(it => [it.id, it]));
+                const nextItems = toArray(hRec.hwZone.items).map((it, idx) => {
+                  const id = (it && it.id) ? String(it.id) : ('hwz_' + Date.now() + '_' + idx);
+                  const prev = prevItemsMap.get(id);
+                  return {
+                    id,
+                    date: (it && it.date) ? String(it.date) : todayISO(),
+                    title: (it && it.title) ? String(it.title) : '當日作業',
+                    statuses: (it && it.statuses && typeof it.statuses === 'object') ? it.statuses : {},
+                    classBonusAwarded: prev ? !!prev.classBonusAwarded : !!(it && it.classBonusAwarded)
+                  };
+                });
+                cls.hwZone.items = nextItems;
+                if (runtime.isTeacher) {
+                  nextItems.forEach(it => reconcileHwZoneBonus(cls, it, false));
+                }
+              }
+              if (hRec.homeworks) {
+                cls.homeworks = toArray(hRec.homeworks).map((hw, hIdx) => ({
+                  id: hw.id || ('hw_' + hIdx),
+                  title: hw.title || '作業',
+                  date: hw.date || todayISO(),
+                  missingNos: toArray(hw.missingNos).map(Number).filter(Number.isFinite),
+                  corrNos: toArray(hw.corrNos).map(Number).filter(Number.isFinite),
+                  struckMissing: toArray(hw.struckMissing).map(Number).filter(Number.isFinite),
+                  struckCorr: toArray(hw.struckCorr).map(Number).filter(Number.isFinite)
+                }));
+              }
+              if (hRec.checkin && typeof hRec.checkin === 'object') {
+                cls.checkin = Object.assign({}, cls.checkin, hRec.checkin, {
+                  records: (hRec.checkin.records && typeof hRec.checkin.records === 'object') ? hRec.checkin.records : {}
+                });
+              }
+              if (hRec.absentNos) {
+                cls.absentNos = toArray(hRec.absentNos).map(Number).filter(Number.isFinite);
+              }
+              if (hRec.tasks) {
+                const helperTasks = toArray(hRec.tasks);
+                helperTasks.forEach(ht => {
+                  if (!ht || !ht.id) return;
+                  const existing = cls.tasks.find(t => t.id === ht.id);
+                  if (!existing) {
+                    cls.tasks.push({
+                      id: String(ht.id),
+                      title: String(ht.title || '任務'),
+                      doneNos: toArray(ht.doneNos).map(Number).filter(Number.isFinite),
+                      resetAt: Number(ht.resetAt || 0),
+                      animal: ht.animal || CUTE_ANIMALS[0].id,
+                      top10Rewarded: false,
+                      allDoneRewarded: false
+                    });
+                  }
+                });
+              }
+            }
+
             // 3. 合併小組代表動物／圖片原子更新
             const grpMap = runtime.liveGroupIcons && runtime.liveGroupIcons[cls.id];
             if (grpMap && typeof grpMap === 'object' && cls.groupRace && Array.isArray(cls.groupRace.groups)) {
@@ -3847,11 +3922,120 @@
           });
         }
 
+        function isSuperAdminUser(user) {
+          if (!user || user.isAnonymous || !user.email) return false;
+          return SUPER_ADMIN_EMAILS.includes(String(user.email).trim().toLowerCase());
+        }
+
+        function isRealSignedInUser(user = runtime.authUser) {
+          return !!(user && !user.isAnonymous);
+        }
+
+        function evaluateAuthRoleForCurrentWorkspace() {
+          const user = runtime.authUser;
+          runtime.isSuperAdmin = isSuperAdminUser(user);
+          runtime.isSuperAdminUnlocked = runtime.isSuperAdmin;
+
+          if (runtime.isTvMode) {
+            runtime.isTeacher = false;
+            runtime.isHelper = false;
+            return;
+          }
+          if (runtime.isSuperAdmin) {
+            runtime.isTeacher = true;
+            runtime.isHelper = false;
+            runtime.helperClassId = '';
+            return;
+          }
+          if (isRealSignedInUser(user)) {
+            const meta = runtime.workspaceMeta;
+            if (meta && meta.ownerUid && meta.ownerUid === user.uid) {
+              runtime.isTeacher = true;
+              runtime.isHelper = false;
+              runtime.helperClassId = '';
+              return;
+            }
+            if (meta && meta.helpers && meta.helpers[user.uid]) {
+              const hInfo = meta.helpers[user.uid];
+              runtime.isTeacher = false;
+              runtime.isHelper = true;
+              runtime.helperClassId = String(hInfo.classId || '');
+              if (runtime.helperClassId && state.classes.some(c => c.id === runtime.helperClassId)) {
+                state.currentClassId = runtime.helperClassId;
+              }
+              return;
+            }
+          }
+          runtime.isTeacher = false;
+          runtime.isHelper = false;
+          runtime.helperClassId = '';
+        }
+
+        function renderAuthUI() {
+          const user = runtime.authUser;
+          const isReal = isRealSignedInUser(user);
+          const isSA = runtime.isSuperAdmin;
+          const meta = runtime.workspaceMeta;
+          const isOwner = !!(isReal && meta && meta.ownerUid === user.uid);
+          const isUnclaimed = !meta || !meta.ownerUid;
+
+          if ($('auth-status-text')) {
+            if (isSA) {
+              $('auth-status-text').innerHTML = `🛡️ 總管理員已驗證：<code class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-mono">${escapeHTML(user.email)}</code>`;
+            } else if (isReal && isOwner) {
+              $('auth-status-text').innerHTML = `✅ 已驗證本空間老師：<code class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-mono">${escapeHTML(user.email || user.uid.slice(0, 8))}</code>`;
+            } else if (isReal && runtime.isHelper) {
+              $('auth-status-text').textContent = `🧑‍💻 目前為教室小幫手官方驗證身分（請先登出再改以老師帳號登入）`;
+            } else if (isReal) {
+              $('auth-status-text').innerHTML = isUnclaimed
+                ? `🔓 已登入 <code class="bg-sky-100 text-sky-900 px-1 rounded font-mono">${escapeHTML(user.email)}</code>（此舊空間尚未綁定擁有者）`
+                : `ℹ️ 已登入 <code class="bg-slate-100 text-slate-800 px-1 rounded font-mono">${escapeHTML(user.email)}</code>（此空間屬於其他老師，唯讀檢視中）`;
+            } else {
+              $('auth-status-text').textContent = '🔒 尚未登入 Firebase 官方老師帳號（目前為匿名檢視模式）';
+            }
+          }
+          if ($('btn-auth-signout')) $('btn-auth-signout').classList.toggle('hidden', !isReal);
+          if ($('auth-login-controls')) $('auth-login-controls').classList.toggle('hidden', isReal);
+          if ($('auth-claim-row')) $('auth-claim-row').classList.toggle('hidden', !(isReal && !runtime.isHelper && isUnclaimed && (isSA || state.updatedAt === 0)));
+          if ($('teacher-change-pass-row')) $('teacher-change-pass-row').classList.toggle('hidden', !runtime.isTeacher);
+          if ($('btn-logout-helper')) $('btn-logout-helper').classList.toggle('hidden', !runtime.isHelper);
+
+          // 同步新空間建立卡的登入提示
+          if ($('ws-create-auth-pill')) {
+            $('ws-create-auth-pill').textContent = (isReal && !runtime.isHelper)
+              ? `✅ 將綁定：${user.email || '已驗證帳號'}`
+              : '請先登入 Google／Email';
+          }
+          // 同步設定頁的帳號提示
+          if ($('set-auth-owner-info')) {
+            $('set-auth-owner-info').textContent = isSA
+              ? `目前以總管理員（${user.email}）管理此空間；密碼由 Firebase 官方安全保護。`
+              : isReal
+                ? `已綁定官方帳號：${user.email || user.uid}（資料庫無明文密碼）。`
+                : '請透過 Google 或 Email 官方登入管理空間。';
+          }
+          const cls = getCls();
+          const helperReady = !!(cls && cls.helperAuthEmail);
+          if ($('set-helper-auth-info')) {
+            $('set-helper-auth-info').textContent = helperReady
+              ? `✅ 已啟用官方加密小幫手（帳號：${cls.helperAccount || 'class'}），點下方可隨時更換密碼。`
+              : `⚠️ 本班尚未啟用官方加密小幫手，請點下方設定 6 碼以上密碼。`;
+          }
+          if ($('helper-status-hint')) {
+            $('helper-status-hint').textContent = helperReady
+              ? `✅ 目前已啟用小幫手帳號「${cls.helperAccount || 'class'}」；輸入新密碼並儲存會立即吊銷舊密碼。`
+              : `尚未啟用本班小幫手；請輸入帳號與 6 碼以上密碼並按儲存即可啟用。`;
+          }
+          if ($('sa-verified-pill')) $('sa-verified-pill').classList.toggle('hidden', !isSA);
+        }
+
         function detachWorkspaceListeners() {
-          ['firebaseRef', 'liveTasksRef', 'liveProfilesRef', 'liveGroupIconsRef', 'liveBroadcastRef', 'liveTvCtrlRef'].forEach(k => {
+          ['workspaceMetaRef', 'firebaseRef', 'liveHelperRef', 'liveTasksRef', 'liveProfilesRef', 'liveGroupIconsRef', 'liveBroadcastRef', 'liveTvCtrlRef'].forEach(k => {
             try { if (runtime[k]) runtime[k].off(); } catch (_) {}
             runtime[k] = null;
           });
+          runtime.workspaceMeta = null;
+          runtime.liveHelpers = {};
           runtime.liveTasks = {};
           runtime.liveProfiles = {};
           runtime.liveGroupIcons = {};
@@ -3865,19 +4049,43 @@
           const db = runtime.firebaseDb;
           const tid = runtime.teacherId;
 
+          const metaRef = db.ref(`teachers/${tid}/meta`);
           const stateRef = db.ref(`teachers/${tid}/state`);
+          const helperRef = db.ref(`teachers/${tid}/live_helper`);
           const tasksRef = db.ref(`teachers/${tid}/live_tasks`);
           const profilesRef = db.ref(`teachers/${tid}/live_profiles`);
           const groupIconsRef = db.ref(`teachers/${tid}/live_group_icons`);
           const broadcastRef = db.ref(`teachers/${tid}/live_broadcast`);
           const tvCtrlRef = db.ref(`teachers/${tid}/live_tv_control`);
 
+          runtime.workspaceMetaRef = metaRef;
           runtime.firebaseRef = stateRef;
+          runtime.liveHelperRef = helperRef;
           runtime.liveTasksRef = tasksRef;
           runtime.liveProfilesRef = profilesRef;
           runtime.liveGroupIconsRef = groupIconsRef;
           runtime.liveBroadcastRef = broadcastRef;
           runtime.liveTvCtrlRef = tvCtrlRef;
+
+          metaRef.on('value', (snap) => {
+            try {
+              runtime.workspaceMeta = snap.val() || null;
+              evaluateAuthRoleForCurrentWorkspace();
+              renderHeader();
+              renderAuthUI();
+              if ($('modal-workspace') && !$('modal-workspace').classList.contains('hidden')) {
+                renderWorkspaceModal();
+              }
+            } catch (err) { console.error('meta listener error:', err); }
+          });
+
+          helperRef.on('value', (snap) => {
+            try {
+              runtime.liveHelpers = snap.val() || {};
+              applyLiveOverlaysToState();
+              renderAll();
+            } catch (err) { console.error('live_helper error:', err); }
+          });
 
           let firstSnapshotHandled = false;
           stateRef.on('value', (snap) => {
@@ -4076,18 +4284,7 @@
             });
           }
 
-          if (!runtime.superAdminRef) {
-            runtime.superAdminRef = db.ref('system_admin/passcode');
-            runtime.superAdminRef.on('value', (snap) => {
-              try {
-                const v = snap.val();
-                if (typeof v === 'string' && v.trim().length >= 4) {
-                  runtime.superAdminPass = v.trim();
-                  safeSetStorage(SUPER_ADMIN_KEY, runtime.superAdminPass);
-                }
-              } catch (err) { console.error('system_admin listen error:', err); }
-            });
-          }
+
         }
 
         function registerSchoolDirectoryEntry(sid, name) {
@@ -4099,13 +4296,7 @@
         }
 
         function connectFirebase(dbUrl) {
-          const cleanUrl = normalizeFirebaseUrl(dbUrl);
-          if (!cleanUrl) {
-            detachWorkspaceListeners();
-            runtime.firebaseDb = null;
-            updateFirebaseStatusUI(false);
-            return;
-          }
+          const cleanUrl = normalizeFirebaseUrl(dbUrl) || FIREBASE_CONFIG.databaseURL;
           runtime.firebaseDbUrl = cleanUrl;
           if (typeof firebase === 'undefined') {
             updateFirebaseStatusUI(false);
@@ -4114,27 +4305,183 @@
           detachWorkspaceListeners();
           try { if (runtime.schoolsIndexRef) runtime.schoolsIndexRef.off(); } catch (_) {}
           try { if (runtime.indexRef) runtime.indexRef.off(); } catch (_) {}
-          try { if (runtime.superAdminRef) runtime.superAdminRef.off(); } catch (_) {}
+          try { if (runtime.authUnsub) runtime.authUnsub(); } catch (_) {}
           runtime.schoolsIndexRef = null;
           runtime.indexRef = null;
-          runtime.superAdminRef = null;
+          runtime.authUnsub = null;
+
           const cleanup = (firebase.apps && firebase.apps.length)
             ? Promise.all(firebase.apps.map(app => app.delete().catch(() => {})))
             : Promise.resolve();
           cleanup.then(() => {
             try {
-              const app = firebase.initializeApp({ databaseURL: cleanUrl });
-              const db = firebase.database(app);
+              const cfg = Object.assign({}, FIREBASE_CONFIG, { databaseURL: cleanUrl });
+              const app = firebase.initializeApp(cfg);
+              const db = app.database();
+              const auth = typeof app.auth === 'function' ? app.auth() : null;
+              runtime.firebaseApp = app;
               runtime.firebaseDb = db;
-              attachSchoolSharedListeners();
-              attachWorkspaceListeners();
-              updateFirebaseStatusUI(true);
+              runtime.firebaseAuth = auth;
+
+              if (auth) {
+                runtime.authUnsub = auth.onAuthStateChanged((user) => {
+                  if (!user) {
+                    // 未登入時背景自動匿名登入（供教室電視與學生平板免註冊通過 auth != null 門禁）
+                    auth.signInAnonymously().catch(err => {
+                      console.error('Anonymous sign-in error:', err);
+                      runtime.authReady = true;
+                      updateFirebaseStatusUI(false);
+                    });
+                    return;
+                  }
+                  const prevUid = runtime.authUser?.uid || '';
+                  runtime.authUser = user;
+                  runtime.authReady = true;
+                  evaluateAuthRoleForCurrentWorkspace();
+                  if (!runtime.firebaseRef || prevUid !== user.uid) {
+                    attachSchoolSharedListeners();
+                    attachWorkspaceListeners();
+                  }
+                  updateFirebaseStatusUI(true);
+                  renderAll();
+                  renderAuthUI();
+                  if (runtime.isSuperAdmin && $('modal-workspace') && !$('modal-workspace').classList.contains('hidden')) {
+                    loadSuperAdminAllData();
+                  }
+                });
+              } else {
+                attachSchoolSharedListeners();
+                attachWorkspaceListeners();
+                updateFirebaseStatusUI(true);
+              }
             } catch (err) {
               console.error('Firebase init error:', err);
               updateFirebaseStatusUI(false);
-              toast('Firebase 網址連線失敗，請檢查格式', 'error');
+              toast('Firebase 初始化失敗，請檢查連線設定', 'error');
             }
           });
+        }
+
+        async function triggerGoogleLogin(requireSuperAdmin = false) {
+          if (!runtime.firebaseAuth) return toast('Firebase 驗證模組尚未就緒，請稍候再試', 'warn');
+          if (location.protocol === 'file:') {
+            return toast('⚠️ Google 登入需在網址環境執行，請改用 GitHub Pages 網址開啟！', 'warn');
+          }
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            const res = await runtime.firebaseAuth.signInWithPopup(provider);
+            const user = res?.user;
+            if (!user) return;
+            runtime.authUser = user;
+            evaluateAuthRoleForCurrentWorkspace();
+            renderAll();
+            renderAuthUI();
+            if (requireSuperAdmin && !runtime.isSuperAdmin) {
+              toast(`⚠️ 您登入的帳號「${user.email}」不是系統總管理員（僅限 ${SUPER_ADMIN_EMAILS.join('、')}）`, 'warn');
+              return;
+            }
+            playSound('chime');
+            if (runtime.isSuperAdmin) {
+              loadSuperAdminAllData();
+              toast(`🛡️ 總管理員「${user.email}」驗證成功！`);
+            } else {
+              toast(`✅ 已透過 Google 登入：${user.email}`);
+            }
+          } catch (err) {
+            console.error('Google sign-in error:', err);
+            const code = err?.code || '';
+            if (code === 'auth/popup-blocked') {
+              toast('瀏覽器封鎖了彈出視窗，正在切換為跳轉登入...', 'warn');
+              const provider = new firebase.auth.GoogleAuthProvider();
+              runtime.firebaseAuth.signInWithRedirect(provider).catch(() => {});
+            } else if (code === 'auth/unauthorized-domain') {
+              toast('❌ 目前網域尚未加入 Firebase Authentication 授權網域！', 'error');
+            } else if (code !== 'auth/popup-closed-by-user') {
+              toast(`❌ Google 登入失敗（${code || err?.message}）`, 'error');
+            }
+          }
+        }
+
+        async function claimWorkspaceOwnership(tid = runtime.teacherId, customName = '') {
+          const user = runtime.authUser;
+          if (!isRealSignedInUser(user)) return toast('請先使用 Google 或 Email 登入官方帳號！', 'warn');
+          if (!runtime.firebaseDb) return toast('尚未連線至 Firebase 雲端', 'warn');
+          const cleanTid = sanitizeTeacherId(tid);
+          if (!cleanTid) return;
+          try {
+            const nowTs = Date.now();
+            await runtime.firebaseDb.ref(`teachers/${cleanTid}/meta`).update({
+              ownerUid: user.uid,
+              updatedAt: nowTs
+            });
+            await runtime.firebaseDb.ref(`teachers/${cleanTid}/owner_private`).set({
+              ownerEmail: user.email || '',
+              updatedAt: nowTs
+            });
+            if (cleanTid === runtime.teacherId) {
+              runtime.workspaceMeta = Object.assign({}, runtime.workspaceMeta || {}, { ownerUid: user.uid, updatedAt: nowTs });
+              if (customName) state.workspaceName = customName;
+              evaluateAuthRoleForCurrentWorkspace();
+              saveState(true);
+              renderAll();
+              renderAuthUI();
+            } else {
+              if (customName) {
+                await runtime.firebaseDb.ref(`teachers_index/${cleanTid}`).update({ name: customName, updatedAt: nowTs });
+              }
+            }
+            playSound('chime');
+            toast(`🔒 已成功將空間「${cleanTid}」綁定給官方帳號 ${user.email}！`);
+            if (runtime.isSuperAdmin) loadSuperAdminAllData();
+          } catch (err) {
+            console.error('Claim workspace error:', err);
+            handleFirebasePermissionErr(err);
+            toast(`❌ 認領綁定失敗（${err?.code || err?.message}）`, 'error');
+          }
+        }
+
+        async function provisionClassHelperAuth(cls, newAcc, newPwd) {
+          if (!runtime.isTeacher || !runtime.firebaseDb) return toast('請先以老師官方帳號連線登入', 'warn');
+          const cleanAcc = String(newAcc || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+          if (cleanAcc.length < 2) return toast('小幫手帳號請使用至少 2 碼英數字（例：class）', 'warn');
+          if (String(newPwd || '').length < 6) return toast('為了安全，小幫手密碼請至少設定 6 碼（例：123456）', 'warn');
+
+          const synthEmail = `helper.${runtime.teacherId}.${cls.id}.${cleanAcc}.${Date.now().toString(36)}@classboard.local`;
+          let secApp = null;
+          try {
+            const appName = 'helperProvisioner_' + Date.now();
+            secApp = firebase.initializeApp(Object.assign({}, FIREBASE_CONFIG, { databaseURL: runtime.firebaseDbUrl }), appName);
+            const secAuth = secApp.auth();
+            const cred = await secAuth.createUserWithEmailAndPassword(synthEmail, newPwd);
+            const newHelperUid = cred.user.uid;
+            await secAuth.signOut();
+
+            // 若有舊的小幫手 UID，立即從資料庫權限表移除（舊密碼即時失效）
+            const oldUid = cls.helperAuthUid;
+            if (oldUid && oldUid !== newHelperUid) {
+              await runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/meta/helpers/${oldUid}`).remove().catch(() => {});
+            }
+            await runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/meta/helpers/${newHelperUid}`).set({
+              classId: cls.id,
+              account: cleanAcc,
+              updatedAt: Date.now()
+            });
+
+            cls.helperAccount = cleanAcc;
+            cls.helperPasscode = '';
+            cls.helperAuthEmail = synthEmail;
+            cls.helperAuthUid = newHelperUid;
+            saveState(true);
+            renderAuthUI();
+            playSound('chime');
+            toast(`🧑‍💻 「${cls.name}」官方加密小幫手已啟用（帳號：${cleanAcc}／舊密碼已失效）！`);
+          } catch (err) {
+            console.error('Provision helper auth error:', err);
+            toast(`❌ 建立小幫手官方驗證失敗（${err?.code || err?.message}）`, 'error');
+          } finally {
+            if (secApp) secApp.delete().catch(() => {});
+          }
         }
 
         function switchWorkspace(targetTid, options = {}) {
@@ -4161,14 +4508,11 @@
             }
           }
 
-          runtime.isHelper = false;
-          if (typeof options.asTeacher === 'boolean') {
-            runtime.isTeacher = options.asTeacher;
-            safeSetStorage(getRoleKey(cleanTid), options.asTeacher ? 'teacher' : 'student');
-          } else {
-            // 切換至其他老師空間時，預設先退回檢視／登入狀態以保護原老師權限
-            runtime.isTeacher = false;
-            safeSetStorage(getRoleKey(cleanTid), 'student');
+          runtime.workspaceMeta = options.initialMeta || null;
+          evaluateAuthRoleForCurrentWorkspace();
+          if (options.asTeacher && (runtime.isSuperAdmin || (isRealSignedInUser() && options.initialMeta?.ownerUid === runtime.authUser?.uid))) {
+            runtime.isTeacher = true;
+            runtime.isHelper = false;
           }
 
           const sSeat = parseInt(safeGetStorage(getSeatKey(cleanTid), ''), 10);
@@ -4216,9 +4560,12 @@
         }
 
         function buildLeanStateForCloud() {
-          // 若學生相片已存入 live_profiles，上傳主 state 時不重複夾帶 base64 大圖，節省 90% 以上流量
+          // 1. 絕不把任何老師／小幫手明文密碼寫入雲端資料庫
+          // 2. 若學生相片已存入 live_profiles，不重複夾帶 base64 大圖以節省流量
           const clone = JSON.parse(JSON.stringify(state));
+          clone.teacherPasscode = '';
           clone.classes.forEach(cls => {
+            cls.helperPasscode = '';
             const profMap = runtime.liveProfiles && runtime.liveProfiles[cls.id];
             if (profMap) {
               cls.students.forEach(s => {
@@ -4231,17 +4578,32 @@
           return clone;
         }
 
+        function buildHelperSafeClassPayload(cls) {
+          return {
+            reminder: cls.reminder || '',
+            contactBooks: cls.contactBooks || {},
+            hwZone: {
+              items: (cls.hwZone && Array.isArray(cls.hwZone.items)) ? cls.hwZone.items : []
+            },
+            homeworks: cls.homeworks || [],
+            tasks: (cls.tasks || []).map(t => ({
+              id: t.id, title: t.title, doneNos: t.doneNos || [], resetAt: t.resetAt || 0, animal: t.animal || ''
+            })),
+            checkin: cls.checkin || {},
+            absentNos: cls.absentNos || [],
+            updatedAt: Date.now()
+          };
+        }
+
         function saveState(broadcast = true) {
           if (runtime.isReceivingRemote) return;
           state.version = APP_VERSION;
           state.workspaceId = runtime.teacherId;
-          state.teacherAccount = runtime.teacherAccount || state.teacherAccount || 'teacher';
-          state.teacherPasscode = runtime.teacherPasscode || state.teacherPasscode || '8888';
           state.updatedAt = Date.now();
           safeSetStorage(getStorageKey(), JSON.stringify(state));
           if (broadcast) {
             if (syncChannel) syncChannel.postMessage({ type: 'state-updated', updatedAt: state.updatedAt });
-            if (runtime.firebaseRef) {
+            if (runtime.isTeacher && runtime.firebaseRef) {
               const payload = buildLeanStateForCloud();
               runtime.firebaseRef.set(payload).then(() => {
                 runtime.fbPermissionError = false;
@@ -4251,6 +4613,14 @@
                 handleFirebasePermissionErr(err);
               });
               registerTeacherDirectoryEntry(runtime.teacherId, state.workspaceName, state.classes);
+            } else if (runtime.isHelper && runtime.firebaseDb && hasAnyClass()) {
+              // 教室小幫手僅寫入受規則保護的 live_helper/{clsId}，資料庫端強制禁止碰觸分數與班級設定
+              const cls = getCls();
+              const hPayload = buildHelperSafeClassPayload(cls);
+              runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/live_helper/${cls.id}`).set(hPayload).catch(err => {
+                console.error('Helper live_helper write error:', err);
+                handleFirebasePermissionErr(err);
+              });
             }
           }
         }
@@ -4470,11 +4840,15 @@
               const ex = map.get(clean);
               if (rec.inCloud) ex.inCloud = true;
               if (rec.name) ex.name = rec.name;
+              if (rec.ownerUid) ex.ownerUid = rec.ownerUid;
+              if (rec.ownerEmail) ex.ownerEmail = rec.ownerEmail;
               if (Array.isArray(rec.classes)) ex.classes = rec.classes;
             } else {
               map.set(clean, {
                 tid: clean,
                 name: rec.name || clean,
+                ownerUid: rec.ownerUid || '',
+                ownerEmail: rec.ownerEmail || '',
                 inCloud: !!rec.inCloud,
                 inLocal: !!rec.inLocal,
                 classes: Array.isArray(rec.classes) ? rec.classes : []
@@ -4530,7 +4904,7 @@
         }
 
         async function loadSuperAdminAllData() {
-          if (!runtime.isSuperAdminUnlocked) return;
+          if (!runtime.isSuperAdmin) return;
           const nextCache = {};
           if (runtime.firebaseDb) {
             try {
@@ -4546,10 +4920,14 @@
                 const clean = sanitizeTeacherId(tid);
                 if (!clean || !node) return;
                 const st = node.state || {};
+                const meta = node.meta || {};
+                const priv = node.owner_private || {};
                 const nm = st.workspaceName || (idxVal[clean] && idxVal[clean].name) || clean;
                 nextCache[clean] = {
                   tid: clean,
                   name: String(nm),
+                  ownerUid: meta.ownerUid || '',
+                  ownerEmail: priv.ownerEmail || '',
                   inCloud: true,
                   inLocal: false,
                   classes: extractClassSummariesFromRaw(st)
@@ -4578,10 +4956,10 @@
         }
 
         function renderSuperAdminPanel() {
-          const unlocked = !!runtime.isSuperAdminUnlocked;
+          const unlocked = !!runtime.isSuperAdmin;
           if ($('sa-unlock-row')) $('sa-unlock-row').classList.toggle('hidden', unlocked);
           if ($('sa-panel')) $('sa-panel').classList.toggle('hidden', !unlocked);
-          if ($('btn-sa-lock')) $('btn-sa-lock').classList.toggle('hidden', !unlocked);
+          if ($('sa-verified-pill')) $('sa-verified-pill').classList.toggle('hidden', !unlocked);
           if ($('sa-perm-warning')) $('sa-perm-warning').classList.toggle('hidden', !unlocked || !runtime.fbPermissionError);
           if (!unlocked) {
             if ($('sa-edit-box')) $('sa-edit-box').classList.add('hidden');
@@ -4614,10 +4992,10 @@
                         ${srcBadge}
                         ${isCur ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">目前</span>' : ''}
                       </div>
-                      <div class="text-[11px] font-mono font-bold text-slate-500">代碼：${escapeHTML(item.tid)} ・ 共 ${classes.length} 個班級</div>
+                      <div class="text-[11px] font-mono font-bold text-slate-500">代碼：${escapeHTML(item.tid)} ・ 共 ${classes.length} 個班級 ${item.ownerUid ? `・ 🔒 ${escapeHTML(item.ownerEmail || '已綁定官方帳號')}` : '・ ⚠️ 尚未綁定'}</div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                      <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-reset-btn px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition active:scale-95">🔑 改帳密</button>
+                      <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-reset-btn px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition active:scale-95">🛠️ 管理／重設</button>
                       <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-enter-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition active:scale-95">🚪 強制進入</button>
                       <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-del-btn px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition active:scale-95">🗑 刪除</button>
                     </div>
@@ -4759,34 +5137,21 @@
         }
 
         async function openSuperAdminEditTeacher(tid) {
-          if (!runtime.isSuperAdminUnlocked) return;
+          if (!runtime.isSuperAdmin) return;
           runtime.saEditTargetTid = tid;
-          let targetState = null;
-          if (tid === runtime.teacherId) {
-            targetState = state;
-          } else {
-            if (runtime.firebaseDb) {
-              try {
-                const snap = await runtime.firebaseDb.ref(`teachers/${tid}/state`).once('value');
-                if (snap.exists()) targetState = snap.val();
-              } catch (err) {
-                console.error('SA load teacher error:', err);
-                handleFirebasePermissionErr(err);
-              }
-            }
-            if (!targetState) {
-              try { targetState = JSON.parse(localStorage.getItem(getStorageKey(tid))); } catch (_) {}
-            }
-          }
+          const cached = runtime.saAllTeachersData[tid] || {};
           const dirMeta = runtime.teachersDirectory && runtime.teachersDirectory[tid];
-          const curName = (targetState && targetState.workspaceName) || (dirMeta && dirMeta.name) || tid;
-          const curAcc = (targetState && targetState.teacherAccount) || safeGetStorage(getAccKey(tid), '') || (tid === 'default' ? 'teacher' : tid);
-          const curPwd = (targetState && targetState.teacherPasscode) || safeGetStorage(getPassKey(tid), '') || '8888';
-
+          let curName = cached.name || (dirMeta && dirMeta.name) || (tid === runtime.teacherId ? state.workspaceName : tid);
+          let curEmail = cached.ownerEmail || '';
+          if (!curEmail && runtime.firebaseDb) {
+            try {
+              const pSnap = await runtime.firebaseDb.ref(`teachers/${tid}/owner_private/ownerEmail`).once('value');
+              if (pSnap.exists()) curEmail = String(pSnap.val() || '');
+            } catch (_) {}
+          }
           if ($('sa-edit-tid')) $('sa-edit-tid').textContent = tid;
           if ($('sa-edit-name')) $('sa-edit-name').value = curName;
-          if ($('sa-edit-acc')) $('sa-edit-acc').value = curAcc;
-          if ($('sa-edit-pwd')) $('sa-edit-pwd').value = curPwd;
+          if ($('sa-edit-email')) $('sa-edit-email').value = curEmail;
           if ($('sa-edit-box')) {
             $('sa-edit-box').classList.remove('hidden');
             $('sa-edit-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -4794,27 +5159,17 @@
         }
 
         async function saveSuperAdminEditTeacher() {
-          if (!runtime.isSuperAdminUnlocked) return;
+          if (!runtime.isSuperAdmin) return;
           const tid = runtime.saEditTargetTid;
           if (!tid) return;
           const newName = ($('sa-edit-name')?.value || '').trim();
-          const newAcc = ($('sa-edit-acc')?.value || '').trim();
-          const newPwd = ($('sa-edit-pwd')?.value || '').trim();
+          const newEmail = ($('sa-edit-email')?.value || '').trim();
           if (!newName) return toast('顯示稱呼不能為空', 'warn');
-          if (newAcc.length < 2) return toast('老師登入帳號至少 2 碼', 'warn');
-          if (newPwd.length < 4) return toast('老師登入密碼至少 4 碼', 'warn');
 
           const nowTs = Date.now();
           let cloudPermDenied = false;
-
-          safeSetStorage(getAccKey(tid), newAcc);
-          safeSetStorage(getPassKey(tid), newPwd);
           if (tid === runtime.teacherId) {
             state.workspaceName = newName;
-            state.teacherAccount = newAcc;
-            state.teacherPasscode = newPwd;
-            runtime.teacherAccount = newAcc;
-            runtime.teacherPasscode = newPwd;
             saveState(true);
             registerTeacherDirectoryEntry(tid, newName, state.classes);
             renderHeader();
@@ -4823,20 +5178,15 @@
               const raw = JSON.parse(localStorage.getItem(getStorageKey(tid)));
               if (raw && typeof raw === 'object') {
                 raw.workspaceName = newName;
-                raw.teacherAccount = newAcc;
-                raw.teacherPasscode = newPwd;
                 raw.updatedAt = nowTs;
                 localStorage.setItem(getStorageKey(tid), JSON.stringify(raw));
               }
             } catch (_) {}
-
             if (runtime.firebaseDb) {
               try {
                 await runtime.firebaseDb.ref(`teachers/${tid}/state`).update({
                   workspaceId: tid,
                   workspaceName: newName,
-                  teacherAccount: newAcc,
-                  teacherPasscode: newPwd,
                   updatedAt: nowTs
                 });
                 await runtime.firebaseDb.ref(`teachers_index/${tid}`).update({
@@ -4844,31 +5194,29 @@
                   updatedAt: nowTs
                 });
               } catch (err) {
-                console.error('SA update teacher Firebase error:', err);
                 if (handleFirebasePermissionErr(err)) cloudPermDenied = true;
               }
             }
           }
-
-          if (runtime.teachersDirectory && runtime.teachersDirectory[tid]) {
-            runtime.teachersDirectory[tid].name = newName;
+          if (runtime.firebaseDb && newEmail) {
+            await runtime.firebaseDb.ref(`teachers/${tid}/owner_private`).update({
+              ownerEmail: newEmail,
+              updatedAt: nowTs
+            }).catch(err => { if (handleFirebasePermissionErr(err)) cloudPermDenied = true; });
           }
           if (runtime.saAllTeachersData[tid]) {
             runtime.saAllTeachersData[tid].name = newName;
+            if (newEmail) runtime.saAllTeachersData[tid].ownerEmail = newEmail;
           }
           if ($('sa-edit-box')) $('sa-edit-box').classList.add('hidden');
           runtime.saEditTargetTid = '';
           renderWorkspaceModal();
           playSound('chime');
-          if (cloudPermDenied) {
-            toast(`⚠️ 本機帳密已改為 ${newAcc}/${newPwd}，但 Firebase 規則拒絕雲端寫入（請複製上方規則發佈）`, 'warn');
-          } else {
-            toast(`✅ 已修改「${newName} (${tid})」帳密（帳號：${newAcc}／密碼：${newPwd}）並同步雲端！`);
-          }
+          toast(cloudPermDenied ? '⚠️ 本機已更新，但雲端規則拒絕寫入' : `✅ 已更新「${newName} (${tid})」資訊！`);
         }
 
         async function superAdminDeleteTeacher(tid) {
-          if (!runtime.isSuperAdminUnlocked) return;
+          if (!runtime.isSuperAdmin) return;
           const allWs = collectAllKnownWorkspaces();
           const target = allWs.find(w => w.tid === tid);
           const label = target ? `${target.name} (${tid})` : tid;
@@ -4967,6 +5315,7 @@
           renderWorkspaceModal();
           populateWsNewSchoolSelect();
           if ($('modal-workspace')) $('modal-workspace').classList.remove('hidden');
+          if (runtime.isSuperAdmin) loadSuperAdminAllData();
         }
 
         async function migrateLegacyDataToCurrentWorkspace() {
@@ -8545,10 +8894,7 @@
         // ==================== 班級設定彈窗（含每人座號密碼與單一/全班還原） ====================
         function renderStudentPinsEditor() {
           const cls = getCls();
-          if ($('set-teacher-account')) $('set-teacher-account').value = state.teacherAccount || runtime.teacherAccount || 'teacher';
-          if ($('set-teacher-passcode')) $('set-teacher-passcode').value = state.teacherPasscode || runtime.teacherPasscode || '8888';
-          if ($('set-helper-account')) $('set-helper-account').value = cls.helperAccount || 'class';
-          if ($('set-helper-passcode')) $('set-helper-passcode').value = cls.helperPasscode || '1234';
+          renderAuthUI();
           const grid = $('set-student-pins-grid');
           if (!grid) return;
           grid.innerHTML = cls.students.map(s => {
@@ -8786,19 +9132,11 @@
             hSel.value = cls.id;
           }
           if ($('student-pin-input')) $('student-pin-input').value = '';
-          if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
+          if ($('teacher-email-pass-input')) $('teacher-email-pass-input').value = '';
           if ($('helper-pass-input')) $('helper-pass-input').value = '';
-
-          const curAcc = state.teacherAccount || runtime.teacherAccount || 'teacher';
-          if ($('teacher-account-input')) $('teacher-account-input').value = curAcc === 'teacher' ? 'teacher' : '';
-          if ($('teacher-login-hint')) {
-            $('teacher-login-hint').innerHTML = (curAcc === 'teacher' && (state.teacherPasscode || '8888') === '8888')
-              ? '請輸入老師最高權限帳號與密碼（預設帳號：<code class="bg-white px-1.5 py-0.5 rounded">teacher</code>・密碼：<code class="bg-white px-1.5 py-0.5 rounded">8888</code>）'
-              : '請輸入老師最高權限帳號與密碼（帳密已自訂）';
-          }
-          if ($('teacher-change-pass-row')) $('teacher-change-pass-row').classList.toggle('hidden', !runtime.isTeacher);
-          if ($('teacher-new-acc-input')) $('teacher-new-acc-input').value = curAcc;
-          if ($('teacher-new-pass-input')) $('teacher-new-pass-input').value = '';
+          if ($('helper-set-acc-input')) $('helper-set-acc-input').value = cls.helperAccount || 'class';
+          if ($('helper-set-pass-input')) $('helper-set-pass-input').value = '';
+          renderAuthUI();
           if ($('modal-helper-cls-name')) $('modal-helper-cls-name').textContent = cls.name;
           if ($('helper-set-acc-input')) $('helper-set-acc-input').value = cls.helperAccount || 'class';
           if ($('helper-set-pass-input')) $('helper-set-pass-input').value = cls.helperPasscode || '1234';
@@ -9004,53 +9342,66 @@
           on('btn-role-helper', 'click', () => { selectLoginModalRole('helper'); updateTabletShareURL(); });
           on('btn-role-student', 'click', () => { ensureStudentPinUI(); selectLoginModalRole('student'); updateTabletShareURL(); });
 
-          on('btn-confirm-helper-login', 'click', () => {
+          on('btn-confirm-helper-login', 'click', async () => {
+            if (!runtime.firebaseAuth) return toast('Firebase 驗證模組尚未就緒，請稍候', 'warn');
             const targetCid = $('helper-class-select')?.value || state.currentClassId;
             const targetCls = state.classes.find(c => c.id === targetCid) || getCls();
-            const acc = ($('helper-acc-input')?.value || '').trim();
-            const pwd = ($('helper-pass-input')?.value || '').trim();
-            const expAcc = String(targetCls.helperAccount || 'class').trim();
-            const expPwd = String(targetCls.helperPasscode || '1234').trim();
-            if (acc.toLowerCase() !== expAcc.toLowerCase() || pwd !== expPwd) {
-              return toast('❌ 教室小幫手帳號或密碼錯誤，請向老師確認！', 'error');
+            if (!targetCls || targetCls.id === '__empty__') {
+              return toast('請先等待班級資料載入完成再登入！', 'warn');
             }
-            state.currentClassId = targetCls.id;
-            runtime.isTeacher = false;
-            runtime.isHelper = true;
-            runtime.isTvMode = false;
-            runtime.preferHelperLogin = false;
-            document.body.classList.remove('is-tv-mode');
-            safeSetStorage(getRoleKey(), 'helper');
-            safeSetStorage(getHelperClassKey(), targetCls.id);
-            if ($('helper-pass-input')) $('helper-pass-input').value = '';
-            if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
-            renderAll();
-            switchTab('clock', true);
-            playSound('chime');
-            toast(`🧑‍💻 已登入「${targetCls.name} 教室小幫手」模式（可協助操作本班與接收老師推播）！`);
+            const acc = ($('helper-acc-input')?.value || '').trim().toLowerCase();
+            const pwd = ($('helper-pass-input')?.value || '').trim();
+            if (!targetCls.helperAuthEmail) {
+              return toast('⚠️ 本班尚未啟用 v3.0 官方加密小幫手，請老師先於「老師最高權限」設定 6 碼以上小幫手密碼！', 'warn');
+            }
+            const expAcc = String(targetCls.helperAccount || 'class').trim().toLowerCase();
+            if (acc !== expAcc) {
+              return toast('❌ 教室小幫手帳號不正確，請向老師確認！', 'error');
+            }
+            if (pwd.length < 6) {
+              return toast('❌ 教室小幫手密碼至少 6 碼，請重新輸入！', 'error');
+            }
+            try {
+              const res = await runtime.firebaseAuth.signInWithEmailAndPassword(targetCls.helperAuthEmail, pwd);
+              runtime.authUser = res.user;
+              state.currentClassId = targetCls.id;
+              runtime.isTeacher = false;
+              runtime.isHelper = true;
+              runtime.helperClassId = targetCls.id;
+              runtime.isTvMode = false;
+              runtime.preferHelperLogin = false;
+              document.body.classList.remove('is-tv-mode');
+              if ($('helper-pass-input')) $('helper-pass-input').value = '';
+              if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
+              renderAll();
+              renderAuthUI();
+              switchTab('clock', true);
+              playSound('chime');
+              toast(`🧑‍💻 官方驗證成功！已登入「${targetCls.name} 教室小幫手」（受資料庫權限保護）`);
+            } catch (err) {
+              console.error('Helper auth login error:', err);
+              toast('❌ 教室小幫手密碼錯誤或已被老師更新，請向老師確認！', 'error');
+            }
           });
 
-          on('btn-logout-helper', 'click', () => {
+          on('btn-logout-helper', 'click', async () => {
+            if (runtime.firebaseAuth) {
+              await runtime.firebaseAuth.signOut().catch(() => {});
+            }
             runtime.isHelper = false;
-            safeSetStorage(getRoleKey(), 'student');
+            runtime.helperClassId = '';
             if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
             renderAll();
+            renderAuthUI();
             toast('🚪 已登出教室小幫手模式');
           });
 
           on('btn-save-helper-creds', 'click', () => {
-            if (!runtime.isTeacher) return;
+            if (!runtime.isTeacher || !requireClassOrWarn()) return;
             const cls = getCls();
             const newAcc = ($('helper-set-acc-input')?.value || '').trim();
             const newPwd = ($('helper-set-pass-input')?.value || '').trim();
-            if (newAcc.length < 2) return toast('小幫手帳號請至少 2 碼', 'warn');
-            if (newPwd.length < 4) return toast('小幫手密碼請至少 4 碼', 'warn');
-            cls.helperAccount = newAcc;
-            cls.helperPasscode = newPwd;
-            saveState(true);
-            renderStudentPinsEditor();
-            playSound('pop');
-            toast(`🧑‍💻 「${cls.name}」小幫手共用帳號密碼已更新並同步！`);
+            provisionClassHelperAuth(cls, newAcc, newPwd);
           });
 
           on('btn-copy-helper-url', 'click', () => {
@@ -9087,52 +9438,78 @@
             toast(`✅ ${seatNo}號 ${stu.name} 新密碼已儲存並同步！`);
           });
 
-          on('btn-confirm-teacher-login', 'click', () => {
-            const acc = ($('teacher-account-input')?.value || '').trim();
-            const pwd = ($('teacher-passcode-input')?.value || '').trim();
-            const expectedTeacherAcc = String(state.teacherAccount || runtime.teacherAccount || 'teacher').trim();
-            const expectedTeacherPin = String(state.teacherPasscode || runtime.teacherPasscode || '8888').trim();
-            const isSuperOverride = !!(pwd && pwd === String(runtime.superAdminPass || DEFAULT_SUPER_ADMIN_PASS).trim());
-            const accMatch = acc.toLowerCase() === expectedTeacherAcc.toLowerCase()
-              || (expectedTeacherAcc === 'teacher' && acc.toLowerCase() === runtime.teacherId.toLowerCase());
-            if (!isSuperOverride && (!accMatch || pwd !== expectedTeacherPin)) {
-              return toast('❌ 老師帳號或密碼錯誤！（忘記密碼請用系統總管理員最高權限密碼重設）', 'error');
-            }
-            runtime.isTeacher = true;
+          on('btn-auth-google', 'click', () => triggerGoogleLogin(false));
+          on('btn-auth-claim-ws', 'click', () => claimWorkspaceOwnership(runtime.teacherId));
+          on('btn-auth-signout', 'click', async () => {
+            if (!runtime.firebaseAuth) return;
+            await runtime.firebaseAuth.signOut().catch(() => {});
+            runtime.isTeacher = false;
             runtime.isHelper = false;
-            runtime.isTvMode = false;
-            document.body.classList.remove('is-tv-mode');
-            runtime.teacherAccount = expectedTeacherAcc;
-            runtime.teacherPasscode = expectedTeacherPin;
-            safeSetStorage(getRoleKey(), 'teacher');
-            safeSetStorage(getAccKey(), expectedTeacherAcc);
-            safeSetStorage(getPassKey(), expectedTeacherPin);
-            if ($('teacher-passcode-input')) $('teacher-passcode-input').value = '';
-            if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
+            runtime.isSuperAdmin = false;
+            runtime.isSuperAdminUnlocked = false;
             renderAll();
-            toast(isSuperOverride
-              ? '🛡️ 已透過「系統總管理員最高權限密碼」強制登入本空間！'
-              : '👩‍🏫 已以最高權限老師身分登入（v2.7）！');
+            renderAuthUI();
+            toast('🚪 已登出 Firebase 官方帳號（已切回安全匿名檢視模式）');
           });
-
-          on('btn-save-new-passcode', 'click', () => {
-            if (!runtime.isTeacher) return;
-            const na = ($('teacher-new-acc-input')?.value || '').trim() || runtime.teacherAccount || 'teacher';
-            const np = ($('teacher-new-pass-input')?.value || '').trim();
-            if (na.length < 2) return toast('老師帳號請至少 2 碼', 'warn');
-            if (np && np.length < 4) return toast('新老師密碼請至少 4 碼', 'warn');
-            runtime.teacherAccount = na;
-            state.teacherAccount = na;
-            safeSetStorage(getAccKey(), na);
-            if (np) {
-              runtime.teacherPasscode = np;
-              state.teacherPasscode = np;
-              safeSetStorage(getPassKey(), np);
+          on('btn-auth-email-login', 'click', async () => {
+            if (!runtime.firebaseAuth) return toast('Firebase 驗證模組尚未就緒', 'warn');
+            const email = ($('teacher-email-input')?.value || '').trim();
+            const pwd = ($('teacher-email-pass-input')?.value || '').trim();
+            if (!email || !email.includes('@')) return toast('請輸入正確的 Email 格式', 'warn');
+            if (pwd.length < 6) return toast('密碼長度至少需要 6 碼', 'warn');
+            try {
+              const res = await runtime.firebaseAuth.signInWithEmailAndPassword(email, pwd);
+              runtime.authUser = res.user;
+              evaluateAuthRoleForCurrentWorkspace();
+              if ($('teacher-email-pass-input')) $('teacher-email-pass-input').value = '';
+              if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
+              renderAll();
+              renderAuthUI();
+              playSound('chime');
+              toast(`✅ Email 官方登入成功：${email}`);
+            } catch (err) {
+              console.error('Email login error:', err);
+              toast(`❌ Email 登入失敗（帳號或密碼錯誤：${err?.code || ''}）`, 'error');
             }
-            if ($('teacher-new-pass-input')) $('teacher-new-pass-input').value = '';
-            saveState(true);
-            renderStudentPinsEditor();
-            toast(`🔑 老師最高權限${np ? '帳號與密碼' : '帳號'}已更新並同步至雲端！`);
+          });
+          on('btn-auth-email-register', 'click', async () => {
+            if (!runtime.firebaseAuth) return toast('Firebase 驗證模組尚未就緒', 'warn');
+            const email = ($('teacher-email-input')?.value || '').trim();
+            const pwd = ($('teacher-email-pass-input')?.value || '').trim();
+            if (!email || !email.includes('@')) return toast('請輸入有效的 Email 信箱（方便日後忘記密碼收信）', 'warn');
+            if (pwd.length < 6) return toast('為了安全，官方帳號密碼請至少設定 6 碼', 'warn');
+            try {
+              const res = await runtime.firebaseAuth.createUserWithEmailAndPassword(email, pwd);
+              runtime.authUser = res.user;
+              evaluateAuthRoleForCurrentWorkspace();
+              if ($('teacher-email-pass-input')) $('teacher-email-pass-input').value = '';
+              renderAll();
+              renderAuthUI();
+              playSound('chime');
+              toast(`🎉 老師官方帳號「${email}」註冊並登入成功！請到「👤 老師空間」建立您的純淨空間！`);
+            } catch (err) {
+              console.error('Email register error:', err);
+              toast(`❌ 註冊失敗（${err?.code === 'auth/email-already-in-use' ? '此 Email 已註冊過，請直接按登入' : (err?.code || err?.message)}）`, 'error');
+            }
+          });
+          on('btn-auth-email-reset', 'click', async () => {
+            if (!runtime.firebaseAuth) return;
+            const email = ($('teacher-email-input')?.value || '').trim() || prompt('請輸入您註冊時使用的老師 Email：');
+            if (!email || !email.includes('@')) return toast('請輸入有效的 Email', 'warn');
+            try {
+              await runtime.firebaseAuth.sendPasswordResetEmail(email.trim());
+              toast(`📧 已寄送官方重設密碼信至 ${email.trim()}，請至信箱查收！`);
+            } catch (err) {
+              toast(`❌ 寄信失敗（${err?.code || err?.message}）`, 'error');
+            }
+          });
+          on('btn-set-open-auth', 'click', () => {
+            if ($('modal-settings')) $('modal-settings').classList.add('hidden');
+            openTabletModal('teacher');
+          });
+          on('btn-set-open-helper-auth', 'click', () => {
+            if ($('modal-settings')) $('modal-settings').classList.add('hidden');
+            openTabletModal('teacher');
           });
 
           on('tablet-student-seat', 'change', () => {
@@ -10689,10 +11066,7 @@
           });
           on('btn-save-settings', 'click', () => {
             if (!hasAnyClass()) {
-              const tAccVal = ($('set-teacher-account')?.value || '').trim();
-              const tPwdVal = ($('set-teacher-passcode')?.value || '').trim();
-              if (tAccVal.length >= 2) { state.teacherAccount = tAccVal; runtime.teacherAccount = tAccVal; safeSetStorage(getAccKey(), tAccVal); }
-              if (tPwdVal.length >= 4) { state.teacherPasscode = tPwdVal; runtime.teacherPasscode = tPwdVal; safeSetStorage(getPassKey(), tPwdVal); }
+              // v3.0 老師帳號密碼由 Firebase Auth 管理
               const schedRows = document.querySelectorAll('#set-schedule-list .sched-row');
               if (schedRows.length) {
                 const nextSched = [];
@@ -10846,12 +11220,17 @@
             navigator.clipboard?.writeText(url);
             toast(`🔖 已複製「${state.workspaceName}」專屬老師書籤連結！`);
           });
-          on('btn-ws-logout-teacher', 'click', () => {
+          on('btn-ws-logout-teacher', 'click', async () => {
+            if (runtime.firebaseAuth) {
+              await runtime.firebaseAuth.signOut().catch(() => {});
+            }
             runtime.isTeacher = false;
-            safeSetStorage(getRoleKey(), 'student');
+            runtime.isHelper = false;
+            runtime.isSuperAdmin = false;
+            runtime.isSuperAdminUnlocked = false;
             renderAll();
             renderWorkspaceModal();
-            toast('🚪 已登出老師管理者身分（可安全交給下一位老師使用）');
+            toast('🚪 已登出老師官方帳號（可安全交給下一位老師使用）');
           });
           on('btn-ws-save-name', 'click', () => {
             if (!runtime.isTeacher) return;
@@ -10887,17 +11266,24 @@
             }
           });
           on('btn-ws-create', 'click', async () => {
+            if (!isRealSignedInUser(runtime.authUser) || runtime.isHelper) {
+              toast('🔐 請先使用 Google 或 Email 登入您的老師官方帳號，再建立獨立空間！', 'warn');
+              if ($('modal-workspace')) $('modal-workspace').classList.add('hidden');
+              openTabletModal('teacher');
+              return;
+            }
             const nm = ($('ws-new-name')?.value || '').trim();
             const tid = sanitizeTeacherId($('ws-new-id')?.value);
-            const pwd = ($('ws-new-pass')?.value || '').trim();
             if (!nm) return toast('請填寫老師稱呼', 'warn');
             if (!tid) return toast('專屬代碼限 2～24 碼小寫英文、數字、底線或連字號（例：wang01）', 'warn');
-            if (pwd.length < 4) return toast('專屬管理密碼請至少設定 4 碼', 'warn');
 
             if (runtime.firebaseDb) {
               try {
-                const snap = await runtime.firebaseDb.ref(`teachers_index/${tid}`).once('value');
-                if (snap.exists()) {
+                const [idxSnap, metaSnap] = await Promise.all([
+                  runtime.firebaseDb.ref(`teachers_index/${tid}`).once('value'),
+                  runtime.firebaseDb.ref(`teachers/${tid}/meta`).once('value')
+                ]);
+                if (idxSnap.exists() || metaSnap.exists()) {
                   return toast(`❌ 代碼「${tid}」已被使用，請換一個代碼！`, 'error');
                 }
               } catch (err) {
@@ -10916,19 +11302,32 @@
               const dirSchool = runtime.schoolsDirectory && runtime.schoolsDirectory[newSid];
               newSname = (dirSchool && dirSchool.name) ? dirSchool.name : (newSid === 'default' ? '預設學校' : `${newSid} 學校`);
             }
+
+            const nowTs = Date.now();
+            const ownerMeta = { ownerUid: runtime.authUser.uid, updatedAt: nowTs };
+            if (runtime.firebaseDb) {
+              try {
+                // 先建立 meta.ownerUid，讓嚴格規則放行接下來的 state 與 teachers_index 寫入！
+                await runtime.firebaseDb.ref(`teachers/${tid}/meta`).set(ownerMeta);
+                await runtime.firebaseDb.ref(`teachers/${tid}/owner_private`).set({
+                  ownerEmail: runtime.authUser.email || '',
+                  updatedAt: nowTs
+                });
+              } catch (err) {
+                console.error('Create workspace meta error:', err);
+                handleFirebasePermissionErr(err);
+                return toast(`❌ 雲端建立空間失敗（${err?.code || err?.message}）`, 'error');
+              }
+            }
+
             const fresh = createInitialState(tid, nm, { blank: true, schoolId: newSid, schoolName: newSname });
-            fresh.teacherAccount = tid;
-            fresh.teacherPasscode = pwd;
-            safeSetStorage(getPassKey(tid), pwd);
-            safeSetStorage(getAccKey(tid), tid);
             if ($('ws-new-name')) $('ws-new-name').value = '';
             if ($('ws-new-id')) $('ws-new-id').value = '';
-            if ($('ws-new-pass')) $('ws-new-pass').value = '';
             if ($('ws-new-school')) $('ws-new-school').value = '';
             if ($('ws-new-school-name')) $('ws-new-school-name').value = '';
             if ($('modal-workspace')) $('modal-workspace').classList.add('hidden');
-            switchWorkspace(tid, { initialState: fresh, asTeacher: true, pushImmediately: true });
-            toast(`🎉 全新純淨空間「${nm}」已建立！（登入帳號預設同代碼：${tid}）`);
+            switchWorkspace(tid, { initialState: fresh, initialMeta: ownerMeta, asTeacher: true, pushImmediately: true });
+            toast(`🎉 全新純淨空間「${nm} (${tid})」已建立並安全綁定至 ${runtime.authUser.email}！`);
           });
           on('btn-ws-migrate-legacy', 'click', migrateLegacyDataToCurrentWorkspace);
           on('btn-login-open-superadmin', 'click', () => {
@@ -10937,43 +11336,23 @@
             setTimeout(() => {
               const card = $('ws-superadmin-card');
               if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              if (!runtime.isSuperAdminUnlocked && $('sa-pass-input')) $('sa-pass-input').focus();
             }, 120);
           });
-          on('btn-sa-unlock', 'click', () => {
-            const input = ($('sa-pass-input')?.value || '').trim();
-            const expected = String(runtime.superAdminPass || DEFAULT_SUPER_ADMIN_PASS).trim();
-            if (!input || input !== expected) {
-              return toast('❌ 系統最高權限密碼錯誤！', 'error');
-            }
-            runtime.isSuperAdminUnlocked = true;
-            if ($('sa-pass-input')) $('sa-pass-input').value = '';
-            renderSuperAdminPanel();
-            loadSuperAdminAllData();
-            playSound('chime');
-            toast('🛡️ 已解鎖「系統總管理員最高權限」！正在載入全部老師與班級清單');
-          });
-          on('sa-pass-input', 'keydown', (e) => {
-            if (e.key === 'Enter') $('btn-sa-unlock')?.click();
-          });
-          on('btn-sa-lock', 'click', () => {
-            runtime.isSuperAdminUnlocked = false;
-            runtime.saEditTargetTid = '';
-            renderSuperAdminPanel();
-            toast('🔒 已鎖定並退出系統總管理員控制台');
-          });
+          on('btn-sa-google-login', 'click', () => triggerGoogleLogin(true));
           on('btn-sa-refresh', 'click', () => {
             loadSuperAdminAllData().then(() => {
               renderWorkspaceModal();
               toast('🔄 已重新掃描全部老師與班級清單');
             });
           });
-          on('btn-sa-copy-fb-rules', 'click', () => {
+          const copyStrictRulesFn = () => {
             navigator.clipboard?.writeText(RECOMMENDED_FB_RULES);
-            toast('📋 已複製正確 Firebase 規則！請貼到 Firebase 控制台「Realtime Database → 規則」並按發佈');
-          });
+            toast('📋 已複製 v3.0 嚴格安全規則！請貼到 Firebase 控制台「Realtime Database → 規則」並按發佈');
+          };
+          on('btn-sa-copy-fb-rules', 'click', copyStrictRulesFn);
+          on('btn-sa-copy-strict-rules', 'click', copyStrictRulesFn);
           const handleSuperAdminClassButtons = (e) => {
-            if (!runtime.isSuperAdminUnlocked) return;
+            if (!runtime.isSuperAdmin) return;
             const enterClsBtn = e.target.closest('.sa-enter-cls-btn');
             if (enterClsBtn) {
               superAdminEnterClass(enterClsBtn.dataset.tid, enterClsBtn.dataset.cid);
@@ -10987,7 +11366,7 @@
             return false;
           };
           on('sa-teachers-list', 'click', (e) => {
-            if (!runtime.isSuperAdminUnlocked) return;
+            if (!runtime.isSuperAdmin) return;
             if (handleSuperAdminClassButtons(e)) return;
             const resetBtn = e.target.closest('.sa-reset-btn');
             if (resetBtn) { openSuperAdminEditTeacher(resetBtn.dataset.tid); return; }
@@ -11011,30 +11390,21 @@
             if ($('sa-edit-box')) $('sa-edit-box').classList.add('hidden');
           });
           on('btn-sa-edit-save', 'click', saveSuperAdminEditTeacher);
-          on('btn-sa-save-master-pass', 'click', () => {
-            if (!runtime.isSuperAdminUnlocked) return;
-            const np = ($('sa-new-master-pass')?.value || '').trim();
-            if (np.length < 6) return toast('為了安全，系統最高權限密碼請至少設定 6 個字元', 'warn');
-            runtime.superAdminPass = np;
-            safeSetStorage(SUPER_ADMIN_KEY, np);
-            if ($('sa-new-master-pass')) $('sa-new-master-pass').value = '';
-            if (runtime.firebaseDb) {
-              runtime.firebaseDb.ref('system_admin').update({
-                passcode: np,
-                updatedAt: Date.now()
-              }).then(() => {
-                playSound('chime');
-                toast('🛡️ 系統最高權限密碼已更新並同步至雲端！');
-              }).catch(err => {
-                console.error('Save system_admin pass error:', err);
-                toast(`❌ 雲端寫入失敗（${err?.code || err?.message || '請檢查 Firebase 規則'}）`, 'error');
-              });
-            } else {
-              playSound('pop');
-              toast('🛡️ 系統最高權限密碼已更新（目前為離線模式，僅存於本機）', 'warn');
+          on('btn-sa-send-reset-email', 'click', async () => {
+            if (!runtime.isSuperAdmin || !runtime.firebaseAuth) return;
+            const em = ($('sa-edit-email')?.value || '').trim();
+            if (!em || !em.includes('@')) return toast('請先在上方欄位輸入該老師的 Email 再寄送重設信', 'warn');
+            try {
+              await runtime.firebaseAuth.sendPasswordResetEmail(em);
+              toast(`📧 已寄送 Firebase 官方重設密碼信給 ${em}！`);
+            } catch (err) {
+              toast(`❌ 寄信失敗（${err?.code || err?.message}）`, 'error');
             }
           });
-
+          on('btn-sa-claim-owner', 'click', () => {
+            if (!runtime.isSuperAdmin || !runtime.saEditTargetTid) return;
+            claimWorkspaceOwnership(runtime.saEditTargetTid, ($('sa-edit-name')?.value || '').trim());
+          });
 
           // ==================== 多校獨立共用行事曆與作息鐘聲事件 ====================
           on('set-school-select', 'change', (e) => {
