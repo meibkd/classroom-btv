@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.0 Firebase 官方登入驗證安全版</title>
+  <title>班級經營互動大螢幕系統 v3.1 雙屏連動加減分＋自訂小幫手帳密版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -636,7 +636,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.0 Firebase 官方驗證安全版</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.1 雙屏連動＋自訂小幫手</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -672,6 +672,9 @@
       <button id="btn-open-broadcast" class="teacher-only relative flex items-center gap-1 bg-rose-500/85 hover:bg-rose-500 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-rose-200/50 text-white shadow-sm transition active:scale-95" title="從辦公室遠端推播即時公告或遙控教室電視畫面">
         <span>📢</span><span>推播／遙控</span>
         <span id="broadcast-live-dot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-rose-700 animate-ping ml-0.5"></span>
+      </button>
+      <button id="btn-top-follow-tv" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-white/20 text-emerald-100 transition active:scale-95" title="開啟後，您在平板／手機切換分頁時，教室大電視會自動同步切換畫面">
+        <span>📡</span><span id="top-follow-tv-label">連動電視：關</span>
       </button>
     </div>
 
@@ -1753,9 +1756,16 @@
               <button type="button" id="btn-set-open-auth" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs transition active:scale-95">🔐 管理登入帳號</button>
             </div>
             <div class="bg-sky-50/85 border-2 border-sky-200 rounded-2xl p-3.5 space-y-2">
-              <div class="text-sm font-black text-sky-950">🧑‍💻 本班「教室小幫手」共用帳號（官方加密）</div>
-              <div id="set-helper-auth-info" class="text-xs font-bold text-sky-900">請點下方按鈕設定或重設本班小幫手（至少 6 碼密碼）。</div>
-              <button type="button" id="btn-set-open-helper-auth" class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs transition active:scale-95">🔑 設定／重設本班小幫手密碼</button>
+              <div class="text-sm font-black text-sky-950">🧑‍💻 本班「教室小幫手」自訂帳號與密碼（官方加密）</div>
+              <div id="set-helper-auth-info" class="text-[11px] font-bold text-sky-900">請輸入自訂帳號（2～24碼英數）與密碼（至少 6 碼）。</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="set-helper-acc-inline" type="text" maxlength="24" placeholder="自訂帳號（例：702helper）" class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white font-mono font-bold text-xs" />
+                <input id="set-helper-pass-inline" type="text" maxlength="32" placeholder="自訂密碼（至少 6 碼）" class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white font-mono font-bold text-xs" />
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="btn-set-save-helper-inline" class="flex-1 px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs transition active:scale-95">💾 儲存並啟用本班小幫手</button>
+                <button type="button" id="btn-set-revoke-helper-inline" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-black text-xs transition active:scale-95">🚫 停用</button>
+              </div>
             </div>
           </div>
 
@@ -2057,7 +2067,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、小幫手權限與同步（v3.0）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.1）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2115,17 +2125,31 @@
             </div>
           </div>
 
-          <!-- 老師登入後可見：設定本班教室小幫手官方驗證帳密 -->
+          <!-- 老師登入後可見：自訂各班教室小幫手帳號與密碼（官方加密驗證） -->
           <div id="teacher-change-pass-row" class="hidden pt-3 border-t border-emerald-200 space-y-3">
-            <div class="bg-sky-50/90 border border-sky-200 rounded-xl p-3 space-y-2">
-              <div class="text-xs font-black text-sky-950">🧑‍💻 設定「<span id="modal-helper-cls-name">本班</span>」教室大電視小幫手共用帳密（官方加密驗證）</div>
-              <div class="text-[11px] font-bold text-slate-600">密碼請設至少 6 碼（例：123456）。儲存後將建立官方加密權限，小幫手僅能協助本班聯絡簿／作業區／任務／打卡，資料庫端鎖死分數與班級設定！</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <input id="helper-set-acc-input" type="text" placeholder="小幫手帳號（例：class）" class="px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
-                <input id="helper-set-pass-input" type="text" placeholder="新密碼（至少 6 碼，例：123456）" class="px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
+            <div class="bg-sky-50/90 border-2 border-sky-200 rounded-xl p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="text-xs font-black text-sky-950">🧑‍💻 自訂「<span id="modal-helper-cls-name">本班</span>」教室小幫手帳號與密碼</div>
+                <select id="helper-config-class-select" class="px-2 py-1 rounded-lg border border-sky-300 bg-white font-black text-[11px] text-sky-950 cursor-pointer"></select>
               </div>
-              <div id="helper-status-hint" class="text-[11px] font-bold text-sky-800"></div>
-              <button type="button" id="btn-save-helper-creds" class="w-full py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-black transition active:scale-95">💾 儲存並啟用本班小幫手帳密</button>
+              <div class="text-[11px] font-bold text-slate-600 leading-relaxed">
+                由老師自由設定每班專屬帳號（2～24碼英數，例：<code class="bg-white px-1 rounded">702helper</code>）與密碼（至少 6 碼）。儲存後以 Firebase 官方加密生效，小幫手僅能協助本班聯絡簿／作業區／任務／打卡，資料庫端鎖死分數與班級設定！
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div>
+                  <label class="text-[10px] font-black text-slate-500">自訂小幫手帳號</label>
+                  <input id="helper-set-acc-input" type="text" maxlength="24" placeholder="例：702helper 或 class" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="text-[10px] font-black text-slate-500">自訂小幫手密碼（至少 6 碼）</label>
+                  <input id="helper-set-pass-input" type="text" maxlength="32" placeholder="輸入新密碼（至少 6 碼）" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-mono text-xs font-bold" />
+                </div>
+              </div>
+              <div id="helper-status-hint" class="text-[11px] font-bold text-sky-900"></div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="btn-save-helper-creds" class="flex-1 py-1.5 px-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-black transition active:scale-95">💾 儲存並啟用此班小幫手</button>
+                <button type="button" id="btn-revoke-helper-creds" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-black transition active:scale-95" title="立即停用並作廢此班小幫手帳密">🚫 停用</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2142,12 +2166,12 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label class="text-[11px] font-black text-slate-600">班級共用帳號（預設 class）</label>
-              <input id="helper-acc-input" type="text" placeholder="輸入小幫手帳號" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-sky-300 bg-white font-mono font-black text-sm" />
+              <label class="text-[11px] font-black text-slate-600">老師自訂的小幫手帳號</label>
+              <input id="helper-acc-input" type="text" placeholder="輸入老師設定的帳號" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-sky-300 bg-white font-mono font-black text-sm" />
             </div>
             <div>
-              <label class="text-[11px] font-black text-slate-600">班級共用密碼（至少 6 碼）</label>
-              <input id="helper-pass-input" type="password" placeholder="輸入小幫手密碼" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-sky-300 bg-white font-mono font-black text-sm" />
+              <label class="text-[11px] font-black text-slate-600">老師自訂的小幫手密碼（至少 6 碼）</label>
+              <input id="helper-pass-input" type="password" placeholder="輸入老師設定的密碼" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-sky-300 bg-white font-mono font-black text-sm" />
             </div>
           </div>
           <div class="flex gap-2">
@@ -2746,6 +2770,15 @@
     </div>
   </div>
 
+  <!-- ==================== 教室大電視即時加減分浮動提示橫幅 ==================== -->
+  <div id="tv-score-toast" style="display:none;z-index:9970;" class="hidden fixed top-5 left-1/2 -translate-x-1/2 pointer-events-none px-6 py-3 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-300 text-slate-950 border-4 border-white shadow-2xl flex items-center gap-3 max-w-[92vw]">
+    <span id="tv-score-toast-icon" class="text-3xl md:text-4xl leading-none">🌟</span>
+    <div class="min-w-0">
+      <div id="tv-score-toast-title" class="text-lg md:text-2xl font-black leading-tight truncate">加分通知</div>
+      <div id="tv-score-toast-sub" class="text-xs md:text-sm font-black text-slate-800/85 truncate"></div>
+    </div>
+  </div>
+
   <!-- ==================== 提示 Toast ==================== -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2 items-center"></div>
 <!-- ===== 第 2 段結束 ===== -->
@@ -2757,7 +2790,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.0';
+        const APP_VERSION = 'v3.1';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3576,6 +3609,9 @@
           liveHelperRef: null,
           liveHelpers: {},
           helperClassId: '',
+          lockedUrlClassParam: '',
+          initialAuthDialogChecked: false,
+          tvScoreToastTimer: null,
           firebaseDb: null,
           firebaseRef: null,
           liveTasksRef: null,
@@ -4018,14 +4054,16 @@
           const helperReady = !!(cls && cls.helperAuthEmail);
           if ($('set-helper-auth-info')) {
             $('set-helper-auth-info').textContent = helperReady
-              ? `✅ 已啟用官方加密小幫手（帳號：${cls.helperAccount || 'class'}），點下方可隨時更換密碼。`
-              : `⚠️ 本班尚未啟用官方加密小幫手，請點下方設定 6 碼以上密碼。`;
+              ? `✅ 已啟用・目前自訂帳號：${cls.helperAccount || 'class'}（重新儲存將立即作廢舊密碼）`
+              : `⚠️ 本班尚未啟用小幫手；輸入自訂帳號與 6 碼以上密碼並按儲存即可啟用。`;
           }
-          if ($('helper-status-hint')) {
-            $('helper-status-hint').textContent = helperReady
-              ? `✅ 目前已啟用小幫手帳號「${cls.helperAccount || 'class'}」；輸入新密碼並儲存會立即吊銷舊密碼。`
-              : `尚未啟用本班小幫手；請輸入帳號與 6 碼以上密碼並按儲存即可啟用。`;
+          if ($('set-helper-acc-inline') && document.activeElement !== $('set-helper-acc-inline')) {
+            $('set-helper-acc-inline').value = cls.helperAccount || '';
           }
+          if ($('btn-set-revoke-helper-inline')) {
+            $('btn-set-revoke-helper-inline').classList.toggle('hidden', !helperReady);
+          }
+          syncHelperConfigCardFields();
           if ($('sa-verified-pill')) $('sa-verified-pill').classList.toggle('hidden', !isSA);
         }
 
@@ -4106,13 +4144,32 @@
               const remoteTs = Number(remote.updatedAt || 0);
               const localTs = Number(state.updatedAt || 0);
               if (remoteTs > localTs) {
+                const prevCls = (!isFirst && hasAnyClass()) ? getCls() : null;
+                const prevClsId = prevCls ? prevCls.id : '';
+                const prevStuScores = prevCls ? new Map(prevCls.students.map(s => [s.no, Number(s.score || 0)])) : null;
+                const prevGrpScores = (prevCls && prevCls.groupRace && Array.isArray(prevCls.groupRace.groups))
+                  ? new Map(prevCls.groupRace.groups.map(g => [g.id, { name: g.name, score: Number(g.score || 0) }]))
+                  : null;
+                const prevClassScore = prevCls ? Number(prevCls.classScore || 0) : null;
+
                 runtime.isReceivingRemote = true;
                 const keepLocalTab = !runtime.isTeacher ? state.ui.activeTab : null;
+                const prevSelectedClsId = !runtime.isTeacher ? state.currentClassId : '';
                 state = normalizeState(remote);
                 state.workspaceId = tid;
                 if (keepLocalTab && ['clock', 'tasks', 'hwzone', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups', 'checkin', 'pomodoro'].includes(keepLocalTab)) {
                   state.ui.activeTab = keepLocalTab;
                 }
+                // 鎖定教室電視 / 小幫手 / 指定網址班級，避免老師在平板切班時讓別班電視跳走
+                if (runtime.isHelper && runtime.helperClassId && state.classes.some(c => c.id === runtime.helperClassId)) {
+                  state.currentClassId = runtime.helperClassId;
+                } else if (runtime.lockedUrlClassParam && state.classes.some(c => c.id === runtime.lockedUrlClassParam || c.name === runtime.lockedUrlClassParam)) {
+                  const pinned = state.classes.find(c => c.id === runtime.lockedUrlClassParam || c.name === runtime.lockedUrlClassParam);
+                  state.currentClassId = pinned.id;
+                } else if (!runtime.isTeacher && prevSelectedClsId && state.classes.some(c => c.id === prevSelectedClsId)) {
+                  state.currentClassId = prevSelectedClsId;
+                }
+
                 if (state.schoolId && state.schoolId !== runtime.attachedSchoolId) {
                   attachSchoolSharedListeners(state.schoolId);
                 }
@@ -4120,8 +4177,17 @@
                 syncPasscodesFromState();
                 safeSetStorage(getStorageKey(), JSON.stringify(state));
                 renderAll();
+                renderAuthUI();
+                // 若登入視窗正好開著（例如剛開小幫手書籤），自動刷新班級下拉選單
+                if ($('modal-tablet-sync') && !$('modal-tablet-sync').classList.contains('hidden')) {
+                  refreshLoginModalSelects();
+                }
                 runtime.isReceivingRemote = false;
-                if (isFirst) toast(`☁️ 已同步「${state.workspaceName}」最新雲端資料`);
+                if (isFirst) {
+                  toast(`☁️ 已同步「${state.workspaceName}」最新雲端資料`);
+                } else if (!runtime.isTeacher && prevCls && getCls().id === prevClsId) {
+                  notifyTvLiveScoreDelta(getCls(), prevStuScores, prevGrpScores, prevClassScore);
+                }
               } else if (isFirst && localTs > remoteTs && runtime.isTeacher) {
                 saveState(true);
                 registerTeacherDirectoryEntry(tid, state.workspaceName);
@@ -4348,6 +4414,24 @@
                   if (runtime.isSuperAdmin && $('modal-workspace') && !$('modal-workspace').classList.contains('hidden')) {
                     loadSuperAdminAllData();
                   }
+                  if (!runtime.initialAuthDialogChecked) {
+                    runtime.initialAuthDialogChecked = true;
+                    if (runtime.isTvMode) {
+                      toast(`📺 已進入「${getCls().name}」教室電視純顯示模式（支援平板加減分與遠端推播）`);
+                    } else if (runtime.isHelper) {
+                      toast(`🧑‍💻 已恢復「${getCls().name} 教室小幫手」官方驗證連線`);
+                    } else if (runtime.preferHelperLogin && !runtime.isTeacher) {
+                      setTimeout(() => {
+                        openTabletModal('helper');
+                        toast('🧑‍💻 請輸入老師設定的自訂小幫手帳號與密碼登入', 'warn');
+                      }, 250);
+                    } else if (!runtime.isTeacher && !runtime.studentAuthenticated) {
+                      setTimeout(() => {
+                        openTabletModal();
+                        toast('🔑 請選擇登入身分（老師 / 教室小幫手 / 學生座號）', 'warn');
+                      }, 250);
+                    }
+                  }
                 });
               } else {
                 attachSchoolSharedListeners();
@@ -4441,6 +4525,161 @@
           }
         }
 
+        function showTvScoreToast(icon, title, sub = '', isPositive = true) {
+          const el = $('tv-score-toast');
+          if (!el) return;
+          if (runtime.tvScoreToastTimer) clearTimeout(runtime.tvScoreToastTimer);
+          el.className = `fixed top-5 left-1/2 -translate-x-1/2 pointer-events-none px-6 py-3 rounded-3xl border-4 border-white shadow-2xl flex items-center gap-3 max-w-[92vw] bc-banner-in ${
+            isPositive
+              ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-300 text-slate-950'
+              : 'bg-gradient-to-r from-rose-600 to-amber-500 text-white'
+          }`;
+          if ($('tv-score-toast-icon')) $('tv-score-toast-icon').textContent = icon || '🌟';
+          if ($('tv-score-toast-title')) $('tv-score-toast-title').textContent = title || '';
+          if ($('tv-score-toast-sub')) $('tv-score-toast-sub').textContent = sub || '';
+          el.classList.remove('hidden');
+          el.style.display = 'flex';
+          runtime.tvScoreToastTimer = setTimeout(() => {
+            el.classList.add('hidden');
+            el.style.display = 'none';
+          }, 3600);
+        }
+
+        function notifyTvLiveScoreDelta(curCls, prevStuScores, prevGrpScores, prevClassScore) {
+          if (!curCls) return;
+          // 1. 優先偵測小組競賽變動
+          if (prevGrpScores && curCls.groupRace && Array.isArray(curCls.groupRace.groups)) {
+            const grpChanges = [];
+            curCls.groupRace.groups.forEach(g => {
+              const old = prevGrpScores.get(g.id);
+              if (old && Number(g.score || 0) !== old.score) {
+                grpChanges.push({ name: g.name, delta: Number(g.score || 0) - old.score, now: Number(g.score || 0) });
+              }
+            });
+            if (grpChanges.length === 1) {
+              const c = grpChanges[0];
+              const sign = c.delta > 0 ? `+${c.delta}` : `${c.delta}`;
+              if (c.delta > 0) playSound('chime');
+              showTvScoreToast('🏆', `${c.name} ${sign} 格！（目前第 ${c.now} 格）`, '組員個人分數已同步更新', c.delta > 0);
+              return;
+            }
+          }
+          // 2. 偵測個人分數變動
+          if (prevStuScores) {
+            const stuChanges = [];
+            curCls.students.forEach(s => {
+              const old = prevStuScores.get(s.no);
+              if (old !== undefined && Number(s.score || 0) !== old) {
+                stuChanges.push({ no: s.no, name: s.name, delta: Number(s.score || 0) - old, now: Number(s.score || 0) });
+              }
+            });
+            if (stuChanges.length === 1) {
+              const c = stuChanges[0];
+              const sign = c.delta > 0 ? `+${c.delta}` : `${c.delta}`;
+              if (c.delta > 0) playSound('pop');
+              showTvScoreToast(c.delta > 0 ? '🌟' : '📝', `${c.no}號 ${c.name} ${sign} 分！`, `目前個人總分：${c.now} 分`, c.delta > 0);
+              return;
+            } else if (stuChanges.length > 1) {
+              const allPos = stuChanges.every(c => c.delta > 0);
+              const firstDelta = stuChanges[0].delta;
+              const sign = firstDelta > 0 ? `+${firstDelta}` : `${firstDelta}`;
+              if (allPos) playSound('chime');
+              const previewNames = stuChanges.slice(0, 4).map(c => `${c.no}號`).join('、') + (stuChanges.length > 4 ? ` 等 ${stuChanges.length} 人` : '');
+              showTvScoreToast(allPos ? '🎉' : '📋', `${stuChanges.length} 位同學分數更新（${sign} 分）`, previewNames, allPos);
+              return;
+            }
+          }
+          // 3. 偵測班級分數變動
+          if (prevClassScore !== null && Number(curCls.classScore || 0) !== prevClassScore) {
+            const d = Number(curCls.classScore || 0) - prevClassScore;
+            const sign = d > 0 ? `+${d}` : `${d}`;
+            if (d > 0) playSound('chime');
+            showTvScoreToast('🏆', `班級榮譽分數 ${sign} 分！`, `目前班級總分：${curCls.classScore} 分`, d > 0);
+          }
+        }
+
+        function syncFollowTvUI() {
+          const on = !!runtime.autoFollowTv;
+          const btn = $('btn-top-follow-tv');
+          const lbl = $('top-follow-tv-label');
+          if (btn) {
+            btn.className = on
+              ? 'teacher-only flex items-center gap-1 bg-amber-400 hover:bg-amber-300 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-amber-200 text-slate-950 shadow-sm transition active:scale-95'
+              : 'teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-white/20 text-emerald-100 transition active:scale-95';
+          }
+          if (lbl) lbl.textContent = on ? '連動電視：開' : '連動電視：關';
+          if ($('bc-auto-follow-tv')) $('bc-auto-follow-tv').checked = on;
+        }
+
+        function refreshLoginModalSelects() {
+          const cls = getCls();
+          const sel = $('tablet-student-seat');
+          if (sel) {
+            sel.innerHTML = cls.students.map(s => `<option value="${s.no}">${getStudentAnimal(s).emoji} ${s.no}號 ${escapeHTML(s.name)}</option>`).join('');
+            if (runtime.studentSeatNo && cls.students.some(s => s.no === runtime.studentSeatNo)) sel.value = runtime.studentSeatNo;
+          }
+          const hSel = $('helper-class-select');
+          if (hSel) {
+            const prevVal = hSel.value;
+            hSel.innerHTML = state.classes.map(c => `<option value="${c.id}">🏫 ${escapeHTML(c.name)}</option>`).join('');
+            if (prevVal && state.classes.some(c => c.id === prevVal)) hSel.value = prevVal;
+            else if (cls.id && state.classes.some(c => c.id === cls.id)) hSel.value = cls.id;
+          }
+          const cfgSel = $('helper-config-class-select');
+          if (cfgSel) {
+            const prevVal = cfgSel.value;
+            cfgSel.innerHTML = state.classes.map(c => {
+              const tag = c.helperAuthEmail ? `✅ ${c.helperAccount || 'class'}` : '未啟用';
+              return `<option value="${c.id}">🏫 ${escapeHTML(c.name)}（${escapeHTML(tag)}）</option>`;
+            }).join('');
+            if (prevVal && state.classes.some(c => c.id === prevVal)) cfgSel.value = prevVal;
+            else if (cls.id && state.classes.some(c => c.id === cls.id)) cfgSel.value = cls.id;
+            syncHelperConfigCardFields();
+          }
+        }
+
+        function getHelperConfigTargetClass() {
+          const cid = $('helper-config-class-select')?.value || state.currentClassId;
+          return state.classes.find(c => c.id === cid) || getCls();
+        }
+
+        function syncHelperConfigCardFields() {
+          const cls = getHelperConfigTargetClass();
+          if (!cls || cls.id === '__empty__') return;
+          if ($('modal-helper-cls-name')) $('modal-helper-cls-name').textContent = cls.name;
+          if ($('helper-set-acc-input') && document.activeElement !== $('helper-set-acc-input')) {
+            $('helper-set-acc-input').value = cls.helperAccount || '';
+          }
+          const helperReady = !!(cls.helperAuthEmail);
+          if ($('helper-status-hint')) {
+            $('helper-status-hint').innerHTML = helperReady
+              ? `✅ 已啟用官方加密小幫手・目前帳號：<code class="bg-white px-1.5 py-0.5 rounded border border-sky-200 font-mono text-sky-950">${escapeHTML(cls.helperAccount || 'class')}</code>（重設新密碼將立即作廢舊密碼）`
+              : `⚠️ 「${escapeHTML(cls.name)}」尚未啟用小幫手；請輸入自訂帳號與 6 碼以上密碼並按儲存即可啟用。`;
+          }
+          if ($('btn-revoke-helper-creds')) {
+            $('btn-revoke-helper-creds').classList.toggle('hidden', !helperReady);
+          }
+        }
+
+        async function revokeClassHelperAuth(cls) {
+          if (!runtime.isTeacher || !cls || cls.id === '__empty__') return;
+          if (!cls.helperAuthEmail && !cls.helperAuthUid) return toast('此班目前尚未啟用小幫手', 'warn');
+          if (!confirm(`確定要停用「${cls.name}」的教室小幫手帳號（${cls.helperAccount || 'class'}）嗎？\n停用後，已登入的小幫手將立即失去編輯權限。`)) return;
+          if (runtime.firebaseDb && cls.helperAuthUid) {
+            await runtime.firebaseDb.ref(`teachers/${runtime.teacherId}/meta/helpers/${cls.helperAuthUid}`).remove().catch(err => {
+              handleFirebasePermissionErr(err);
+            });
+          }
+          cls.helperAuthEmail = '';
+          cls.helperAuthUid = '';
+          cls.helperPasscode = '';
+          saveState(true);
+          renderAuthUI();
+          refreshLoginModalSelects();
+          playSound('pop');
+          toast(`🚫 已停用「${cls.name}」的教室小幫手權限！`);
+        }
+
         async function provisionClassHelperAuth(cls, newAcc, newPwd) {
           if (!runtime.isTeacher || !runtime.firebaseDb) return toast('請先以老師官方帳號連線登入', 'warn');
           const cleanAcc = String(newAcc || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
@@ -4474,8 +4713,11 @@
             cls.helperAuthUid = newHelperUid;
             saveState(true);
             renderAuthUI();
+            refreshLoginModalSelects();
+            if ($('helper-set-pass-input')) $('helper-set-pass-input').value = '';
+            if ($('set-helper-pass-inline')) $('set-helper-pass-inline').value = '';
             playSound('chime');
-            toast(`🧑‍💻 「${cls.name}」官方加密小幫手已啟用（帳號：${cleanAcc}／舊密碼已失效）！`);
+            toast(`🧑‍💻 「${cls.name}」小幫手已啟用！自訂帳號：${cleanAcc}（舊密碼已作廢）`);
           } catch (err) {
             console.error('Provision helper auth error:', err);
             toast(`❌ 建立小幫手官方驗證失敗（${err?.code || err?.message}）`, 'error');
@@ -5706,6 +5948,7 @@
         function applyURLParams() {
           const sp = new URLSearchParams(location.search);
           const cParam = sp.get('class');
+          runtime.lockedUrlClassParam = cParam || '';
           if (cParam && state.classes.some(c => c.id === cParam || c.name === cParam)) {
             const found = state.classes.find(c => c.id === cParam || c.name === cParam);
             state.currentClassId = found.id;
@@ -9120,26 +9363,12 @@
 
         function openTabletModal(forceRole) {
           ensureStudentPinUI();
-          const cls = getCls();
-          const sel = $('tablet-student-seat');
-          if (sel) {
-            sel.innerHTML = cls.students.map(s => `<option value="${s.no}">${getStudentAnimal(s).emoji} ${s.no}號 ${escapeHTML(s.name)}</option>`).join('');
-            if (runtime.studentSeatNo) sel.value = runtime.studentSeatNo;
-          }
-          const hSel = $('helper-class-select');
-          if (hSel) {
-            hSel.innerHTML = state.classes.map(c => `<option value="${c.id}">🏫 ${escapeHTML(c.name)}</option>`).join('');
-            hSel.value = cls.id;
-          }
+          refreshLoginModalSelects();
           if ($('student-pin-input')) $('student-pin-input').value = '';
           if ($('teacher-email-pass-input')) $('teacher-email-pass-input').value = '';
           if ($('helper-pass-input')) $('helper-pass-input').value = '';
-          if ($('helper-set-acc-input')) $('helper-set-acc-input').value = cls.helperAccount || 'class';
           if ($('helper-set-pass-input')) $('helper-set-pass-input').value = '';
           renderAuthUI();
-          if ($('modal-helper-cls-name')) $('modal-helper-cls-name').textContent = cls.name;
-          if ($('helper-set-acc-input')) $('helper-set-acc-input').value = cls.helperAccount || 'class';
-          if ($('helper-set-pass-input')) $('helper-set-pass-input').value = cls.helperPasscode || '1234';
           if ($('btn-logout-helper')) $('btn-logout-helper').classList.toggle('hidden', !runtime.isHelper);
 
           const targetRole = forceRole || (runtime.isTeacher ? 'teacher' : (runtime.isHelper || runtime.preferHelperLogin ? 'helper' : 'student'));
@@ -9396,12 +9625,23 @@
             toast('🚪 已登出教室小幫手模式');
           });
 
+          on('helper-config-class-select', 'change', () => {
+            if ($('helper-set-pass-input')) $('helper-set-pass-input').value = '';
+            syncHelperConfigCardFields();
+          });
+          on('helper-pass-input', 'keydown', (e) => {
+            if (e.key === 'Enter') $('btn-confirm-helper-login')?.click();
+          });
           on('btn-save-helper-creds', 'click', () => {
             if (!runtime.isTeacher || !requireClassOrWarn()) return;
-            const cls = getCls();
+            const cls = getHelperConfigTargetClass();
             const newAcc = ($('helper-set-acc-input')?.value || '').trim();
             const newPwd = ($('helper-set-pass-input')?.value || '').trim();
             provisionClassHelperAuth(cls, newAcc, newPwd);
+          });
+          on('btn-revoke-helper-creds', 'click', () => {
+            if (!runtime.isTeacher || !requireClassOrWarn()) return;
+            revokeClassHelperAuth(getHelperConfigTargetClass());
           });
 
           on('btn-copy-helper-url', 'click', () => {
@@ -9507,9 +9747,28 @@
             if ($('modal-settings')) $('modal-settings').classList.add('hidden');
             openTabletModal('teacher');
           });
-          on('btn-set-open-helper-auth', 'click', () => {
-            if ($('modal-settings')) $('modal-settings').classList.add('hidden');
-            openTabletModal('teacher');
+          on('btn-set-save-helper-inline', 'click', () => {
+            if (!runtime.isTeacher || !requireClassOrWarn()) return;
+            const cls = getCls();
+            const newAcc = ($('set-helper-acc-inline')?.value || '').trim();
+            const newPwd = ($('set-helper-pass-inline')?.value || '').trim();
+            provisionClassHelperAuth(cls, newAcc, newPwd);
+          });
+          on('btn-set-revoke-helper-inline', 'click', () => {
+            if (!runtime.isTeacher || !requireClassOrWarn()) return;
+            revokeClassHelperAuth(getCls());
+          });
+          on('btn-top-follow-tv', 'click', () => {
+            if (!runtime.isTeacher) return;
+            runtime.autoFollowTv = !runtime.autoFollowTv;
+            syncFollowTvUI();
+            playSound('pop');
+            if (runtime.autoFollowTv) {
+              sendRemoteTvControl({ tab: state.ui.activeTab || 'clock', cbSubTab: state.ui.cbSubTab || 'book', cbProject: false });
+              toast('📡 已開啟「連動電視」：您在平板／手機切換分頁時，教室大電視會同步切換！');
+            } else {
+              toast('📡 已關閉「連動電視」：教室大電視將維持原畫面，您可在平板私下加減分！');
+            }
           });
 
           on('tablet-student-seat', 'change', () => {
@@ -11092,22 +11351,7 @@
             cls.seatRows = Math.max(2, Math.min(8, parseInt($('set-seat-rows')?.value, 10) || 4));
             cls.seatCols = Math.max(2, Math.min(9, parseInt($('set-seat-cols')?.value, 10) || 6));
 
-            const tAccVal = ($('set-teacher-account')?.value || '').trim();
-            const tPwdVal = ($('set-teacher-passcode')?.value || '').trim();
-            if (tAccVal.length >= 2) {
-              state.teacherAccount = tAccVal;
-              runtime.teacherAccount = tAccVal;
-              safeSetStorage(getAccKey(), tAccVal);
-            }
-            if (tPwdVal.length >= 4) {
-              state.teacherPasscode = tPwdVal;
-              runtime.teacherPasscode = tPwdVal;
-              safeSetStorage(getPassKey(), tPwdVal);
-            }
-            const hAccVal = ($('set-helper-account')?.value || '').trim();
-            const hPwdVal = ($('set-helper-passcode')?.value || '').trim();
-            if (hAccVal.length >= 2) cls.helperAccount = hAccVal;
-            if (hPwdVal.length >= 4) cls.helperPasscode = hPwdVal;
+            // v3.1 老師與小幫手帳密由 Firebase Auth 獨立安全管理
 
             const pinInputsMap = new Map();
             document.querySelectorAll('.stu-pin-input').forEach(inp => {
@@ -11594,6 +11838,7 @@
           // 遠端遙控教室電視按鈕
           on('bc-auto-follow-tv', 'change', (e) => {
             runtime.autoFollowTv = !!e.target.checked;
+            syncFollowTvUI();
             toast(runtime.autoFollowTv ? '📡 已開啟：切換分頁時自動同步遙控教室電視' : '已關閉自動遙控（改為手動點擊按鈕遙控）');
           });
           document.querySelectorAll('.tv-remote-btn').forEach(btn => {
@@ -12043,23 +12288,11 @@
         try { switchTab(state.ui.activeTab || 'clock', true); } catch (e) { console.error(e); }
         try { tickClock(); } catch (e) { console.error(e); }
         setInterval(() => { try { tickClock(); } catch (e) { console.error(e); } }, 1000);
+        syncFollowTvUI();
         if (runtime.firebaseDbUrl) {
           connectFirebase(runtime.firebaseDbUrl);
-        }
-        if (runtime.isTvMode) {
-          toast(`📺 已進入「${getCls().name}」教室電視純顯示模式（支援辦公室遠端推播與遙控）`);
-        } else if (runtime.isHelper) {
-          toast(`🧑‍💻 已登入「${getCls().name} 教室小幫手」模式（支援接收老師遠端推播）`);
-        } else if (runtime.preferHelperLogin) {
-          setTimeout(() => {
-            openTabletModal('helper');
-            toast('🧑‍💻 請輸入本班教室小幫手共用帳號與密碼登入', 'warn');
-          }, 300);
-        } else if (!runtime.isTeacher && !runtime.studentAuthenticated) {
-          setTimeout(() => {
-            openTabletModal();
-            toast('🔑 請選擇登入身分（老師 / 教室小幫手 / 學生座號）', 'warn');
-          }, 300);
+        } else if (!runtime.isTvMode && !runtime.isTeacher && !runtime.studentAuthenticated) {
+          setTimeout(() => openTabletModal(runtime.preferHelperLogin ? 'helper' : undefined), 300);
         }
       })();
     </script>
