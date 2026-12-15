@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v2.6 系統總管理員最高權限版</title>
+  <title>班級經營互動大螢幕系統 v2.7 總管理員全班總覽＋徹底刪除版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -636,7 +636,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.6 總管理員最高權限版</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v2.7 總管理員全班總覽＋徹底刪除</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -2075,7 +2075,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 身分登入、小幫手權限與同步（v2.6）</h3>
+        <h3 class="text-lg font-black">🔐 身分登入、小幫手權限與同步（v2.7）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2394,15 +2394,35 @@
             </div>
           </div>
 
-          <!-- 解鎖後：管理全部老師帳號與修改總管理員密碼 -->
+          <!-- 解鎖後：管理全部老師帳號、查看所有班級與修改總管理員密碼 -->
           <div id="sa-panel" class="hidden space-y-3 pt-2 border-t border-purple-200">
-            <!-- 全部老師空間清單 -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-black text-purple-950">👥 全部老師帳號清單（雲端＋本機）</span>
-                <button type="button" id="btn-sa-refresh" class="px-2.5 py-1 rounded-lg bg-white border border-purple-300 hover:bg-purple-100 text-purple-900 font-black text-[11px]">🔄 重新整理</button>
+            <!-- Firebase PERMISSION_DENIED 權限診斷警告框 -->
+            <div id="sa-perm-warning" class="hidden bg-rose-50 border-2 border-rose-400 rounded-2xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-black text-rose-800">⚠️ 偵測到 Firebase 雲端權限被拒（PERMISSION_DENIED）！</div>
+                <button type="button" id="btn-sa-copy-fb-rules" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[11px] shadow-2xs transition active:scale-95">📋 一鍵複製正確 Firebase 規則</button>
               </div>
-              <div id="sa-teachers-list" class="space-y-2 max-h-56 overflow-y-auto custom-scroll pr-1"></div>
+              <div class="text-[11px] font-bold text-rose-900/90 leading-relaxed">
+                您的 Firebase 資料庫規則已到期或未開放 v2 路徑，導致跨裝置推播失敗與老師資料顯示「僅本機」。請點右側按鈕複製規則 → 前往 Firebase 控制台「Realtime Database → 規則」貼上並按「發佈」即可恢復全雲端同步！
+              </div>
+            </div>
+
+            <!-- 區塊 A：全部老師帳號與名下班級清單 -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-purple-950">👥 全部老師帳號與名下班級（刪除帳號將一併徹底清除所有班級資料）</span>
+                <button type="button" id="btn-sa-refresh" class="px-2.5 py-1 rounded-lg bg-white border border-purple-300 hover:bg-purple-100 text-purple-900 font-black text-[11px]">🔄 重新掃描雲端＋本機</button>
+              </div>
+              <div id="sa-teachers-list" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+
+            <!-- 區塊 B：全系統所有班級總覽（跨所有老師） -->
+            <div class="bg-white/95 border border-purple-200 rounded-2xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-[#234736]">🏫 全系統所有班級總覽（跨全部老師空間）</span>
+                <span id="sa-all-classes-summary" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-black text-[11px]">共 0 個班級</span>
+              </div>
+              <div id="sa-all-classes-list" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
             </div>
 
             <!-- 內嵌協助修改指定老師帳密表單 -->
@@ -2746,12 +2766,18 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v2.6';
+        const APP_VERSION = 'v2.7';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
         const SUPER_ADMIN_KEY = 'smart_classroom_super_admin_pass_v2';
         const DEFAULT_SUPER_ADMIN_PASS = 'admin9999';
+        const RECOMMENDED_FB_RULES = JSON.stringify({
+          rules: {
+            ".read": true,
+            ".write": true
+          }
+        }, null, 2);
         const DEFAULT_FB_URL = 'https://class-board-mei-default-rtdb.asia-southeast1.firebasedatabase.app';
 
         function sanitizeTeacherId(raw) {
@@ -3562,7 +3588,9 @@
           superAdminRef: null,
           superAdminPass: safeGetStorage(SUPER_ADMIN_KEY, DEFAULT_SUPER_ADMIN_PASS) || DEFAULT_SUPER_ADMIN_PASS,
           isSuperAdminUnlocked: false,
-          saEditTargetTid: '', 
+          saEditTargetTid: '',
+          saAllTeachersData: {},
+          fbPermissionError: false,
           attachedSchoolId: '',
           liveTasks: {},
           liveProfiles: {},
@@ -3794,12 +3822,29 @@
           safeSetStorage(getStorageKey(), JSON.stringify(state));
         }
 
-        function registerTeacherDirectoryEntry(tid, name) {
+        function handleFirebasePermissionErr(err) {
+          const code = String(err?.code || err?.message || '').toUpperCase();
+          if (code.includes('PERMISSION_DENIED') || code.includes('PERMISSION')) {
+            runtime.fbPermissionError = true;
+            if ($('sa-perm-warning')) $('sa-perm-warning').classList.remove('hidden');
+            return true;
+          }
+          return false;
+        }
+
+        function registerTeacherDirectoryEntry(tid, name, classesList) {
           if (!runtime.firebaseDb || !tid) return;
-          runtime.firebaseDb.ref(`teachers_index/${tid}`).update({
+          const clsSummary = Array.isArray(classesList)
+            ? classesList.map(c => ({ id: c.id, name: c.name, count: (c.students || []).length }))
+            : (tid === runtime.teacherId ? (state.classes || []).map(c => ({ id: c.id, name: c.name, count: (c.students || []).length })) : null);
+          const payload = {
             name: name || tid,
             updatedAt: Date.now()
-          }).catch(() => {});
+          };
+          if (clsSummary !== null) payload.classes = clsSummary;
+          runtime.firebaseDb.ref(`teachers_index/${tid}`).update(payload).catch(err => {
+            handleFirebasePermissionErr(err);
+          });
         }
 
         function detachWorkspaceListeners() {
@@ -3879,6 +3924,7 @@
             }
           }, (listenErr) => {
             console.error('Firebase listener error:', listenErr);
+            handleFirebasePermissionErr(listenErr);
             updateFirebaseStatusUI(false);
           });
 
@@ -4197,8 +4243,14 @@
             if (syncChannel) syncChannel.postMessage({ type: 'state-updated', updatedAt: state.updatedAt });
             if (runtime.firebaseRef) {
               const payload = buildLeanStateForCloud();
-              runtime.firebaseRef.set(payload).catch(err => console.error('Firebase set error:', err));
-              registerTeacherDirectoryEntry(runtime.teacherId, state.workspaceName);
+              runtime.firebaseRef.set(payload).then(() => {
+                runtime.fbPermissionError = false;
+                if ($('sa-perm-warning')) $('sa-perm-warning').classList.add('hidden');
+              }).catch(err => {
+                console.error('Firebase set error:', err);
+                handleFirebasePermissionErr(err);
+              });
+              registerTeacherDirectoryEntry(runtime.teacherId, state.workspaceName, state.classes);
             }
           }
         }
@@ -4382,20 +4434,54 @@
           }
         }
 
+        function extractClassSummariesFromRaw(rawObj) {
+          if (!rawObj || typeof rawObj !== 'object') return [];
+          const arr = toArray(rawObj.classes);
+          return arr.map((c, idx) => ({
+            id: String(c.id || ('c_' + idx)),
+            name: String(c.name || '未命名班級'),
+            studentCount: toArray(c.students).length,
+            classScore: Number(c.classScore || 0)
+          }));
+        }
+
         function collectAllKnownWorkspaces() {
           const map = new Map();
           // 1. Firebase 雲端目錄
           Object.entries(runtime.teachersDirectory || {}).forEach(([tid, meta]) => {
             const clean = sanitizeTeacherId(tid);
             if (!clean) return;
+            const idxClasses = (meta && meta.classes)
+              ? toArray(meta.classes).map(c => ({ id: String(c.id || ''), name: String(c.name || '班級'), studentCount: Number(c.count || 0), classScore: 0 }))
+              : [];
             map.set(clean, {
               tid: clean,
               name: (meta && meta.name) ? String(meta.name) : clean,
               inCloud: true,
-              inLocal: false
+              inLocal: false,
+              classes: idxClasses
             });
           });
-          // 2. 本機瀏覽器暫存中的所有老師空間
+          // 2. Super Admin 雲端深層掃描快取
+          Object.entries(runtime.saAllTeachersData || {}).forEach(([tid, rec]) => {
+            const clean = sanitizeTeacherId(tid);
+            if (!clean || !rec) return;
+            if (map.has(clean)) {
+              const ex = map.get(clean);
+              if (rec.inCloud) ex.inCloud = true;
+              if (rec.name) ex.name = rec.name;
+              if (Array.isArray(rec.classes)) ex.classes = rec.classes;
+            } else {
+              map.set(clean, {
+                tid: clean,
+                name: rec.name || clean,
+                inCloud: !!rec.inCloud,
+                inLocal: !!rec.inLocal,
+                classes: Array.isArray(rec.classes) ? rec.classes : []
+              });
+            }
+          });
+          // 3. 本機瀏覽器暫存中的所有老師空間
           try {
             const prefix = 'smart_classroom_v2_state_';
             for (let i = 0; i < localStorage.length; i++) {
@@ -4404,29 +4490,91 @@
               const clean = sanitizeTeacherId(k.slice(prefix.length));
               if (!clean) continue;
               let localName = clean;
+              let localClasses = [];
               try {
                 const parsed = JSON.parse(localStorage.getItem(k));
                 if (parsed && parsed.workspaceName) localName = String(parsed.workspaceName);
+                localClasses = extractClassSummariesFromRaw(parsed);
               } catch (_) {}
               if (map.has(clean)) {
-                map.get(clean).inLocal = true;
+                const ex = map.get(clean);
+                ex.inLocal = true;
+                if (!ex.classes.length && localClasses.length) ex.classes = localClasses;
               } else {
-                map.set(clean, { tid: clean, name: localName, inCloud: false, inLocal: true });
+                map.set(clean, { tid: clean, name: localName, inCloud: false, inLocal: true, classes: localClasses });
               }
             }
           } catch (_) {}
-          // 3. 確保目前空間一定在清單內
+          // 4. 確保目前使用中的空間資料為最新
+          const curClasses = (state.classes || []).map(c => ({
+            id: c.id,
+            name: c.name,
+            studentCount: (c.students || []).length,
+            classScore: Number(c.classScore || 0)
+          }));
           if (!map.has(runtime.teacherId)) {
             map.set(runtime.teacherId, {
               tid: runtime.teacherId,
               name: state.workspaceName || runtime.teacherId,
-              inCloud: !!runtime.firebaseDb,
-              inLocal: true
+              inCloud: !!runtime.firebaseDb && !runtime.fbPermissionError,
+              inLocal: true,
+              classes: curClasses
             });
           } else {
-            map.get(runtime.teacherId).name = state.workspaceName || map.get(runtime.teacherId).name;
+            const cur = map.get(runtime.teacherId);
+            cur.name = state.workspaceName || cur.name;
+            cur.classes = curClasses;
+            cur.inLocal = true;
           }
           return Array.from(map.values()).sort((a, b) => a.tid.localeCompare(b.tid));
+        }
+
+        async function loadSuperAdminAllData() {
+          if (!runtime.isSuperAdminUnlocked) return;
+          const nextCache = {};
+          if (runtime.firebaseDb) {
+            try {
+              const [teachersSnap, idxSnap] = await Promise.all([
+                runtime.firebaseDb.ref('teachers').once('value'),
+                runtime.firebaseDb.ref('teachers_index').once('value')
+              ]);
+              runtime.fbPermissionError = false;
+              const idxVal = idxSnap.val() || {};
+              runtime.teachersDirectory = idxVal;
+              const teachersVal = teachersSnap.val() || {};
+              Object.entries(teachersVal).forEach(([tid, node]) => {
+                const clean = sanitizeTeacherId(tid);
+                if (!clean || !node) return;
+                const st = node.state || {};
+                const nm = st.workspaceName || (idxVal[clean] && idxVal[clean].name) || clean;
+                nextCache[clean] = {
+                  tid: clean,
+                  name: String(nm),
+                  inCloud: true,
+                  inLocal: false,
+                  classes: extractClassSummariesFromRaw(st)
+                };
+              });
+              Object.entries(idxVal).forEach(([tid, meta]) => {
+                const clean = sanitizeTeacherId(tid);
+                if (!clean || nextCache[clean]) return;
+                nextCache[clean] = {
+                  tid: clean,
+                  name: (meta && meta.name) ? String(meta.name) : clean,
+                  inCloud: true,
+                  inLocal: false,
+                  classes: (meta && meta.classes)
+                    ? toArray(meta.classes).map(c => ({ id: String(c.id || ''), name: String(c.name || '班級'), studentCount: Number(c.count || 0), classScore: 0 }))
+                    : []
+                };
+              });
+            } catch (err) {
+              console.error('SuperAdmin scan Firebase error:', err);
+              handleFirebasePermissionErr(err);
+            }
+          }
+          runtime.saAllTeachersData = nextCache;
+          renderSuperAdminPanel();
         }
 
         function renderSuperAdminPanel() {
@@ -4434,35 +4582,180 @@
           if ($('sa-unlock-row')) $('sa-unlock-row').classList.toggle('hidden', unlocked);
           if ($('sa-panel')) $('sa-panel').classList.toggle('hidden', !unlocked);
           if ($('btn-sa-lock')) $('btn-sa-lock').classList.toggle('hidden', !unlocked);
+          if ($('sa-perm-warning')) $('sa-perm-warning').classList.toggle('hidden', !unlocked || !runtime.fbPermissionError);
           if (!unlocked) {
             if ($('sa-edit-box')) $('sa-edit-box').classList.add('hidden');
             return;
           }
-          const listEl = $('sa-teachers-list');
-          if (!listEl) return;
+
           const allWs = collectAllKnownWorkspaces();
-          listEl.innerHTML = allWs.map(item => {
-            const isCur = item.tid === runtime.teacherId;
-            const srcBadge = item.inCloud
-              ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-black">雲端</span>'
-              : '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-black">僅本機</span>';
-            return `
-              <div class="flex flex-wrap items-center justify-between gap-2 bg-white border ${isCur ? 'border-emerald-400 bg-emerald-50/40' : 'border-purple-200'} rounded-xl px-3 py-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-black text-sm text-[#234736] truncate">${escapeHTML(item.name)}</span>
-                    ${srcBadge}
-                    ${isCur ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">目前</span>' : ''}
+          const listEl = $('sa-teachers-list');
+          if (listEl) {
+            listEl.innerHTML = allWs.map(item => {
+              const isCur = item.tid === runtime.teacherId;
+              const srcBadge = item.inCloud
+                ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-black">雲端</span>'
+                : '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-black">僅本機</span>';
+              const classes = Array.isArray(item.classes) ? item.classes : [];
+              const clsPillsHTML = classes.length
+                ? classes.map(c => `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 text-[11px] font-black">
+                      <button type="button" data-tid="${escapeHTML(item.tid)}" data-cid="${escapeHTML(c.id)}" class="sa-enter-cls-btn hover:underline" title="直接進入此班級">🏫 ${escapeHTML(c.name)} (${c.studentCount}人)</button>
+                      <button type="button" data-tid="${escapeHTML(item.tid)}" data-cid="${escapeHTML(c.id)}" data-cname="${escapeHTML(c.name)}" class="sa-del-cls-btn text-rose-500 hover:text-rose-700 pl-0.5" title="刪除此班級與所有紀錄">✕</button>
+                    </span>`).join('')
+                : '<span class="text-[11px] font-bold text-slate-400">尚無班級</span>';
+
+              return `
+                <div class="bg-white border ${isCur ? 'border-emerald-400 bg-emerald-50/35' : 'border-purple-200'} rounded-xl px-3 py-2.5 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-black text-sm text-[#234736] truncate">${escapeHTML(item.name)}</span>
+                        ${srcBadge}
+                        ${isCur ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">目前</span>' : ''}
+                      </div>
+                      <div class="text-[11px] font-mono font-bold text-slate-500">代碼：${escapeHTML(item.tid)} ・ 共 ${classes.length} 個班級</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-reset-btn px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition active:scale-95">🔑 改帳密</button>
+                      <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-enter-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition active:scale-95">🚪 強制進入</button>
+                      <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-del-btn px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition active:scale-95">🗑 刪除</button>
+                    </div>
                   </div>
-                  <div class="text-[11px] font-mono font-bold text-slate-500">代碼：${escapeHTML(item.tid)}</div>
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
+                    <span class="text-[10px] font-black text-slate-500">名下班級：</span>
+                    ${clsPillsHTML}
+                  </div>
+                </div>`;
+            }).join('') || '<div class="text-center py-4 text-xs font-bold text-slate-400">目前沒有任何老師帳號</div>';
+          }
+
+          // 同步渲染「全系統所有班級總覽（跨全部老師空間）」
+          const flatClasses = [];
+          allWs.forEach(w => {
+            (w.classes || []).forEach(c => {
+              flatClasses.push({
+                tid: w.tid,
+                teacherName: w.name,
+                inCloud: w.inCloud,
+                cid: c.id,
+                className: c.name,
+                studentCount: c.studentCount
+              });
+            });
+          });
+          if ($('sa-all-classes-summary')) {
+            $('sa-all-classes-summary').textContent = `共 ${allWs.length} 位老師・${flatClasses.length} 個班級`;
+          }
+          const allClsEl = $('sa-all-classes-list');
+          if (allClsEl) {
+            allClsEl.innerHTML = flatClasses.map(row => `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                <div class="flex flex-wrap items-center gap-2 min-w-0 text-xs">
+                  <span class="font-black text-[#234736]">🏫 ${escapeHTML(row.className)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-bold text-[10px]">${row.studentCount} 人</span>
+                  <span class="text-slate-500 font-bold truncate">所屬：${escapeHTML(row.teacherName)} (<code class="font-mono">${escapeHTML(row.tid)}</code>)</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-reset-btn px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition active:scale-95">🔑 改帳密</button>
-                  <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-enter-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition active:scale-95">🚪 強制進入</button>
-                  <button type="button" data-tid="${escapeHTML(item.tid)}" class="sa-del-btn px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition active:scale-95">🗑 刪除</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-tid="${escapeHTML(row.tid)}" data-cid="${escapeHTML(row.cid)}" class="sa-enter-cls-btn px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] transition active:scale-95">👁️ 進入此班</button>
+                  <button type="button" data-tid="${escapeHTML(row.tid)}" data-cid="${escapeHTML(row.cid)}" data-cname="${escapeHTML(row.className)}" class="sa-del-cls-btn px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-[11px] transition active:scale-95">🗑 刪除此班</button>
                 </div>
-              </div>`;
-          }).join('') || '<div class="text-center py-4 text-xs font-bold text-slate-400">目前沒有其他老師帳號</div>';
+              </div>`).join('') || '<div class="text-center py-4 text-xs font-bold text-slate-400">全系統目前尚無任何班級</div>';
+          }
+        }
+
+        function superAdminEnterClass(tid, cid) {
+          if (!runtime.isSuperAdminUnlocked || !tid) return;
+          if ($('modal-workspace')) $('modal-workspace').classList.add('hidden');
+          if (tid !== runtime.teacherId) {
+            switchWorkspace(tid, { asTeacher: true });
+          } else if (!runtime.isTeacher) {
+            runtime.isTeacher = true;
+            runtime.isHelper = false;
+            safeSetStorage(getRoleKey(tid), 'teacher');
+          }
+          if (cid && state.classes.some(c => c.id === cid)) {
+            state.currentClassId = cid;
+            runtime.seatSelected.clear();
+            runtime.zoomHwId = null;
+            runtime.hwzActiveId = null;
+            renderAll();
+          } else if (cid && runtime.firebaseDb) {
+            setTimeout(() => {
+              if (state.classes.some(c => c.id === cid)) {
+                state.currentClassId = cid;
+                renderAll();
+              }
+            }, 600);
+          }
+          toast(`🛡️ 已以總管理員權限進入「${tid}」空間的指定班級！`);
+        }
+
+        async function superAdminDeleteSingleClass(tid, cid, cname) {
+          if (!runtime.isSuperAdminUnlocked || !tid || !cid) return;
+          if (!confirm(`⚠️ 確定要永久刪除「${tid}」老師名下的「${cname || cid}」嗎？\n將同步清除該班所有學生名單、分數、作業、任務與推播紀錄！`)) {
+            return;
+          }
+          let cloudPermDenied = false;
+          if (runtime.firebaseDb) {
+            try {
+              await Promise.all([
+                runtime.firebaseDb.ref(`teachers/${tid}/live_tasks/${cid}`).remove(),
+                runtime.firebaseDb.ref(`teachers/${tid}/live_profiles/${cid}`).remove(),
+                runtime.firebaseDb.ref(`teachers/${tid}/live_group_icons/${cid}`).remove(),
+                runtime.firebaseDb.ref(`teachers/${tid}/live_broadcast/${cid}`).remove(),
+                runtime.firebaseDb.ref(`teachers/${tid}/live_tv_control/${cid}`).remove()
+              ]);
+            } catch (err) {
+              if (handleFirebasePermissionErr(err)) cloudPermDenied = true;
+            }
+          }
+
+          if (tid === runtime.teacherId) {
+            state.classes = state.classes.filter(c => c.id !== cid);
+            if (state.currentClassId === cid) state.currentClassId = state.classes[0]?.id || '';
+            saveState(true);
+            renderAll();
+          } else {
+            let targetRaw = null;
+            if (runtime.firebaseDb && !cloudPermDenied) {
+              try {
+                const snap = await runtime.firebaseDb.ref(`teachers/${tid}/state`).once('value');
+                if (snap.exists()) targetRaw = snap.val();
+              } catch (err) {
+                if (handleFirebasePermissionErr(err)) cloudPermDenied = true;
+              }
+            }
+            if (!targetRaw) {
+              try { targetRaw = JSON.parse(localStorage.getItem(getStorageKey(tid))); } catch (_) {}
+            }
+            if (targetRaw && typeof targetRaw === 'object') {
+              const nextClasses = toArray(targetRaw.classes).filter(c => c && c.id !== cid);
+              targetRaw.classes = nextClasses;
+              if (targetRaw.currentClassId === cid) targetRaw.currentClassId = nextClasses[0]?.id || '';
+              targetRaw.updatedAt = Date.now();
+              safeSetStorage(getStorageKey(tid), JSON.stringify(targetRaw));
+              if (runtime.firebaseDb && !cloudPermDenied) {
+                try {
+                  await runtime.firebaseDb.ref(`teachers/${tid}/state`).set(targetRaw);
+                  registerTeacherDirectoryEntry(tid, targetRaw.workspaceName || tid, nextClasses);
+                } catch (err) {
+                  if (handleFirebasePermissionErr(err)) cloudPermDenied = true;
+                }
+              }
+            }
+          }
+
+          if (runtime.saAllTeachersData[tid]) {
+            runtime.saAllTeachersData[tid].classes = (runtime.saAllTeachersData[tid].classes || []).filter(c => c.id !== cid);
+          }
+          renderWorkspaceModal();
+          playSound('pop');
+          if (cloudPermDenied) {
+            toast(`⚠️ 已刪除本機「${cname || cid}」班級資料；但 Firebase 規則拒絕雲端寫入（請複製上方規則發佈）`, 'warn');
+          } else {
+            toast(`🗑 已徹底刪除「${cname || cid}」及其所有班級資料！`);
+          }
         }
 
         async function openSuperAdminEditTeacher(tid) {
@@ -4476,7 +4769,10 @@
               try {
                 const snap = await runtime.firebaseDb.ref(`teachers/${tid}/state`).once('value');
                 if (snap.exists()) targetState = snap.val();
-              } catch (err) { console.error('SA load teacher error:', err); }
+              } catch (err) {
+                console.error('SA load teacher error:', err);
+                handleFirebasePermissionErr(err);
+              }
             }
             if (!targetState) {
               try { targetState = JSON.parse(localStorage.getItem(getStorageKey(tid))); } catch (_) {}
@@ -4509,22 +4805,20 @@
           if (newPwd.length < 4) return toast('老師登入密碼至少 4 碼', 'warn');
 
           const nowTs = Date.now();
-          // 1. 若為目前空間，直接同步更新 state
+          let cloudPermDenied = false;
+
+          safeSetStorage(getAccKey(tid), newAcc);
+          safeSetStorage(getPassKey(tid), newPwd);
           if (tid === runtime.teacherId) {
             state.workspaceName = newName;
             state.teacherAccount = newAcc;
             state.teacherPasscode = newPwd;
             runtime.teacherAccount = newAcc;
             runtime.teacherPasscode = newPwd;
-            safeSetStorage(getAccKey(tid), newAcc);
-            safeSetStorage(getPassKey(tid), newPwd);
             saveState(true);
-            registerTeacherDirectoryEntry(tid, newName);
+            registerTeacherDirectoryEntry(tid, newName, state.classes);
             renderHeader();
           } else {
-            // 2. 更新本機快取（若有）
-            safeSetStorage(getAccKey(tid), newAcc);
-            safeSetStorage(getPassKey(tid), newPwd);
             try {
               const raw = JSON.parse(localStorage.getItem(getStorageKey(tid)));
               if (raw && typeof raw === 'object') {
@@ -4536,7 +4830,6 @@
               }
             } catch (_) {}
 
-            // 3. 直接寫入 Firebase 雲端該老師節點與目錄
             if (runtime.firebaseDb) {
               try {
                 await runtime.firebaseDb.ref(`teachers/${tid}/state`).update({
@@ -4552,19 +4845,26 @@
                 });
               } catch (err) {
                 console.error('SA update teacher Firebase error:', err);
-                return toast(`❌ 雲端寫入失敗（${err?.code || err?.message || '權限異常'}）`, 'error');
+                if (handleFirebasePermissionErr(err)) cloudPermDenied = true;
               }
             }
           }
 
-          if (runtime.teachersDirectory) {
-            runtime.teachersDirectory[tid] = Object.assign({}, runtime.teachersDirectory[tid] || {}, { name: newName, updatedAt: nowTs });
+          if (runtime.teachersDirectory && runtime.teachersDirectory[tid]) {
+            runtime.teachersDirectory[tid].name = newName;
+          }
+          if (runtime.saAllTeachersData[tid]) {
+            runtime.saAllTeachersData[tid].name = newName;
           }
           if ($('sa-edit-box')) $('sa-edit-box').classList.add('hidden');
           runtime.saEditTargetTid = '';
           renderWorkspaceModal();
           playSound('chime');
-          toast(`✅ 已修改「${newName} (${tid})」帳密（帳號：${newAcc}／密碼：${newPwd}）並同步雲端！`);
+          if (cloudPermDenied) {
+            toast(`⚠️ 本機帳密已改為 ${newAcc}/${newPwd}，但 Firebase 規則拒絕雲端寫入（請複製上方規則發佈）`, 'warn');
+          } else {
+            toast(`✅ 已修改「${newName} (${tid})」帳密（帳號：${newAcc}／密碼：${newPwd}）並同步雲端！`);
+          }
         }
 
         async function superAdminDeleteTeacher(tid) {
@@ -4572,13 +4872,18 @@
           const allWs = collectAllKnownWorkspaces();
           const target = allWs.find(w => w.tid === tid);
           const label = target ? `${target.name} (${tid})` : tid;
-          const warnExtra = tid === 'default' ? '\n⚠️ 注意：這是系統預設空間 (default)，刪除後會重建空白預設空間。' : '';
-          if (!confirm(`⚠️ 確定要永久刪除老師帳號「${label}」嗎？\n此動作將同時移除 Firebase 雲端與本機的所有班級、作業、分數與設定，且無法復原！${warnExtra}`)) {
+          const targetClasses = (target && Array.isArray(target.classes)) ? target.classes : [];
+          const clsDesc = targetClasses.length
+            ? `\n\n將一併永久刪除以下 ${targetClasses.length} 個班級與全部學生/作業/分數資料：\n• ${targetClasses.map(c => `${c.name}（${c.studentCount}人）`).join('、')}`
+            : '\n（該空間目前無班級）';
+
+          if (!confirm(`⚠️ 確定要永久刪除老師帳號「${label}」嗎？${clsDesc}\n\n此動作無法復原！`)) {
             return;
           }
 
-          // 1. 先刪除 Firebase 雲端資料與索引
-          if (runtime.firebaseDb) {
+          // 1. 嘗試刪除 Firebase 雲端該老師整棵節點（含所有班級 state / live_tasks / live_profiles / live_broadcast）與目錄
+          let cloudPermDenied = false;
+          if (runtime.firebaseDb && target?.inCloud) {
             try {
               await Promise.all([
                 runtime.firebaseDb.ref(`teachers/${tid}`).remove(),
@@ -4586,26 +4891,34 @@
               ]);
             } catch (err) {
               console.error('SA delete Firebase error:', err);
-              return toast(`❌ 刪除雲端資料失敗（${err?.code || err?.message || '請檢查 Firebase 規則'}）`, 'error');
+              if (handleFirebasePermissionErr(err)) {
+                cloudPermDenied = true;
+              }
             }
+          } else if (runtime.firebaseDb) {
+            Promise.all([
+              runtime.firebaseDb.ref(`teachers/${tid}`).remove(),
+              runtime.firebaseDb.ref(`teachers_index/${tid}`).remove()
+            ]).catch(err => handleFirebasePermissionErr(err));
           }
 
-          // 2. 清除本機該空間所有快取鍵
+          // 2. 徹底清除本機該老師所有快取鍵（連同該老師全部班級資料一併刪除）
           [getStorageKey(tid), getRoleKey(tid), getSeatKey(tid), getAuthPinKey(tid), getPassKey(tid), getAccKey(tid), getHelperClassKey(tid)].forEach(k => safeRemoveStorage(k));
-          if (runtime.teachersDirectory && runtime.teachersDirectory[tid]) {
-            delete runtime.teachersDirectory[tid];
+          if (tid === 'default') {
+            [LEGACY_STORAGE_KEY, 'smart_classroom_role_v1', 'smart_classroom_student_seat_v1', 'smart_classroom_student_authed_pin_v1', 'smart_classroom_teacher_passcode'].forEach(k => safeRemoveStorage(k));
           }
+          if (runtime.teachersDirectory && runtime.teachersDirectory[tid]) delete runtime.teachersDirectory[tid];
+          if (runtime.saAllTeachersData && runtime.saAllTeachersData[tid]) delete runtime.saAllTeachersData[tid];
           if (runtime.saEditTargetTid === tid && $('sa-edit-box')) {
             $('sa-edit-box').classList.add('hidden');
             runtime.saEditTargetTid = '';
           }
 
-          // 3. 若剛刪除的是目前正在檢視的空間，安全切換到其他空間（或空白預設空間）
+          // 3. 若剛刪除的是目前正在檢視的空間，安全切換到其他剩餘老師空間（或建立純淨 0 班空白空間）
           if (tid === runtime.teacherId) {
             const remaining = collectAllKnownWorkspaces().filter(w => w.tid !== tid);
-            const nextTid = remaining.length ? remaining[0].tid : 'default';
             if (remaining.length) {
-              switchWorkspace(nextTid, { asTeacher: true });
+              switchWorkspace(remaining[0].tid, { asTeacher: true });
             } else {
               const freshDef = createInitialState('default', '預設教師空間', { blank: true });
               switchWorkspace('default', { initialState: freshDef, asTeacher: true, pushImmediately: false });
@@ -4614,7 +4927,11 @@
 
           renderWorkspaceModal();
           playSound('pop');
-          toast(`🗑 已永久刪除老師空間「${label}」！`);
+          if (cloudPermDenied) {
+            toast(`⚠️ 已徹底刪除本機「${label}」與全部 ${targetClasses.length} 個班級！但 Firebase 拒絕雲端刪除（請點上方複製規則更新 Firebase）`, 'warn');
+          } else {
+            toast(`🗑 已徹底刪除「${label}」帳號及名下全部 ${targetClasses.length} 個班級資料！`);
+          }
         }
 
         function renderWorkspaceModal() {
@@ -8795,7 +9112,7 @@
             renderAll();
             toast(isSuperOverride
               ? '🛡️ 已透過「系統總管理員最高權限密碼」強制登入本空間！'
-              : '👩‍🏫 已以最高權限老師身分登入（v2.6）！');
+              : '👩‍🏫 已以最高權限老師身分登入（v2.7）！');
           });
 
           on('btn-save-new-passcode', 'click', () => {
@@ -10632,8 +10949,9 @@
             runtime.isSuperAdminUnlocked = true;
             if ($('sa-pass-input')) $('sa-pass-input').value = '';
             renderSuperAdminPanel();
+            loadSuperAdminAllData();
             playSound('chime');
-            toast('🛡️ 已解鎖「系統總管理員最高權限」！可管理全部老師帳號與密碼');
+            toast('🛡️ 已解鎖「系統總管理員最高權限」！正在載入全部老師與班級清單');
           });
           on('sa-pass-input', 'keydown', (e) => {
             if (e.key === 'Enter') $('btn-sa-unlock')?.click();
@@ -10645,11 +10963,32 @@
             toast('🔒 已鎖定並退出系統總管理員控制台');
           });
           on('btn-sa-refresh', 'click', () => {
-            renderWorkspaceModal();
-            toast('🔄 已重新整理全部老師帳號清單');
+            loadSuperAdminAllData().then(() => {
+              renderWorkspaceModal();
+              toast('🔄 已重新掃描全部老師與班級清單');
+            });
           });
+          on('btn-sa-copy-fb-rules', 'click', () => {
+            navigator.clipboard?.writeText(RECOMMENDED_FB_RULES);
+            toast('📋 已複製正確 Firebase 規則！請貼到 Firebase 控制台「Realtime Database → 規則」並按發佈');
+          });
+          const handleSuperAdminClassButtons = (e) => {
+            if (!runtime.isSuperAdminUnlocked) return;
+            const enterClsBtn = e.target.closest('.sa-enter-cls-btn');
+            if (enterClsBtn) {
+              superAdminEnterClass(enterClsBtn.dataset.tid, enterClsBtn.dataset.cid);
+              return true;
+            }
+            const delClsBtn = e.target.closest('.sa-del-cls-btn');
+            if (delClsBtn) {
+              superAdminDeleteSingleClass(delClsBtn.dataset.tid, delClsBtn.dataset.cid, delClsBtn.dataset.cname);
+              return true;
+            }
+            return false;
+          };
           on('sa-teachers-list', 'click', (e) => {
             if (!runtime.isSuperAdminUnlocked) return;
+            if (handleSuperAdminClassButtons(e)) return;
             const resetBtn = e.target.closest('.sa-reset-btn');
             if (resetBtn) { openSuperAdminEditTeacher(resetBtn.dataset.tid); return; }
             const enterBtn = e.target.closest('.sa-enter-btn');
@@ -10663,6 +11002,9 @@
             }
             const delBtn = e.target.closest('.sa-del-btn');
             if (delBtn) { superAdminDeleteTeacher(delBtn.dataset.tid); return; }
+          });
+          on('sa-all-classes-list', 'click', (e) => {
+            handleSuperAdminClassButtons(e);
           });
           on('btn-sa-edit-cancel', 'click', () => {
             runtime.saEditTargetTid = '';
