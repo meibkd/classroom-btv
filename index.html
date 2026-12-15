@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.6 學生視角面向黑板背影版</title>
+  <title>班級經營互動大螢幕系統 v3.7 木椅背影＋男女老師＋遊樂園摩天輪／操場起跑／野餐飛鳥版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -305,6 +305,55 @@
     }
     .anim-drift { animation: sceneDrift 7.5s ease-in-out infinite; }
     .anim-pulse-soft { animation: scenePulseSoft 3.8s ease-in-out infinite; }
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .anim-wheel-spin {
+      animation: wheelSpin 26s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes birdFlyAcrossR {
+      0% { transform: translate(-110px, 0px); opacity: 0; }
+      8% { opacity: 1; }
+      25% { transform: translate(260px, -18px); }
+      50% { transform: translate(620px, 10px); }
+      75% { transform: translate(960px, -14px); }
+      92% { opacity: 1; }
+      100% { transform: translate(1320px, -4px); opacity: 0; }
+    }
+    @keyframes birdFlyAcrossL {
+      0% { transform: translate(1310px, 0px); opacity: 0; }
+      8% { opacity: 1; }
+      25% { transform: translate(940px, -16px); }
+      50% { transform: translate(580px, 12px); }
+      75% { transform: translate(240px, -12px); }
+      92% { opacity: 1; }
+      100% { transform: translate(-120px, 4px); opacity: 0; }
+    }
+    @keyframes birdWingFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(-0.65); }
+    }
+    .anim-bird-r1 { animation: birdFlyAcrossR 15s linear infinite; }
+    .anim-bird-r2 { animation: birdFlyAcrossR 19s linear -6.5s infinite; }
+    .anim-bird-l1 { animation: birdFlyAcrossL 17s linear -3s infinite; }
+    .anim-bird-l2 { animation: birdFlyAcrossL 22s linear -11s infinite; }
+    .anim-wing {
+      animation: birdWingFlap 0.36s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+    @keyframes runnerReady {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-2.5px) scaleY(1.03); }
+    }
+    .anim-ready {
+      animation: runnerReady 1.35s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
 
     /* 前景主容器（上方公佈欄／黑板 ＋ 中央座位區 ＋ 下方講桌） */
     .scene-stage-overlay {
@@ -378,8 +427,13 @@
       justify-content: center;
       padding: 4px 11% 4px;
     }
+    /* 操場主題：將學生座位集中於中央綠色草坪，完整露出四周紅土跑道與預備起跑選手 */
+    .scene-theme-playground .scene-seats-shell {
+      padding: 20px 18% 16px;
+    }
     @media (max-width: 1024px) {
       .scene-seats-shell { padding: 4px 4% 4px; }
+      .scene-theme-playground .scene-seats-shell { padding: 14px 14% 12px; }
     }
     .scene-seats-grid {
       flex: 1;
@@ -665,7 +719,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.6 學生視角背影面向黑板</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.7 木椅＋男女老師＋升級場景</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -2015,7 +2069,14 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="flex items-center justify-between gap-2 bg-white border border-[#E8DEC8] rounded-xl px-3 py-2">
+                <div class="font-black text-xs text-slate-700">👩‍🏫 老師性別</div>
+                <div class="bg-[#EFE6D5] p-0.5 rounded-lg inline-flex text-xs font-black">
+                  <button type="button" id="set-teacher-female" class="px-2.5 py-1 rounded-md transition">女老師</button>
+                  <button type="button" id="set-teacher-male" class="px-2.5 py-1 rounded-md transition">男老師</button>
+                </div>
+              </div>
               <div class="flex items-center justify-between gap-2 bg-white border border-[#E8DEC8] rounded-xl px-3 py-2">
                 <div class="font-black text-xs text-slate-700">❄️ 教室冷氣</div>
                 <div class="bg-[#EFE6D5] p-0.5 rounded-lg inline-flex text-xs font-black">
@@ -2186,7 +2247,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.6）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.7）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2919,7 +2980,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.6';
+        const APP_VERSION = 'v3.7';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3278,6 +3339,7 @@
               hideBulletin: false,
               bulletinText: `${name} 學習園地`,
               teacherPerspective: true,
+              teacherGender: 'female',
               sceneAnim: true,
               studentPose: 'chair',
               floorType: 'terrazzo',
@@ -3409,6 +3471,7 @@
               hideBulletin: false,
               bulletinText: `${name} 學習園地`,
               teacherPerspective: true,
+              teacherGender: 'female',
               sceneAnim: true,
               studentPose: 'chair',
               floorType: 'terrazzo',
@@ -3597,6 +3660,7 @@
             const def = createDefaultClass(cls.id || 'c_' + Date.now(), cls.name || '班級');
             cls.appearance = Object.assign(def.appearance, (cls.appearance && typeof cls.appearance === 'object') ? cls.appearance : {});
             if (typeof cls.appearance.teacherPerspective !== 'boolean') cls.appearance.teacherPerspective = true;
+            if (cls.appearance.teacherGender !== 'male') cls.appearance.teacherGender = 'female';
             const rawStudents = toArray(cls.students);
             cls.students = rawStudents.length ? rawStudents : def.students;
             cls.students.forEach((s, idx) => {
@@ -8188,84 +8252,145 @@
             </svg>`;
           }
 
-          // 2. 遊樂園（暖陽粉杏方格廣場、立體陰影、碰碰車場、棉花糖與冰淇淋小攤、噴水池、彩旗、木長椅）
+          // 2. 遊樂園（旋轉彩色摩天輪、雲霄飛車軌道、旋轉木馬帳篷、棉花糖與冰淇淋小攤、飄浮氣球與彩旗）
           if (theme === 'amusement') {
             return `<svg viewBox="0 0 1200 720" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
+                <linearGradient id="amSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#bae6fd"/><stop offset="28%" stop-color="#fef3c7"/><stop offset="46%" stop-color="#fbf1e6"/>
+                </linearGradient>
                 <pattern id="amTile" width="48" height="48" patternUnits="userSpaceOnUse">
                   <rect width="48" height="48" fill="#fbf1e6"/>
                   <rect width="24" height="24" fill="#f4e3d2"/>
                   <rect x="24" y="24" width="24" height="24" fill="#f4e3d2"/>
                   <path d="M48 0 L0 0 0 48" fill="none" stroke="#e9d2bc" stroke-width="1"/>
                 </pattern>
-                <radialGradient id="amSun" cx="50%" cy="20%" r="70%">
-                  <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.45"/><stop offset="100%" stop-color="#fffbeb" stop-opacity="0"/>
+                <radialGradient id="amSun" cx="50%" cy="14%" r="65%">
+                  <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.55"/><stop offset="100%" stop-color="#fffbeb" stop-opacity="0"/>
                 </radialGradient>
               </defs>
+              <!-- 廣場磁磚與遠方夢幻遊樂園天空 -->
               <rect width="1200" height="720" fill="url(#amTile)"/>
+              <rect width="1200" height="170" fill="url(#amSky)"/>
               <rect width="1200" height="720" fill="url(#amSun)"/>
-              <!-- 中央柔和舞台框線 -->
-              <polygon points="180,165 1020,165 1090,685 110,685" fill="rgba(255,255,255,0.34)" stroke="#e5c8ae" stroke-width="3"/>
-              <!-- 左上碰碰車場 -->
-              <g>
-                <polygon points="22,22 292,22 260,164 10,164" fill="rgba(120,80,50,0.15)"/>
-                <polygon points="18,16 288,16 256,158 6,158" fill="#cbd5e1" stroke="#facc15" stroke-width="9"/>
-                <ellipse cx="95" cy="86" rx="34" ry="20" fill="#67e8f9" stroke="#0284c7" stroke-width="3"/>
-                <ellipse cx="165" cy="72" rx="34" ry="20" fill="#c084fc" stroke="#7e22ce" stroke-width="3"/>
-                <ellipse cx="205" cy="112" rx="32" ry="18" fill="#fca5a5" stroke="#e11d48" stroke-width="3"/>
-                <ellipse cx="120" cy="122" rx="30" ry="17" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
-                <rect x="30" y="6" width="108" height="26" rx="6" fill="#ffffff" stroke="#475569" stroke-width="2.5"/>
-                <text x="84" y="24" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">碰碰車場</text>
+              <!-- 遠方起伏雲霄飛車軌道與彩色列車 -->
+              <g opacity="0.9">
+                <path d="M235 155 Q310 24 395 112 T570 68 T760 116 T945 48 L1010 155" fill="none" stroke="#f43f5e" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M235 162 Q310 31 395 119 T570 75 T760 123 T945 55 L1010 162" fill="none" stroke="#fda4af" stroke-width="2.5"/>
+                <g stroke="#cbd5e1" stroke-width="3">
+                  <line x1="312" y1="68" x2="312" y2="164"/><line x1="395" y1="115" x2="395" y2="164"/>
+                  <line x1="485" y1="90" x2="485" y2="164"/><line x1="570" y1="72" x2="570" y2="164"/>
+                  <line x1="665" y1="95" x2="665" y2="164"/><line x1="760" y1="120" x2="760" y2="164"/>
+                  <line x1="855" y1="84" x2="855" y2="164"/><line x1="945" y1="52" x2="945" y2="164"/>
+                </g>
+                <!-- 雲霄飛車小車廂 -->
+                <g class="anim-float">
+                  <rect x="546" y="54" width="22" height="13" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="2" transform="rotate(-12 557 60)"/>
+                  <rect x="571" y="52" width="22" height="13" rx="4" fill="#facc15" stroke="#a16207" stroke-width="2" transform="rotate(6 582 58)"/>
+                  <rect x="596" y="57" width="22" height="13" rx="4" fill="#fb7185" stroke="#be123c" stroke-width="2" transform="rotate(18 607 63)"/>
+                </g>
               </g>
-              <!-- 上方棉花糖攤位 -->
+              <!-- 中央柔和廣場舞台框線（確保座位區明亮清楚） -->
+              <polygon points="182,165 1018,165 1090,685 110,685" fill="rgba(255,255,255,0.42)" stroke="#e5c8ae" stroke-width="3.5"/>
+
+              <!-- 左側超吸睛大型旋轉摩天輪（含A字塔架、輪輻與8色夢幻車廂） -->
               <g>
-                <ellipse cx="420" cy="152" rx="58" ry="11" fill="rgba(120,80,50,0.16)"/>
-                <rect x="372" y="88" width="94" height="62" rx="6" fill="#c4b5fd" stroke="#7c3aed" stroke-width="2.5"/>
-                <rect x="366" y="74" width="106" height="18" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
-                <line x1="378" y1="30" x2="378" y2="76" stroke="#7c3aed" stroke-width="3"/>
-                <line x1="460" y1="30" x2="460" y2="76" stroke="#7c3aed" stroke-width="3"/>
-                <rect x="360" y="18" width="118" height="28" rx="6" fill="#ffffff" stroke="#8b5cf6" stroke-width="3"/>
-                <text x="419" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="#6d28d9">棉花糖攤</text>
-                <circle cx="398" cy="64" r="10" fill="#fbcfe8"/><circle cx="420" cy="62" r="11" fill="#bae6fd"/><circle cx="442" cy="64" r="10" fill="#fde68a"/>
+                <ellipse cx="106" cy="316" rx="68" ry="14" fill="rgba(120,80,50,0.18)"/>
+                <!-- 旋轉輪盤與8個彩色車廂 -->
+                <g class="anim-wheel-spin">
+                  <circle cx="106" cy="148" r="96" fill="none" stroke="#ffffff" stroke-width="7"/>
+                  <circle cx="106" cy="148" r="96" fill="none" stroke="#f43f5e" stroke-width="3.5" stroke-dasharray="14 8"/>
+                  <circle cx="106" cy="148" r="64" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                  <g stroke="#e2e8f0" stroke-width="2.5">
+                    <line x1="106" y1="52" x2="106" y2="244"/><line x1="10" y1="148" x2="202" y2="148"/>
+                    <line x1="38" y1="80" x2="174" y2="216"/><line x1="174" y1="80" x2="38" y2="216"/>
+                  </g>
+                  <!-- 8 色摩天輪車廂 -->
+                  <rect x="95" y="42" width="22" height="18" rx="6" fill="#f43f5e" stroke="#ffffff" stroke-width="2"/>
+                  <rect x="163" y="70" width="22" height="18" rx="6" fill="#fb923c" stroke="#ffffff" stroke-width="2"/>
+                  <rect x="191" y="139" width="22" height="18" rx="6" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
+                  <rect x="163" y="207" width="22" height="18" rx="6" fill="#4ade80" stroke="#ffffff" stroke-width="2"/>
+                  <rect x="95" y="235" width="22" height="18" rx="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                  <rect x="27" y="207" width="22" height="18" rx="6" fill="#818cf8" stroke="#ffffff" stroke-width="2"/>
+                  <rect x="-1" y="139" width="22" height="18" rx="6" fill="#c084fc" stroke="#ffffff" stroke-width="2"/>
+                  <rect x="27" y="70" width="22" height="18" rx="6" fill="#f472b6" stroke="#ffffff" stroke-width="2"/>
+                </g>
+                <!-- A字支撐塔架與中心發光星輪軸 -->
+                <polygon points="106,148 56,312 72,312 106,174 140,312 156,312" fill="#e2e8f0" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="44" y="306" width="124" height="13" rx="6" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+                <circle cx="106" cy="148" r="18" fill="#fde047" stroke="#f43f5e" stroke-width="4"/>
+                <circle cx="106" cy="148" r="7" fill="#ffffff"/>
               </g>
-              <!-- 上方冰淇淋攤位 -->
+
+              <!-- 右側夢幻旋轉木馬帳篷（紅白條紋尖頂＋金旗＋旋轉小木馬） -->
               <g>
-                <ellipse cx="782" cy="152" rx="58" ry="11" fill="rgba(120,80,50,0.16)"/>
-                <rect x="734" y="88" width="94" height="62" rx="6" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5"/>
-                <rect x="728" y="74" width="106" height="18" rx="4" fill="#fff1f2" stroke="#db2777" stroke-width="2"/>
-                <line x1="740" y1="30" x2="740" y2="76" stroke="#db2777" stroke-width="3"/>
-                <line x1="822" y1="30" x2="822" y2="76" stroke="#db2777" stroke-width="3"/>
-                <rect x="722" y="18" width="118" height="28" rx="6" fill="#ffffff" stroke="#ec4899" stroke-width="3"/>
-                <text x="781" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="#be185d">冰淇淋攤</text>
+                <ellipse cx="1096" cy="304" rx="84" ry="18" fill="rgba(120,80,50,0.18)"/>
+                <!-- 底座圓台 -->
+                <rect x="1024" y="278" width="144" height="24" rx="10" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
+                <rect x="1034" y="286" width="124" height="8" rx="4" fill="#fef9c3"/>
+                <!-- 支柱與小木馬 -->
+                <line x1="1054" y1="184" x2="1054" y2="278" stroke="#f59e0b" stroke-width="4"/>
+                <line x1="1096" y1="184" x2="1096" y2="278" stroke="#f59e0b" stroke-width="4.5"/>
+                <line x1="1138" y1="184" x2="1138" y2="278" stroke="#f59e0b" stroke-width="4"/>
+                <g class="anim-float">
+                  <ellipse cx="1054" cy="244" rx="16" ry="10" fill="#ffffff" stroke="#ec4899" stroke-width="2.5"/>
+                  <circle cx="1042" cy="234" r="6" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+                  <ellipse cx="1096" cy="232" rx="17" ry="10" fill="#fef9c3" stroke="#0284c7" stroke-width="2.5"/>
+                  <circle cx="1084" cy="222" r="6" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                  <ellipse cx="1138" cy="246" rx="16" ry="10" fill="#ffffff" stroke="#8b5cf6" stroke-width="2.5"/>
+                  <circle cx="1126" cy="236" r="6" fill="#ddd6fe" stroke="#8b5cf6" stroke-width="2"/>
+                </g>
+                <!-- 紅白條紋馬戲團帳篷頂 -->
+                <polygon points="1096,98 1008,186 1184,186" fill="#ef4444" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="1096,98 1044,186 1076,186" fill="#ffffff"/>
+                <polygon points="1096,98 1116,186 1148,186" fill="#ffffff"/>
+                <rect x="1008" y="182" width="176" height="14" rx="7" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+                <!-- 頂端金星小旗 -->
+                <line x1="1096" y1="68" x2="1096" y2="100" stroke="#b45309" stroke-width="4"/>
+                <polygon points="1096,70 1126,80 1096,90" fill="#facc15" stroke="#b45309" stroke-width="2" class="anim-sway"/>
+                <circle cx="1096" cy="68" r="5" fill="#fde047"/>
               </g>
-              <!-- 右上噴水池與氣球攤 -->
+
+              <!-- 左右彩旗串 -->
+              <g stroke="#64748b" stroke-width="2.5" fill="none">
+                <path d="M16 390 Q92 365 170 320"/>
+                <path d="M1184 390 Q1108 365 1030 320"/>
+              </g>
               <g>
-                <ellipse cx="1048" cy="102" rx="84" ry="44" fill="rgba(120,80,50,0.14)"/>
-                <ellipse cx="1045" cy="96" rx="82" ry="44" fill="#bae6fd" stroke="#ffffff" stroke-width="7"/>
-                <ellipse cx="1045" cy="94" rx="52" ry="26" fill="#38bdf8" opacity="0.68"/>
-                <circle cx="1045" cy="84" r="14" fill="#ffffff" opacity="0.85" class="anim-float"/>
-                <rect x="1025" y="142" width="112" height="58" rx="8" fill="#67e8f9" stroke="#0891b2" stroke-width="2.5"/>
-                <rect x="1045" y="98" width="84" height="24" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
-                <text x="1087" y="115" text-anchor="middle" font-size="14" font-weight="900" fill="#0369a1">氣球小站</text>
+                <polygon points="36,383 56,374 52,398" fill="#f43f5e"/><polygon points="72,369 92,358 88,382" fill="#facc15"/>
+                <polygon points="108,351 128,339 124,364" fill="#38bdf8"/><polygon points="142,333 162,321 158,346" fill="#4ade80"/>
+                <polygon points="1164,383 1144,374 1148,398" fill="#f43f5e"/><polygon points="1128,369 1108,358 1112,382" fill="#facc15"/>
+                <polygon points="1092,351 1072,339 1076,364" fill="#38bdf8"/><polygon points="1058,333 1038,321 1042,346" fill="#4ade80"/>
               </g>
-              <!-- 左右彩旗串與木長椅 -->
-              <g stroke="#64748b" stroke-width="3">
-                <line x1="25" y1="340" x2="170" y2="175"/>
-                <line x1="1175" y1="340" x2="1030" y2="175"/>
-              </g>
+
+              <!-- 左下棉花糖攤位＋飄浮氣球 -->
               <g>
-                <polygon points="48,314 66,294 64,322" fill="#f43f5e"/><polygon points="78,280 96,260 94,288" fill="#facc15"/>
-                <polygon points="108,246 126,226 124,254" fill="#38bdf8"/><polygon points="138,212 156,192 154,220" fill="#4ade80"/>
-                <polygon points="1152,314 1134,294 1136,322" fill="#f43f5e"/><polygon points="1122,280 1104,260 1106,288" fill="#facc15"/>
-                <polygon points="1092,246 1074,226 1076,254" fill="#38bdf8"/><polygon points="1062,212 1044,192 1046,220" fill="#4ade80"/>
+                <ellipse cx="64" cy="526" rx="48" ry="11" fill="rgba(120,80,50,0.16)"/>
+                <rect x="24" y="468" width="80" height="54" rx="8" fill="#c4b5fd" stroke="#7c3aed" stroke-width="2.5"/>
+                <rect x="18" y="454" width="92" height="17" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+                <rect x="22" y="424" width="84" height="24" rx="6" fill="#ffffff" stroke="#8b5cf6" stroke-width="2.5"/>
+                <text x="64" y="441" text-anchor="middle" font-size="13" font-weight="900" fill="#6d28d9">棉花糖攤</text>
+                <g class="anim-float">
+                  <line x1="48" y1="600" x2="42" y2="565" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="48" y1="600" x2="62" y2="558" stroke="#94a3b8" stroke-width="1.8"/>
+                  <ellipse cx="40" cy="554" rx="13" ry="16" fill="#fb7185" stroke="#fff" stroke-width="2"/>
+                  <ellipse cx="62" cy="548" rx="13" ry="16" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+                </g>
               </g>
+
+              <!-- 右下冰淇淋攤位＋飄浮氣球 -->
               <g>
-                <rect x="22" y="462" width="76" height="44" rx="8" fill="rgba(120,80,50,0.16)"/>
-                <rect x="18" y="455" width="76" height="44" rx="8" fill="#d9a066" stroke="#92400e" stroke-width="2.5"/>
-                <rect x="1102" y="462" width="76" height="44" rx="8" fill="rgba(120,80,50,0.16)"/>
-                <rect x="1106" y="455" width="76" height="44" rx="8" fill="#d9a066" stroke="#92400e" stroke-width="2.5"/>
-                <circle cx="38" cy="468" r="9" fill="#f472b6"/><circle cx="62" cy="466" r="9" fill="#fde047"/>
-                <circle cx="1132" cy="468" r="9" fill="#f472b6"/><circle cx="1158" cy="466" r="9" fill="#67e8f9"/>
+                <ellipse cx="1136" cy="526" rx="48" ry="11" fill="rgba(120,80,50,0.16)"/>
+                <rect x="1096" y="468" width="80" height="54" rx="8" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5"/>
+                <rect x="1090" y="454" width="92" height="17" rx="5" fill="#fff1f2" stroke="#db2777" stroke-width="2"/>
+                <rect x="1094" y="424" width="84" height="24" rx="6" fill="#ffffff" stroke="#ec4899" stroke-width="2.5"/>
+                <text x="1136" y="441" text-anchor="middle" font-size="13" font-weight="900" fill="#be185d">冰淇淋攤</text>
+                <g class="anim-float">
+                  <line x1="1146" y1="600" x2="1136" y2="562" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="1146" y1="600" x2="1158" y2="556" stroke="#94a3b8" stroke-width="1.8"/>
+                  <ellipse cx="1134" cy="552" rx="13" ry="16" fill="#facc15" stroke="#fff" stroke-width="2"/>
+                  <ellipse cx="1158" cy="546" rx="13" ry="16" fill="#a78bfa" stroke="#fff" stroke-width="2"/>
+                </g>
               </g>
             </svg>`;
           }
@@ -8374,53 +8499,109 @@
             </svg>`;
           }
 
-          // 5. 操場（2.5D 立體校園紅土跑道、透視翠綠草地、升旗台飄揚旗幟、左側籃球架與看台、右側大樹陰影）
+          // 5. 操場（中央翠綠草坪集中座位區＋四周寬闊紅土跑道＋左右跑道選手預備起跑動作＋裁判舉旗）
           if (theme === 'playground') {
+            const buildReadyRunner = (x, y, jersey, hair, flipX = false) => {
+              const tf = flipX ? `translate(${x}, ${y}) scale(-1, 1)` : `translate(${x}, ${y})`;
+              return `<g transform="${tf}">
+                <g class="anim-ready">
+                  <!-- 地面投影 -->
+                  <ellipse cx="0" cy="18" rx="22" ry="6" fill="rgba(45,15,8,0.28)"/>
+                  <!-- 起跑架 -->
+                  <polygon points="-24,16 -14,10 -14,16" fill="#334155"/>
+                  <!-- 後腳蹬地與前腳屈膝（蹲踞式預備起跑） -->
+                  <path d="M-16 14 L-6 6 L4 12" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-4 14 L8 6 L14 14" fill="none" stroke="#334155" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- 身體前傾（運動上衣＋號碼布） -->
+                  <ellipse cx="-2" cy="1" rx="14" ry="8.5" fill="${jersey}" stroke="#1e293b" stroke-width="2" transform="rotate(14 -2 1)"/>
+                  <rect x="-7" y="-2" width="10" height="6" rx="1.5" fill="#ffffff" opacity="0.9" transform="rotate(14 -2 1)"/>
+                  <!-- 雙手撐地於起跑線後方 -->
+                  <path d="M7 2 L16 15" stroke="#fde68a" stroke-width="4.2" stroke-linecap="round"/>
+                  <path d="M3 4 L11 16" stroke="#fbbf24" stroke-width="3.6" stroke-linecap="round"/>
+                  <!-- 抬頭看向前方跑道的頭部＋運動頭帶 -->
+                  <circle cx="14" cy="-6" r="8.5" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
+                  <path d="M6 -9 Q14 -17 22 -8 Q16 -10 8 -9 Z" fill="${hair}"/>
+                  <path d="M7 -10 Q14 -12 21 -9" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="18" cy="-5.5" r="1.4" fill="#1e293b"/>
+                </g>
+              </g>`;
+            };
             return `<svg viewBox="0 0 1200 720" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="pgTrack" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#c96b4d"/><stop offset="50%" stop-color="#d97757"/><stop offset="100%" stop-color="#bf5f42"/>
+                  <stop offset="0%" stop-color="#c96344"/><stop offset="50%" stop-color="#db7353"/><stop offset="100%" stop-color="#bd593b"/>
                 </linearGradient>
                 <linearGradient id="pgGrass" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#69c95d"/><stop offset="100%" stop-color="#52b347"/>
                 </linearGradient>
-                <pattern id="pgStripes" width="90" height="720" patternUnits="userSpaceOnUse">
-                  <rect width="45" height="720" fill="rgba(255,255,255,0.06)"/>
+                <pattern id="pgStripes" width="84" height="720" patternUnits="userSpaceOnUse">
+                  <rect width="42" height="720" fill="rgba(255,255,255,0.07)"/>
                 </pattern>
               </defs>
-              <!-- 外圍校園草地與紅土跑道 -->
-              <rect width="1200" height="720" fill="#82bd6e"/>
-              <rect x="20" y="28" width="1160" height="668" rx="185" fill="url(#pgTrack)" stroke="#a84e34" stroke-width="5"/>
-              <rect x="44" y="50" width="1112" height="624" rx="165" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="3"/>
-              <rect x="68" y="72" width="1064" height="580" rx="146" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2.5"/>
-              <!-- 中央透視草皮操場 -->
-              <rect x="96" y="98" width="1008" height="528" rx="126" fill="url(#pgGrass)" stroke="#ffffff" stroke-width="5"/>
-              <rect x="96" y="98" width="1008" height="528" rx="126" fill="url(#pgStripes)"/>
-              <line x1="600" y1="98" x2="600" y2="626" stroke="rgba(255,255,255,0.45)" stroke-width="3.5"/>
-              <circle cx="600" cy="362" r="78" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3.5"/>
+              <!-- 外圍校園綠地 -->
+              <rect width="1200" height="720" fill="#7ec169"/>
+              <!-- 寬闊 4 道紅土 PU 環形跑道 -->
+              <rect x="22" y="24" width="1156" height="672" rx="190" fill="url(#pgTrack)" stroke="#9a442b" stroke-width="5"/>
+              <rect x="52" y="48" width="1096" height="624" rx="166" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2.8"/>
+              <rect x="84" y="72" width="1032" height="576" rx="144" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5"/>
+              <rect x="116" y="96" width="968" height="528" rx="122" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"/>
+              <!-- 中央翠綠草坪（同學集中於此中央場地） -->
+              <rect x="150" y="122" width="900" height="476" rx="100" fill="url(#pgGrass)" stroke="#ffffff" stroke-width="5"/>
+              <rect x="150" y="122" width="900" height="476" rx="100" fill="url(#pgStripes)"/>
+              <line x1="600" y1="122" x2="600" y2="598" stroke="rgba(255,255,255,0.45)" stroke-width="3.5"/>
+              <circle cx="600" cy="360" r="76" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3.5"/>
+
+              <!-- 左側直道起跑線與跑道編號 -->
+              <g>
+                <line x1="26" y1="452" x2="146" y2="452" stroke="#ffffff" stroke-width="5"/>
+                <text x="38" y="472" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">1</text>
+                <text x="70" y="472" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">2</text>
+                <text x="102" y="472" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">3</text>
+                <text x="132" y="472" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">4</text>
+                <!-- 左側跑道 3 位選手預備起跑（面向跑道上方） -->
+                <g transform="translate(52, 418) rotate(-84)">${buildReadyRunner(0, 0, '#38bdf8', '#27272a')}</g>
+                <g transform="translate(92, 424) rotate(-84)">${buildReadyRunner(0, 0, '#facc15', '#4a3525')}</g>
+                <g transform="translate(130, 418) rotate(-84)">${buildReadyRunner(0, 0, '#fb7185', '#3b2f2f')}</g>
+                <!-- 預備起跑對話泡 -->
+                <rect x="26" y="330" width="98" height="24" rx="12" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+                <text x="75" y="346" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">預備…跑！</text>
+              </g>
+
+              <!-- 右側直道起跑線與 3 位預備起跑選手（朝下衝刺） -->
+              <g>
+                <line x1="1054" y1="278" x2="1174" y2="278" stroke="#ffffff" stroke-width="5"/>
+                <text x="1070" y="268" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">1</text>
+                <text x="1102" y="268" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">2</text>
+                <text x="1134" y="268" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">3</text>
+                <text x="1164" y="268" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" opacity="0.9">4</text>
+                <g transform="translate(1078, 314) rotate(86)">${buildReadyRunner(0, 0, '#4ade80', '#3b2f2f')}</g>
+                <g transform="translate(1118, 320) rotate(86)">${buildReadyRunner(0, 0, '#a78bfa', '#27272a')}</g>
+                <g transform="translate(1156, 314) rotate(86)">${buildReadyRunner(0, 0, '#fb923c', '#4a3525')}</g>
+                <!-- 旁側舉旗發令裁判 -->
+                <g transform="translate(1134, 212)">
+                  <ellipse cx="0" cy="22" rx="13" ry="4" fill="rgba(20,40,20,0.22)"/>
+                  <rect x="-8" y="-2" width="16" height="22" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+                  <circle cx="0" cy="-10" r="8" fill="#fde68a" stroke="#1e293b" stroke-width="1.8"/>
+                  <path d="M-8 -12 Q0 -20 8 -12 Z" fill="#ef4444"/>
+                  <line x1="8" y1="2" x2="22" y2="-14" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="22" y1="-14" x2="26" y2="-32" stroke="#64748b" stroke-width="2.5"/>
+                  <polygon points="26,-32 46,-26 25,-19" fill="#ef4444" class="anim-sway"/>
+                </g>
+              </g>
+
               <!-- 上方升旗台與飄揚旗幟 -->
               <g>
-                <rect x="520" y="10" width="160" height="32" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/>
-                <rect x="540" y="18" width="120" height="16" rx="4" fill="#f8fafc"/>
-                <line x1="600" y1="2" x2="600" y2="26" stroke="#64748b" stroke-width="3"/>
-                <path d="M600 4 Q618 2 632 9 Q618 16 600 14 Z" fill="#ef4444" class="anim-sway"/>
+                <rect x="520" y="6" width="160" height="30" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/>
+                <rect x="540" y="14" width="120" height="14" rx="4" fill="#f8fafc"/>
+                <line x1="600" y1="1" x2="600" y2="22" stroke="#64748b" stroke-width="3"/>
+                <path d="M600 3 Q618 1 632 8 Q618 15 600 13 Z" fill="#ef4444" class="anim-sway"/>
               </g>
-              <!-- 左側操場看台與圓冠大樹 -->
+              <!-- 校園角落綠樹 -->
               <g>
-                <ellipse cx="46" cy="218" rx="34" ry="12" fill="rgba(20,50,20,0.2)"/>
-                <circle cx="44" cy="186" r="36" fill="#2f855a" stroke="#1c5c3d" stroke-width="3"/>
-                <circle cx="34" cy="176" r="14" fill="#48bb78" opacity="0.65"/>
-                <rect x="14" y="320" width="46" height="120" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
-                <line x1="26" y1="322" x2="26" y2="438" stroke="#94a3b8" stroke-width="3"/>
-                <line x1="38" y1="322" x2="38" y2="438" stroke="#94a3b8" stroke-width="3"/>
-              </g>
-              <!-- 右側計分板與樹叢 -->
-              <g>
-                <ellipse cx="1152" cy="218" rx="34" ry="12" fill="rgba(20,50,20,0.2)"/>
-                <circle cx="1154" cy="186" r="36" fill="#2f855a" stroke="#1c5c3d" stroke-width="3"/>
-                <circle cx="1144" cy="176" r="14" fill="#48bb78" opacity="0.65"/>
-                <rect x="1140" y="340" width="46" height="86" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
-                <circle cx="1163" cy="364" r="7" fill="#facc15"/><circle cx="1163" cy="400" r="7" fill="#4ade80"/>
+                <circle cx="34" cy="48" r="32" fill="#2f855a" stroke="#1c5c3d" stroke-width="2.5"/>
+                <circle cx="1166" cy="48" r="32" fill="#2f855a" stroke="#1c5c3d" stroke-width="2.5"/>
+                <circle cx="34" cy="674" r="30" fill="#2f855a" stroke="#1c5c3d" stroke-width="2.5"/>
+                <circle cx="1166" cy="674" r="30" fill="#2f855a" stroke="#1c5c3d" stroke-width="2.5"/>
               </g>
             </svg>`;
           }
@@ -8480,6 +8661,46 @@
                 <ellipse cx="110" cy="235" rx="9" ry="6" fill="#fde047" transform="rotate(25 110 235)"/>
                 <ellipse cx="1095" cy="185" rx="8" ry="5" fill="#93c5fd" transform="rotate(-25 1095 185)"/>
                 <ellipse cx="1108" cy="185" rx="8" ry="5" fill="#93c5fd" transform="rotate(25 1108 185)"/>
+              </g>
+              <!-- 草地野餐小鳥飛翔振翅動畫（向右與向左交錯滑翔） -->
+              <g class="anim-bird-r1" transform="translate(0, 86)">
+                <g>
+                  <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+                  <ellipse cx="4" cy="2" rx="9" ry="5.5" fill="#e0f2fe"/>
+                  <polygon points="-15,0 -25,-6 -23,5" fill="#0284c7"/>
+                  <polygon points="15,-2 24,0 15,3" fill="#f59e0b"/>
+                  <circle cx="10" cy="-3" r="2" fill="#0f172a"/>
+                  <path class="anim-wing" d="M-5 -4 Q2 -24 11 -6 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.8"/>
+                </g>
+              </g>
+              <g class="anim-bird-r2" transform="translate(0, 128)">
+                <g transform="scale(0.82)">
+                  <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+                  <ellipse cx="4" cy="2" rx="9" ry="5.5" fill="#fef9c3"/>
+                  <polygon points="-15,0 -25,-6 -23,5" fill="#eab308"/>
+                  <polygon points="15,-2 24,0 15,3" fill="#ea580c"/>
+                  <circle cx="10" cy="-3" r="2" fill="#0f172a"/>
+                  <path class="anim-wing" d="M-5 -4 Q2 -24 11 -6 Z" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+                </g>
+              </g>
+              <g class="anim-bird-l1" transform="translate(0, 102)">
+                <g transform="scale(-0.92, 0.92)">
+                  <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+                  <ellipse cx="4" cy="2" rx="9" ry="5.5" fill="#ffe4e6"/>
+                  <polygon points="-15,0 -25,-6 -23,5" fill="#e11d48"/>
+                  <polygon points="15,-2 24,0 15,3" fill="#f59e0b"/>
+                  <circle cx="10" cy="-3" r="2" fill="#0f172a"/>
+                  <path class="anim-wing" d="M-5 -4 Q2 -24 11 -6 Z" fill="#f43f5e" stroke="#be123c" stroke-width="1.8"/>
+                </g>
+              </g>
+              <g class="anim-bird-l2" transform="translate(0, 622)">
+                <g transform="scale(-0.8, 0.8)">
+                  <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+                  <polygon points="-15,0 -25,-6 -23,5" fill="#cbd5e1"/>
+                  <polygon points="15,-2 24,0 15,3" fill="#f59e0b"/>
+                  <circle cx="10" cy="-3" r="2" fill="#0f172a"/>
+                  <path class="anim-wing" d="M-5 -4 Q2 -24 11 -6 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+                </g>
               </g>
             </svg>`;
           }
@@ -9017,11 +9238,20 @@
                 <path d="M55 59 Q65 62 75 59" fill="none" stroke="rgba(253,230,138,0.45)" stroke-width="2" stroke-linecap="round"/>
                 ${oceanGearBack}
                 ${hatBack}
-                <!-- 椅子腳與木頭椅背（位於學生身後／最靠觀看者前方） -->
-                <rect x="44" y="88" width="5.5" height="18" rx="1.5" fill="#9c7448" stroke="#6b4725" stroke-width="1.3"/>
-                <rect x="80.5" y="88" width="5.5" height="18" rx="1.5" fill="#9c7448" stroke="#6b4725" stroke-width="1.3"/>
-                <rect x="41" y="74" width="48" height="18" rx="6" fill="#e5c99f" stroke="#8b5a2b" stroke-width="2"/>
-                <rect x="45" y="76.5" width="40" height="3.5" rx="1.5" fill="rgba(255,255,255,0.38)"/>
+                <!-- 經典校園有靠背木椅（座面＋左右木柱＋上下雙木靠背板＋後腳橫桿） -->
+                <!-- 木椅座面邊緣 -->
+                <rect x="37" y="83" width="56" height="6.5" rx="2.5" fill="#c99558" stroke="#784920" stroke-width="1.8"/>
+                <!-- 左右高腳木立柱（從地面一路延伸到靠背頂端） -->
+                <rect x="40" y="61" width="6.5" height="46" rx="2" fill="#b47b40" stroke="#6b411c" stroke-width="1.6"/>
+                <rect x="83.5" y="61" width="6.5" height="46" rx="2" fill="#b47b40" stroke="#6b411c" stroke-width="1.6"/>
+                <!-- 椅腳下方補強橫木 -->
+                <rect x="46" y="96" width="38" height="4.5" rx="1.5" fill="#a66f37" stroke="#6b411c" stroke-width="1.3"/>
+                <!-- 木椅靠背下橫板 -->
+                <rect x="43" y="75" width="44" height="7" rx="2" fill="#dfb37b" stroke="#784920" stroke-width="1.6"/>
+                <!-- 木椅靠背上寬弧木板（帶溫潤木紋亮光） -->
+                <rect x="39" y="62" width="52" height="11" rx="4" fill="#e8c391" stroke="#784920" stroke-width="2"/>
+                <line x1="45" y1="65.5" x2="85" y2="65.5" stroke="rgba(255,255,255,0.48)" stroke-width="2" stroke-linecap="round"/>
+                <line x1="47" y1="69.5" x2="83" y2="69.5" stroke="rgba(120,73,32,0.22)" stroke-width="1.3" stroke-linecap="round"/>
               </svg>`;
           }
 
@@ -9127,9 +9357,12 @@
                 <polygon points="15,23 115,23 122,41 8,41" fill="#e8e3d5" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
                 <rect x="8" y="40" width="114" height="4" rx="1.4" fill="#d1cbc0" stroke="#94a3b8" stroke-width="1.3"/>
                 <text x="65" y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#64748b">空位</text>
-                <rect x="44" y="88" width="5.5" height="18" rx="1.5" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/>
-                <rect x="80.5" y="88" width="5.5" height="18" rx="1.5" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/>
-                <rect x="42" y="74" width="46" height="18" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                <rect x="37" y="83" width="56" height="6.5" rx="2.5" fill="#c99558" stroke="#784920" stroke-width="1.6"/>
+                <rect x="40" y="61" width="6.5" height="46" rx="2" fill="#b47b40" stroke="#6b411c" stroke-width="1.5"/>
+                <rect x="83.5" y="61" width="6.5" height="46" rx="2" fill="#b47b40" stroke="#6b411c" stroke-width="1.5"/>
+                <rect x="46" y="96" width="38" height="4.5" rx="1.5" fill="#a66f37" stroke="#6b411c" stroke-width="1.2"/>
+                <rect x="43" y="75" width="44" height="7" rx="2" fill="#dfb37b" stroke="#784920" stroke-width="1.5"/>
+                <rect x="39" y="62" width="52" height="11" rx="4" fill="#e8c391" stroke="#784920" stroke-width="1.8"/>
               </svg>`;
           }
           return `
@@ -9193,6 +9426,65 @@
             sorted.slice(0, totalSlots).forEach((no, i) => { order[slots[i]] = no; });
           }
           cls.seatOrder = order;
+        }
+
+        function buildTeacherCharacterSVG(gender = 'female') {
+          if (gender === 'male') {
+            return `
+              <svg viewBox="0 0 64 96" class="w-11 h-16 md:w-12 md:h-[72px] shrink-0 drop-shadow-md" xmlns="http://www.w3.org/2000/svg" title="男老師">
+                <ellipse cx="32" cy="90" rx="18" ry="4.5" fill="rgba(15,23,42,0.22)"/>
+                <!-- 鞋子與西裝長褲 -->
+                <ellipse cx="25" cy="87" rx="6" ry="3.5" fill="#1e293b"/>
+                <ellipse cx="39" cy="87" rx="6" ry="3.5" fill="#1e293b"/>
+                <rect x="21" y="64" width="9.5" height="22" rx="4" fill="#334155" stroke="#1e293b" stroke-width="1.8"/>
+                <rect x="33.5" y="64" width="9.5" height="22" rx="4" fill="#334155" stroke="#1e293b" stroke-width="1.8"/>
+                <!-- 淺藍襯衫＋領帶＋西裝背心感 -->
+                <rect x="17" y="42" width="30" height="26" rx="10" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+                <polygon points="27,42 32,49 37,42" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+                <polygon points="30.5,46 33.5,46 34.5,61 32,64 29.5,61" fill="#dc2626"/>
+                <!-- 手持教鞭／課本 -->
+                <line x1="47" y1="53" x2="59" y2="32" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="16" cy="57" r="4" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                <circle cx="48" cy="54" r="4" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                <!-- 臉部與清爽短髮＋細框眼鏡 -->
+                <circle cx="32" cy="25" r="15.5" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
+                <path d="M16 24 Q17 8 32 8 Q47 8 48 24 Q42 16 32 17 Q22 16 16 24 Z" fill="#27272a"/>
+                <rect x="21" y="22.5" width="9" height="6" rx="2.5" fill="rgba(255,255,255,0.45)" stroke="#334155" stroke-width="1.5"/>
+                <rect x="34" y="22.5" width="9" height="6" rx="2.5" fill="rgba(255,255,255,0.45)" stroke="#334155" stroke-width="1.5"/>
+                <line x1="30" y1="25" x2="34" y2="25" stroke="#334155" stroke-width="1.5"/>
+                <circle cx="25.5" cy="25.5" r="1.6" fill="#1e293b"/>
+                <circle cx="38.5" cy="25.5" r="1.6" fill="#1e293b"/>
+                <path d="M28 32 Q32 35.5 36 32" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>`;
+          }
+          return `
+            <svg viewBox="0 0 64 96" class="w-11 h-16 md:w-12 md:h-[72px] shrink-0 drop-shadow-md" xmlns="http://www.w3.org/2000/svg" title="女老師">
+              <ellipse cx="32" cy="90" rx="18" ry="4.5" fill="rgba(15,23,42,0.22)"/>
+              <!-- 長髮後方披肩 -->
+              <rect x="15" y="20" width="34" height="32" rx="14" fill="#5b3a29" stroke="#1e293b" stroke-width="1.8"/>
+              <!-- 雙腳與鞋子 -->
+              <rect x="24" y="72" width="5.5" height="14" rx="2.5" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+              <rect x="34.5" y="72" width="5.5" height="14" rx="2.5" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+              <ellipse cx="26.5" cy="87" rx="5.5" ry="3.2" fill="#475569"/>
+              <ellipse cx="37.5" cy="87" rx="5.5" ry="3.2" fill="#475569"/>
+              <!-- 優雅過膝裙 -->
+              <polygon points="20,60 44,60 48,77 16,77" fill="#94a3b8" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- 暖粉柔美上衣＋白領子 -->
+              <rect x="18" y="42" width="28" height="21" rx="9" fill="#fbcfe8" stroke="#9d174d" stroke-width="1.9"/>
+              <polygon points="26,42 32,48 38,42" fill="#ffffff" stroke="#ec4899" stroke-width="1.3"/>
+              <!-- 手持小教鞭 -->
+              <line x1="47" y1="53" x2="59" y2="32" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="16.5" cy="55" r="3.8" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+              <circle cx="47.5" cy="53" r="3.8" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+              <!-- 臉部與柔和瀏海＋腮紅 -->
+              <circle cx="32" cy="25" r="15" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
+              <path d="M16 25 Q17 8 32 8 Q47 8 48 25 Q42 16 32 18 Q22 16 16 25 Z" fill="#5b3a29"/>
+              <circle cx="26" cy="26" r="1.8" fill="#1e293b"/>
+              <circle cx="38" cy="26" r="1.8" fill="#1e293b"/>
+              <circle cx="22" cy="29.5" r="2.2" fill="#fca5a5" opacity="0.75"/>
+              <circle cx="42" cy="29.5" r="2.2" fill="#fca5a5" opacity="0.75"/>
+              <path d="M28 32 Q32 35.5 36 32" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>`;
         }
 
         function renderClassroomLandmarks(cls) {
@@ -9261,24 +9553,32 @@
           // 學生視角上方立式黑板（對照 image_26df4a.jpg）
           const cbToday = getContactDay(cls, todayISO());
           const cbPreviewLines = (cbToday.items || []).slice(0, 3).map((it, i) => { const st = getCbStickerMeta(it.tag); const b = st ? `<span class="inline-block px-1 mr-1 rounded text-[9px] font-black ${st.boardCls}">${st.label}</span>` : ''; return `<div class="truncate">${i + 1}. ${b}${escapeHTML(it.text)}</div>`; }).join('') || '<div>專心上課・快樂學習</div>';
+          const tGender = app.teacherGender === 'male' ? 'male' : 'female';
+          const teacherCharSVG = buildTeacherCharacterSVG(tGender);
+          const teacherEmoji = tGender === 'male' ? '👨‍🏫' : '👩‍🏫';
           const chalkboardTopHTML = `
-            <div class="flex flex-col items-center w-full">
-              <div class="bg-[#234736] border-[5px] border-[#8b5a2b] rounded-xl px-5 py-1.5 shadow-xl max-w-[540px] w-full text-left text-emerald-50">
-                <div class="flex items-center justify-between text-xs font-black text-amber-300 border-b border-white/15 pb-0.5 mb-0.5">
-                  <span>📒 ${escapeHTML(cls.name)} 黑板・${formatTWDate()}</span>
-                  <span class="text-emerald-200">學生視角（面向黑板）</span>
-                </div>
-                <div class="text-[11px] font-bold space-y-0.5 opacity-95">${cbPreviewLines}</div>
+            <div class="flex items-end justify-center gap-2.5 w-full">
+              <div class="flex flex-col items-center shrink-0 -mb-1" title="可在「班級設定 → 外觀」切換男／女老師">
+                ${teacherCharSVG}
               </div>
-              <div class="podium-wood-desk -mt-1 px-9 py-1 flex items-center justify-center text-amber-50">
-                <span class="text-[11px] font-black tracking-widest drop-shadow-xs">🏫 講桌</span>
+              <div class="flex flex-col items-center max-w-[520px] flex-1 min-w-0">
+                <div class="bg-[#234736] border-[5px] border-[#8b5a2b] rounded-xl px-5 py-1.5 shadow-xl w-full text-left text-emerald-50">
+                  <div class="flex items-center justify-between text-xs font-black text-amber-300 border-b border-white/15 pb-0.5 mb-0.5">
+                    <span>📒 ${escapeHTML(cls.name)} 黑板・${formatTWDate()}</span>
+                    <span class="text-emerald-200">學生視角（面向黑板）</span>
+                  </div>
+                  <div class="text-[11px] font-bold space-y-0.5 opacity-95">${cbPreviewLines}</div>
+                </div>
+                <div class="podium-wood-desk -mt-1 px-9 py-1 flex items-center justify-center text-amber-50">
+                  <span class="text-[11px] font-black tracking-widest drop-shadow-xs">🏫 講桌</span>
+                </div>
               </div>
             </div>`;
 
-          // 精巧立體木頭講桌（對照參考圖下方中央，不佔座位大字高度）
+          // 精巧立體木頭講桌（對照參考圖下方中央，自動帶入設定之男／女老師圖示）
           const podiumHTML = `
             <div class="podium-wood-desk px-8 py-1.5 flex items-center justify-center gap-2 text-amber-50">
-              <span class="text-xs font-black tracking-widest drop-shadow-xs">🏫 講桌（${teacherPerspective ? '老師視角' : '學生視角'}）</span>
+              <span class="text-xs font-black tracking-widest drop-shadow-xs">${teacherEmoji} 講桌（${teacherPerspective ? '老師視角' : '學生視角'}）</span>
             </div>`;
 
           if ($('scene-back-wall') && $('scene-front-podium')) {
@@ -9298,8 +9598,9 @@
           const fScale = state.ui.seatFontScale || 1.2;
 
           if ($('btn-seat-perspective')) {
+            const tIcon = app.teacherGender === 'male' ? '👨‍🏫' : '👩‍🏫';
             $('btn-seat-perspective').textContent = app.teacherPerspective
-              ? '👩‍🏫 老師視角（講桌在下）'
+              ? `${tIcon} 老師視角（講桌在下）`
               : '🧑‍🎓 學生視角（黑板在上）';
           }
           if ($('seat-theme-quick')) $('seat-theme-quick').value = app.theme || 'classroom';
@@ -10404,6 +10705,8 @@
           if ($('set-bulletin-show')) $('set-bulletin-show').className = `px-3.5 py-1.5 rounded-lg transition ${!app.hideBulletin ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-bulletin-hide')) $('set-bulletin-hide').className = `px-3.5 py-1.5 rounded-lg transition ${app.hideBulletin ? 'bg-amber-400 text-slate-950' : 'text-slate-600'}`;
 
+          if ($('set-teacher-female')) $('set-teacher-female').className = `px-2.5 py-1 rounded-md transition ${app.teacherGender !== 'male' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          if ($('set-teacher-male')) $('set-teacher-male').className = `px-2.5 py-1 rounded-md transition ${app.teacherGender === 'male' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-ac-off')) $('set-ac-off').className = `px-2.5 py-1 rounded-md transition ${!app.showAC ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-ac-on')) $('set-ac-on').className = `px-2.5 py-1 rounded-md transition ${app.showAC ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-clk-analog')) $('set-clk-analog').className = `px-2.5 py-1 rounded-md transition ${(app.clockStyle || 'analog') === 'analog' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
@@ -12319,6 +12622,8 @@
           document.querySelectorAll('.set-desk-btn').forEach(btn => {
             btn.addEventListener('click', () => { getCls().appearance.deskItem = btn.dataset.desk; renderSettingsAppearance(); renderSeats(); });
           });
+          on('set-teacher-female', 'click', () => { getCls().appearance.teacherGender = 'female'; renderSettingsAppearance(); renderSeats(); });
+          on('set-teacher-male', 'click', () => { getCls().appearance.teacherGender = 'male'; renderSettingsAppearance(); renderSeats(); });
           on('set-ac-off', 'click', () => { getCls().appearance.showAC = false; renderSettingsAppearance(); renderSeats(); });
           on('set-ac-on', 'click', () => { getCls().appearance.showAC = true; renderSettingsAppearance(); renderSeats(); });
           on('set-clk-analog', 'click', () => { getCls().appearance.clockStyle = 'analog'; renderSettingsAppearance(); renderSeats(); });
