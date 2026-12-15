@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.3 作業區個人缺交總覽版</title>
+  <title>班級經營互動大螢幕系統 v3.4 行事曆PDF匯入＋假日值日生＋名牌與選單修正版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -70,10 +70,16 @@
     }
     body.is-fullscreen #bottom-dock-wrapper {
       left: calc(50% + 61px);
-      max-width: calc(98vw - 122px);
+      max-width: calc(100vw - 134px);
     }
     body.is-fullscreen #bottom-dock {
-      max-width: calc(96vw - 122px);
+      max-width: 100%;
+      padding: 4px 6px;
+      gap: 3px;
+    }
+    body.is-fullscreen #bottom-dock .dock-btn {
+      padding: 4px 7px;
+      font-size: 12px;
     }
 
     /* 三級權限隔離：.teacher-only 僅限最高權限老師；.helper-can 老師與教室小幫手皆可使用 */
@@ -144,12 +150,20 @@
     body.minimal-mode .clock-scale-target { transform: scale(1.24); }
     body.minimal-mode .reminder-scale-target { transform: scale(1.12); }
 
-    /* 可收摺底部工具列 */
+    /* 可收摺底部工具列（放大或全螢幕時自動緊湊換行，右側選單絕不被裁切） */
     #bottom-dock-wrapper {
+      width: max-content;
+      max-width: calc(100vw - 16px);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     }
+    #bottom-dock {
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 4px;
+    }
     body.dock-collapsed #bottom-dock-wrapper {
-      transform: translate(-50%, calc(100% - 34px));
+      transform: translate(-50%, calc(100% - 28px));
     }
     body.dock-collapsed .stage-pad {
       padding-bottom: 2.25rem !important;
@@ -371,12 +385,12 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      gap: 6px 10px;
+      gap: 4px 8px;
       align-items: stretch;
       justify-items: center;
     }
 
-    /* 每個學生座位格 */
+    /* 每個學生座位格：上方完整呈現頭與上半身＋課桌，下方獨立呈現名牌絕不互遮 */
     .cute-seat-cell {
       position: relative;
       width: 100%;
@@ -386,7 +400,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: 1px 2px 2px;
+      padding: 1px 2px 1px;
       border-radius: 14px;
       cursor: pointer;
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
@@ -400,12 +414,12 @@
     }
     .cute-svg-holder {
       flex: 1 1 0%;
-      min-height: 26px;
+      min-height: 0;
       width: 100%;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      filter: drop-shadow(0px 5px 4px rgba(15, 23, 42, 0.24));
+      filter: drop-shadow(0px 4px 3px rgba(15, 23, 42, 0.22));
     }
     .cute-seat-cell.is-selected .cute-svg-holder {
       filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.98)) drop-shadow(0px 4px 4px rgba(15, 23, 42, 0.22));
@@ -418,37 +432,31 @@
       display: block;
     }
 
-    /* 超大高對比清晰名牌（坐桌椅時懸浮於桌面頂緣上方，完整露出立體課桌與桌腳） */
+    /* 超大高對比清晰名牌（獨立排在課桌正下方，完整露出學生頭部與上半身、名牌也完整呈現） */
     .cute-nameplate {
       position: relative;
       z-index: 9;
-      margin-top: -10px;
+      margin-top: 1px;
       width: 96%;
+      max-width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 2px 7px 2px 4px;
+      padding: 2px 6px 2px 4px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.98);
       color: #0f172a;
       border: 2px solid #234736;
-      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.24);
-      line-height: 1.1;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      line-height: 1.12;
       flex-shrink: 0;
       overflow: hidden;
     }
-    .cute-seat-cell.has-desk .cute-svg-holder {
-      height: 100%;
-    }
     .cute-seat-cell.has-desk .cute-nameplate {
-      position: absolute;
-      left: 50%;
-      bottom: 40%;
-      transform: translateX(-50%);
-      margin-top: 0;
-      width: 92%;
-      max-width: 96%;
+      margin-top: -2px;
+      width: 96%;
+      max-width: 100%;
     }
     /* 任務區動物跑道與跳躍動畫 */
     @keyframes taskRunnerHop {
@@ -628,7 +636,7 @@
 <body class="h-screen w-screen overflow-hidden flex flex-col">
 
   <!-- ==================== 頂部狀態列（全螢幕時自動移到左側） ==================== -->
-  <header id="top-bar" class="bg-[#234736] text-white px-3 md:px-5 py-2 flex items-center justify-between gap-2 shadow-md z-30 shrink-0">
+  <header id="top-bar" class="bg-[#234736] text-white px-3 md:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-md z-30 shrink-0">
     <div class="flex items-center gap-2 flex-wrap">
       <div class="hidden sm:flex items-center gap-2 bg-black/25 px-3 py-1.5 rounded-xl border border-white/10 text-xs md:text-sm font-bold">
         <span id="header-date-time" class="tabular-nums text-emerald-100">--/-- --:--</span>
@@ -636,7 +644,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.3 作業區個人缺交總覽</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.4 PDF行事曆＋假日值日生</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -1562,11 +1570,11 @@
   </main>
 
   <!-- ==================== 底部可收摺導覽列 ==================== -->
-  <div id="bottom-dock-wrapper" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center max-w-[98vw]">
+  <div id="bottom-dock-wrapper" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
     <button id="btn-toggle-dock" class="helper-can px-4 py-0.5 rounded-t-xl bg-[#234736] text-emerald-100 text-[11px] font-black shadow border border-b-0 border-white/15 hover:bg-emerald-900">
       <span id="dock-arrow">▼ 收合選單</span>
     </button>
-    <nav id="bottom-dock" class="bg-[#234736]/95 backdrop-blur-md text-white px-2 py-1.5 rounded-2xl shadow-2xl border border-white/15 flex items-center gap-1 overflow-x-auto max-w-[96vw] custom-scroll">
+    <nav id="bottom-dock" class="bg-[#234736]/95 backdrop-blur-md text-white px-2 py-1.5 rounded-2xl shadow-2xl border border-white/15 flex flex-wrap items-center justify-center gap-1">
       <button data-tab="clock" class="dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">⏰<span>大時鐘</span></button>
       <button data-tab="tasks" class="dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">✅<span>任務區</span></button>
       <button data-tab="hwzone" class="dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">📚<span>作業區</span></button>
@@ -1687,15 +1695,42 @@
                 </select>
               </div>
             </div>
-            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
-              <input id="set-duty-skip-weekend" type="checkbox" checked class="accent-emerald-700 w-4 h-4" />
-              <span>自動跳過週六、週日（上課日才排班）</span>
-            </label>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                <input id="set-duty-skip-weekend" type="checkbox" checked class="accent-emerald-700 w-4 h-4" />
+                <span>自動跳過週六、週日</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 cursor-pointer">
+                <input id="set-duty-skip-national" type="checkbox" checked class="accent-emerald-700 w-4 h-4" />
+                <span>🇹🇼 自動跳過國定假日（2025–2028 含補假）</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-900 cursor-pointer" title="自動讀取行事曆中含有「放假、補假、休假、停課、寒假、暑假」等字樣的日期並略過排班">
+                <input id="set-duty-skip-cal-holiday" type="checkbox" checked class="accent-sky-700 w-4 h-4" />
+                <span>📆 連動跳過行事曆放假／補假日</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 學校特殊節日／停課不排班日（老師手動登錄） -->
+          <div class="bg-rose-50/75 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-sm text-rose-950">🏫 學校特殊節日／不排班日（老師手動登錄，自動跳過排班）</div>
+                <div class="text-[11px] font-bold text-rose-800/80">如：校慶補假、運動會補假、全校彈性放假、颱風停課等，登錄後按「產生整學期排班」就會自動略過這些日期。</div>
+              </div>
+              <span id="set-duty-sp-count" class="px-2 py-0.5 rounded-full bg-white border border-rose-200 text-rose-800 font-black text-[11px]">已登錄 0 天</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 bg-white border border-rose-200 rounded-xl p-2">
+              <input id="set-duty-sp-date" type="date" class="px-2.5 py-1.5 rounded-lg border font-bold text-xs bg-slate-50" />
+              <input id="set-duty-sp-name" type="text" placeholder="特殊節日或休假名稱（例：校慶補假、運動會補假）" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg border font-bold text-xs" />
+              <button type="button" id="btn-duty-sp-add" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition active:scale-95">＋ 新增特殊假日</button>
+            </div>
+            <div id="set-duty-sp-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto custom-scroll"></div>
           </div>
 
           <div class="bg-white border border-[#E8DEC8] rounded-2xl p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-sm font-black text-[#234736]">📋 學期值日生總表（每行：日期 值日生，支援直接貼上 Excel／CSV）</div>
+              <div class="text-sm font-black text-[#234736]">📋 學期值日生總表（每行：日期 值日生，支援手動登錄／貼上 Excel）</div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs cursor-pointer">
                   ⬆️ 匯入 CSV/TXT
@@ -1705,7 +1740,13 @@
                 <button type="button" id="btn-duty-clear" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">🗑 清空</button>
               </div>
             </div>
-            <textarea id="set-duty-textarea" rows="8" placeholder="範例（支援西元或民國年）：&#10;2026-12-10 1號、2號&#10;2026-12-11 3號、4號&#10;115/12/14 5號、6號"
+            <!-- 單日手動登錄／修改列 -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <input id="set-duty-manual-date" type="date" class="px-2 py-1 rounded-lg border font-bold text-xs bg-white" />
+              <input id="set-duty-manual-val" type="text" placeholder="手動輸入該日值日生（例：5號、6號，或「特殊活動免排」）" class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border font-bold text-xs bg-white" />
+              <button type="button" id="btn-duty-manual-add" class="px-3 py-1 rounded-lg bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs transition active:scale-95">＋ 手動登錄</button>
+            </div>
+            <textarea id="set-duty-textarea" rows="7" placeholder="範例（支援西元或民國年）：&#10;2026-12-10 1號、2號&#10;2026-12-11 3號、4號&#10;115/12/14 5號、6號"
               class="w-full p-3 rounded-2xl border border-slate-300 font-bold text-xs font-mono leading-relaxed"></textarea>
           </div>
         </div>
@@ -1743,8 +1784,8 @@
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs cursor-pointer shadow-xs">
-                  ⬆️ 匯入 CSV / TXT / ICS
-                  <input id="input-cal-import" type="file" accept=".csv,.txt,.ics" class="hidden" />
+                  ⬆️ 匯入 PDF / CSV / TXT / ICS
+                  <input id="input-cal-import" type="file" accept=".pdf,.csv,.txt,.ics" class="hidden" />
                 </label>
                 <button type="button" id="btn-cal-sample" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 hover:bg-sky-100 text-sky-900 font-bold text-xs">⬇️ 範例檔</button>
                 <button type="button" id="btn-cal-clear" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">🗑 清空全部</button>
@@ -2100,7 +2141,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.3）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.4）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2666,8 +2707,8 @@
             <div class="text-xs md:text-sm font-black text-[#234736]">2. 放入「<span id="sc-edit-school-label">預設學校</span>」行事曆（單筆／批次貼上／匯入檔案）</div>
             <div class="flex flex-wrap items-center gap-1.5">
               <label class="px-2.5 py-1 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs cursor-pointer shadow-2xs">
-                ⬆️ 匯入 CSV / TXT / ICS
-                <input id="input-sc-import" type="file" accept=".csv,.txt,.ics" class="hidden" />
+                ⬆️ 匯入 PDF / CSV / TXT / ICS
+                <input id="input-sc-import" type="file" accept=".pdf,.csv,.txt,.ics" class="hidden" />
               </label>
               <button type="button" id="btn-sc-sample" class="px-2.5 py-1 rounded-xl bg-white border border-sky-200 hover:bg-sky-100 text-sky-900 font-bold text-xs">⬇️ 範例檔</button>
             </div>
@@ -2822,14 +2863,16 @@
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2 items-center"></div>
 <!-- ===== 第 2 段結束 ===== -->
 
-<!-- 引入 Firebase Realtime Database SDK -->
+<!-- 引入 PDF.js 供行事曆直接匯入 PDF 解析 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- 引入 Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.3';
+        const APP_VERSION = 'v3.4';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3573,6 +3616,9 @@
               cls.dutySchedule = Object.assign({}, def.dutySchedule, cls.dutySchedule);
               if (!cls.dutySchedule.entries || typeof cls.dutySchedule.entries !== 'object') cls.dutySchedule.entries = {};
             }
+            if (typeof cls.dutySchedule.skipNationalHolidays !== 'boolean') cls.dutySchedule.skipNationalHolidays = true;
+            if (typeof cls.dutySchedule.skipCalendarHolidays !== 'boolean') cls.dutySchedule.skipCalendarHolidays = true;
+            if (!cls.dutySchedule.specialHolidays || typeof cls.dutySchedule.specialHolidays !== 'object') cls.dutySchedule.specialHolidays = {};
             const rawGroups = cls.groupRace ? toArray(cls.groupRace.groups) : [];
             if (!cls.groupRace || !rawGroups.length) {
               cls.groupRace = createDefaultGroupRace(cls.students);
@@ -8563,66 +8609,68 @@
 
           // 桌上道具（精準擺放於立體奶白桌面上）
           const deskPropSVG = deskItem === 'book'
-            ? `<polygon points="34,82 64,82 67,93 31,93" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
-               <line x1="49" y1="82" x2="49" y2="93" stroke="#94a3b8" stroke-width="1.5"/>
-               <line x1="76" y1="85" x2="94" y2="91" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round"/>`
+            ? `<polygon points="34,79 64,79 67,88 31,88" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+               <line x1="49" y1="79" x2="49" y2="88" stroke="#94a3b8" stroke-width="1.5"/>
+               <line x1="76" y1="81" x2="94" y2="86" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>`
             : deskItem === 'milk'
-              ? `<rect x="82" y="73" width="14" height="19" rx="2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
-                 <rect x="82" y="78" width="14" height="7" fill="#38bdf8"/>
-                 <polygon points="82,73 89,67 96,73" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>`
+              ? `<rect x="84" y="70" width="13" height="17" rx="2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+                 <rect x="84" y="75" width="13" height="6" fill="#38bdf8"/>
+                 <polygon points="84,70 90.5,65 97,70" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>`
               : '';
 
-          // 立體教室課桌椅（對照參考圖：完整奶白長方桌面＋灰色抽屜層＋4支立體桌腳＋地面投影）
+          // 精簡上下留白、完整呈現學生頭與上半身＋精巧立體課桌（名牌排在正下方絕不遮臉與身體）
+          const hasHat = !!(app.holiday && app.holiday !== 'none');
+          const vb = hasHat ? '0 2 130 111' : '0 13 130 100';
           return `
-            <svg viewBox="0 0 130 132" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
               <!-- 地面立體陰影 -->
-              <ellipse cx="65" cy="123" rx="54" ry="7.5" fill="rgba(15,23,42,0.18)"/>
+              <ellipse cx="65" cy="108" rx="52" ry="5.5" fill="rgba(15,23,42,0.16)"/>
               <!-- 椅子靠背 -->
-              <rect x="41" y="47" width="48" height="22" rx="7" fill="#d4b082" stroke="#8b5a2b" stroke-width="2"/>
-              <!-- 學生角色（平移置中於 x=65，對齊原 106 座標中心 53 -> +12） -->
+              <rect x="40" y="48" width="50" height="23" rx="7" fill="#d4b082" stroke="#8b5a2b" stroke-width="2"/>
+              <!-- 學生角色（完整頭部＋雙眼微笑＋完整上半身上衣） -->
               <g transform="translate(12, 0)">
-                <rect x="33" y="52" width="40" height="26" rx="13" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
-                <circle cx="53" cy="36" r="18.5" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
-                <path d="M34 35 Q35 16 53 16 Q71 16 72 35 Q64 26 53 27 Q42 26 34 35 Z" fill="${hair}"/>
-                <circle cx="46" cy="37" r="2.2" fill="#1e293b"/>
-                <circle cx="60" cy="37" r="2.2" fill="#1e293b"/>
-                <circle cx="41" cy="41" r="2.4" fill="#fca5a5" opacity="0.72"/>
-                <circle cx="65" cy="41" r="2.4" fill="#fca5a5" opacity="0.72"/>
-                <path d="M49 43 Q53 47 57 43" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                <rect x="31" y="51" width="44" height="28" rx="14" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="53" cy="35" r="18.5" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
+                <path d="M34 34 Q35 15 53 15 Q71 15 72 34 Q64 25 53 26 Q42 25 34 34 Z" fill="${hair}"/>
+                <circle cx="46" cy="36" r="2.3" fill="#1e293b"/>
+                <circle cx="60" cy="36" r="2.3" fill="#1e293b"/>
+                <circle cx="41" cy="40" r="2.5" fill="#fca5a5" opacity="0.72"/>
+                <circle cx="65" cy="40" r="2.5" fill="#fca5a5" opacity="0.72"/>
+                <path d="M48.5 42.5 Q53 46.5 57.5 42.5" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round"/>
                 ${oceanGear}
                 ${hat}
               </g>
               <!-- 立體課桌後方兩支金屬桌腳 -->
-              <rect x="23" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
-              <rect x="102" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
+              <rect x="23" y="90" width="5" height="16" rx="1.5" fill="#64748b"/>
+              <rect x="102" y="90" width="5" height="16" rx="1.5" fill="#64748b"/>
               <!-- 課桌下層灰色抽屜／書箱 -->
-              <rect x="17" y="93" width="96" height="13" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
-              <rect x="24" y="97" width="82" height="5" rx="1.5" fill="#94a3b8" opacity="0.55"/>
+              <rect x="17" y="88" width="96" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>
+              <rect x="24" y="91" width="82" height="4" rx="1.2" fill="#94a3b8" opacity="0.55"/>
               <!-- 立體課桌前方兩支金屬桌腳＋黑色腳墊 -->
-              <rect x="14" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
-              <rect x="110" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
-              <rect x="13.5" y="122" width="7" height="3.5" rx="1" fill="#334155"/>
-              <rect x="109.5" y="122" width="7" height="3.5" rx="1" fill="#334155"/>
+              <rect x="14" y="89" width="6" height="20" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <rect x="110" y="89" width="6" height="20" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <rect x="13.5" y="106.5" width="7" height="3" rx="1" fill="#334155"/>
+              <rect x="109.5" y="106.5" width="7" height="3" rx="1" fill="#334155"/>
               <!-- 課桌奶白色立體透視桌面＋厚實桌緣 -->
-              <polygon points="15,76 115,76 124,93 6,93" fill="#f7f1e1" stroke="#b5aa94" stroke-width="2.2" stroke-linejoin="round"/>
-              <rect x="6" y="92" width="118" height="4.5" rx="1.5" fill="#ded5bf" stroke="#a69b84" stroke-width="1.4"/>
+              <polygon points="15,75 115,75 123,88 7,88" fill="#f7f1e1" stroke="#b5aa94" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="7" y="87" width="116" height="4" rx="1.4" fill="#ded5bf" stroke="#a69b84" stroke-width="1.3"/>
               ${deskPropSVG}
             </svg>`;
         }
 
         function buildEmptyDeskSVG() {
           return `
-            <svg viewBox="0 0 130 132" xmlns="http://www.w3.org/2000/svg" opacity="0.72">
-              <ellipse cx="65" cy="123" rx="52" ry="7" fill="rgba(15,23,42,0.14)"/>
+            <svg viewBox="0 13 130 100" xmlns="http://www.w3.org/2000/svg" opacity="0.72">
+              <ellipse cx="65" cy="108" rx="50" ry="5" fill="rgba(15,23,42,0.14)"/>
               <rect x="42" y="50" width="46" height="22" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
-              <rect x="23" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
-              <rect x="102" y="96" width="5" height="23" rx="1.5" fill="#64748b"/>
-              <rect x="17" y="93" width="96" height="13" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
-              <rect x="14" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
-              <rect x="110" y="94" width="6" height="31" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
-              <polygon points="15,76 115,76 124,93 6,93" fill="#e8e3d5" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
-              <rect x="6" y="92" width="118" height="4.5" rx="1.5" fill="#d1cbc0" stroke="#94a3b8" stroke-width="1.4"/>
-              <text x="65" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#64748b">空位</text>
+              <rect x="23" y="90" width="5" height="16" rx="1.5" fill="#64748b"/>
+              <rect x="102" y="90" width="5" height="16" rx="1.5" fill="#64748b"/>
+              <rect x="17" y="88" width="96" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>
+              <rect x="14" y="89" width="6" height="20" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <rect x="110" y="89" width="6" height="20" rx="1.8" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <polygon points="15,75 115,75 123,88 7,88" fill="#e8e3d5" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="7" y="87" width="116" height="4" rx="1.4" fill="#d1cbc0" stroke="#94a3b8" stroke-width="1.3"/>
+              <text x="65" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#64748b">空位</text>
             </svg>`;
         }
 
@@ -8814,9 +8862,10 @@
           grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
           grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
 
-          // 依教室欄數自動計算超大清晰字級（老師在大螢幕前／教室後方都能一眼看清）
-          const baseSceneName = cols <= 5 ? 20 : cols <= 6 ? 17 : cols <= 7 ? 15 : 13;
-          const sceneNamePx = Math.max(13, Math.min(34, Math.round(baseSceneName * fScale)));
+          // 依教室欄數與列數自動平衡名牌與角色大小（確保頭＋上半身＋名牌三者皆完整清晰）
+          const rowFactor = rows >= 6 ? 0.84 : rows >= 5 ? 0.92 : 1.0;
+          const baseSceneName = (cols <= 5 ? 19 : cols <= 6 ? 16 : cols <= 7 ? 14 : 13) * rowFactor;
+          const sceneNamePx = Math.max(12, Math.min(28, Math.round(baseSceneName * fScale)));
           const sceneNoPx = Math.max(11, Math.min(22, Math.round(sceneNamePx * 0.62)));
 
           const baseCardName = cols <= 5 ? 34 : cols <= 6 ? 30 : cols <= 7 ? 24 : 20;
@@ -9465,15 +9514,261 @@
             </div>`).join('');
         }
 
+        // 台灣國定假日（2025–2028，含春節連假、補假及 2025 新制國定假日：教師節、光復節、行憲紀念日）
+        const TW_NATIONAL_HOLIDAYS = {
+          // 2025
+          '2025-01-01': '元旦',
+          '2025-01-25': '春節連假', '2025-01-26': '春節連假', '2025-01-27': '小年夜(補假)', '2025-01-28': '除夕',
+          '2025-01-29': '春節初一', '2025-01-30': '春節初二', '2025-01-31': '春節初三', '2025-02-01': '春節連假', '2025-02-02': '春節連假',
+          '2025-02-28': '和平紀念日',
+          '2025-04-03': '兒童節(補假)', '2025-04-04': '兒童節及清明節', '2025-04-05': '清明連假', '2025-04-06': '清明連假',
+          '2025-05-01': '勞動節',
+          '2025-05-30': '端午節(補假)', '2025-05-31': '端午節',
+          '2025-09-28': '教師節', '2025-09-29': '教師節(補假)',
+          '2025-10-06': '中秋節',
+          '2025-10-10': '國慶日',
+          '2025-10-24': '光復節(補假)', '2025-10-25': '光復節',
+          '2025-12-25': '行憲紀念日',
+          // 2026
+          '2026-01-01': '元旦',
+          '2026-02-14': '春節連假', '2026-02-15': '小年夜', '2026-02-16': '除夕',
+          '2026-02-17': '春節初一', '2026-02-18': '春節初二', '2026-02-19': '春節初三', '2026-02-20': '春節補假',
+          '2026-02-27': '和平紀念日(補假)', '2026-02-28': '和平紀念日',
+          '2026-04-03': '兒童節(補假)', '2026-04-04': '兒童節', '2026-04-05': '清明節', '2026-04-06': '清明節(補假)',
+          '2026-05-01': '勞動節',
+          '2026-06-19': '端午節',
+          '2026-09-25': '中秋節',
+          '2026-09-28': '教師節',
+          '2026-10-09': '國慶日(補假)', '2026-10-10': '國慶日',
+          '2026-10-25': '光復節', '2026-10-26': '光復節(補假)',
+          '2026-12-25': '行憲紀念日',
+          // 2027
+          '2027-01-01': '元旦',
+          '2027-02-04': '小年夜', '2027-02-05': '除夕', '2027-02-06': '春節初一',
+          '2027-02-07': '春節初二', '2027-02-08': '春節初三', '2027-02-09': '春節補假', '2027-02-10': '春節補假',
+          '2027-02-28': '和平紀念日', '2027-03-01': '和平紀念日(補假)',
+          '2027-04-02': '兒童節(補假)', '2027-04-03': '清明連假', '2027-04-04': '兒童節', '2027-04-05': '清明節',
+          '2027-04-30': '勞動節(補假)', '2027-05-01': '勞動節',
+          '2027-06-09': '端午節',
+          '2027-09-15': '中秋節',
+          '2027-09-28': '教師節',
+          '2027-10-10': '國慶日', '2027-10-11': '國慶日(補假)',
+          '2027-10-25': '光復節',
+          '2027-12-24': '行憲紀念日(補假)', '2027-12-25': '行憲紀念日',
+          // 2028
+          '2028-01-01': '元旦', '2028-01-03': '元旦(補假)',
+          '2028-01-24': '小年夜', '2028-01-25': '除夕', '2028-01-26': '春節初一',
+          '2028-01-27': '春節初二', '2028-01-28': '春節初三', '2028-01-29': '春節連假', '2028-01-30': '春節連假',
+          '2028-02-28': '和平紀念日',
+          '2028-04-03': '兒童節(補假)', '2028-04-04': '兒童節及清明節',
+          '2028-05-01': '勞動節',
+          '2028-05-28': '端午節', '2028-05-29': '端午節(補假)',
+          '2028-09-28': '教師節',
+          '2028-10-03': '中秋節',
+          '2028-10-10': '國慶日',
+          '2028-10-25': '光復節',
+          '2028-12-25': '行憲紀念日'
+        };
+
+        function getCalendarHolidayMap() {
+          const map = {};
+          const holidayRe = /(放假|補假|休假|停課|彈性放假|國定假日|校慶補假|運動會補假|調整放假)/;
+          const allEvs = [...(state.calendarEvents || []), ...(state.useSharedCalendar !== false ? (runtime.sharedCalendar || []) : [])];
+          allEvs.forEach(ev => {
+            if (ev && ev.date && holidayRe.test(String(ev.title || ''))) {
+              map[ev.date] = String(ev.title).trim();
+            }
+          });
+          return map;
+        }
+
+        function renderDutySpecialHolidaysList() {
+          const cls = getCls();
+          if (!cls.dutySchedule) cls.dutySchedule = { entries: {}, specialHolidays: {} };
+          if (!cls.dutySchedule.specialHolidays || typeof cls.dutySchedule.specialHolidays !== 'object') {
+            cls.dutySchedule.specialHolidays = {};
+          }
+          const entries = Object.entries(cls.dutySchedule.specialHolidays)
+            .filter(([d]) => d)
+            .sort((a, b) => a[0].localeCompare(b[0]));
+          if ($('set-duty-sp-count')) $('set-duty-sp-count').textContent = `已登錄 ${entries.length} 天`;
+          const listEl = $('set-duty-sp-list');
+          if (!listEl) return;
+          if (!entries.length) {
+            listEl.innerHTML = '<span class="text-[11px] font-bold text-slate-400">尚未登錄學校特殊假日（國定假日與週六日已由系統自動跳過）</span>';
+            return;
+          }
+          listEl.innerHTML = entries.map(([d, reason]) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-rose-300 text-rose-900 font-black text-[11px] shadow-2xs">
+              <span class="tabular-nums text-rose-700">${escapeHTML(d)}</span>
+              <span>${escapeHTML(reason || '特殊假日')}</span>
+              <button type="button" data-spdate="${escapeHTML(d)}" class="duty-sp-del-btn text-rose-500 hover:text-rose-800 font-black pl-0.5" title="移除此特殊假日">✕</button>
+            </span>`).join('');
+        }
+
+        async function extractLinesFromPdfFile(file) {
+          if (typeof pdfjsLib === 'undefined') {
+            throw new Error('PDF 解析元件尚未載入，請確認網路連線後重新整理再試');
+          }
+          if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          }
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const allLines = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const tc = await page.getTextContent();
+            // 依 Y 座標分組並依 X 座標排序，精準還原台灣學校行事曆表格列
+            const rows = [];
+            (tc.items || []).forEach(it => {
+              const s = String(it.str || '').trim();
+              if (!s) return;
+              const x = it.transform ? it.transform[4] : 0;
+              const y = it.transform ? it.transform[5] : 0;
+              let target = rows.find(r => Math.abs(r.y - y) <= 5.5);
+              if (!target) {
+                target = { y, items: [] };
+                rows.push(target);
+              }
+              target.items.push({ x, str: s });
+            });
+            rows.sort((a, b) => b.y - a.y);
+            rows.forEach(r => {
+              r.items.sort((a, b) => a.x - b.x);
+              const lineStr = r.items.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+              if (lineStr) allLines.push(lineStr);
+            });
+          }
+          return allLines;
+        }
+
+        function resolveAcademicDateISO(yRaw, mNum, dNum, acadRocYear, fallbackYear) {
+          if (!(mNum >= 1 && mNum <= 12 && dNum >= 1 && dNum <= 31)) return '';
+          let year = fallbackYear;
+          if (yRaw != null && yRaw !== '') {
+            const yInt = parseInt(yRaw, 10);
+            if (yInt >= 1900 && yInt <= 2100) year = yInt;
+            else if (yInt >= 80 && yInt <= 200) year = yInt + 1911;
+          } else if (acadRocYear) {
+            // 學年度：8～12 月屬該民國年，1～7 月屬隔年
+            year = mNum >= 8 ? (acadRocYear + 1911) : (acadRocYear + 1912);
+          }
+          return `${year}-${pad2(mNum)}-${pad2(dNum)}`;
+        }
+
+        function parsePdfCalendarLines(lines, fileName = '') {
+          const fullText = [fileName, ...lines].join('\n');
+          // 偵測學年度（例如：115學年度 -> 115；或 2026年）
+          let acadRocYear = null;
+          let fallbackYear = new Date().getFullYear();
+          const mAcad = fullText.match(/(\d{2,3})\s*學年度/);
+          if (mAcad) {
+            const r = parseInt(mAcad[1], 10);
+            if (r >= 90 && r <= 200) acadRocYear = r;
+          }
+          if (!acadRocYear) {
+            const mRocY = fullText.match(/(?:中華民國\s*)?(\d{2,3})\s*年\s*(?:\d{1,2}\s*月)?/);
+            if (mRocY) {
+              const r = parseInt(mRocY[1], 10);
+              if (r >= 90 && r <= 200) fallbackYear = r + 1911;
+            }
+            const mGregY = fullText.match(/(202[4-9]|203\d)\s*[年\/\-]/);
+            if (mGregY) fallbackYear = parseInt(mGregY[1], 10);
+          }
+
+          const out = [];
+          const seen = new Set();
+          const addEv = (iso, rawTitle) => {
+            const title = String(rawTitle || '')
+              .replace(/^[\s：:、,\-～~|｜•·\(\)（）一二三四五六日]+/, '')
+              .replace(/[\s|｜]+$/g, '')
+              .trim();
+            if (!iso || !title || title.length < 2) return;
+            if (/^(\d+|第?[一二三四五六七八九十\d]+週|週次|日期|星期|重要行事|備註|頁次|教務處|學務處|總務處|輔導室)$/.test(title)) return;
+            const k = `${iso}|${title}`;
+            if (!seen.has(k)) {
+              seen.add(k);
+              out.push({ id: 'cal_pdf_' + Date.now() + '_' + out.length, date: iso, title });
+            }
+          };
+
+          const dateTokenRe = /(?:(\d{2,4})\s*[\/\-\.年]\s*)?(\d{1,2})\s*[\/月\.]\s*(\d{1,2})日?(?:\s*[\(（][一二三四五六日][\)）])?(?:\s*[\-~～至]\s*(?:(\d{1,2})\s*[\/月\.]\s*)?(\d{1,2})日?(?:\s*[\(（][一二三四五六日][\)）])?)?/g;
+
+          lines.forEach(rawLine => {
+            const line = String(rawLine || '').trim();
+            if (!line) return;
+
+            const matches = [];
+            let m;
+            dateTokenRe.lastIndex = 0;
+            while ((m = dateTokenRe.exec(line)) !== null) {
+              const yRaw = m[1] || '';
+              const m1 = parseInt(m[2], 10);
+              const d1 = parseInt(m[3], 10);
+              if (!(m1 >= 1 && m1 <= 12 && d1 >= 1 && d1 <= 31)) continue;
+              const matchedText = m[0];
+              if (!yRaw && matchedText.includes('.') && !matchedText.includes('月') && !matchedText.includes('/')) continue;
+              const m2 = m[4] ? parseInt(m[4], 10) : (m[5] ? m1 : null);
+              const d2 = m[5] ? parseInt(m[5], 10) : null;
+              matches.push({
+                index: m.index,
+                end: m.index + matchedText.length,
+                yRaw, m1, d1, m2, d2,
+                text: matchedText
+              });
+            }
+
+            if (!matches.length) {
+              const simple = parseCalendarTextToEvents(line);
+              simple.forEach(ev => addEv(ev.date, ev.title));
+              return;
+            }
+
+            for (let i = 0; i < matches.length; i++) {
+              const cur = matches[i];
+              const nextStart = (i + 1 < matches.length) ? matches[i + 1].index : line.length;
+              let segTitle = line.slice(cur.end, nextStart).trim();
+              if (!segTitle && matches.length === 1 && cur.index > 0) {
+                segTitle = line.slice(0, cur.index).replace(/^第?\s*\d+\s*週\s*/, '').trim();
+              }
+              if (!segTitle) continue;
+              const startIso = resolveAcademicDateISO(cur.yRaw, cur.m1, cur.d1, acadRocYear, fallbackYear);
+              if (!startIso) continue;
+              if (cur.d2 && cur.m2) {
+                const endIso = resolveAcademicDateISO(cur.yRaw, cur.m2, cur.d2, acadRocYear, fallbackYear);
+                if (endIso && endIso >= startIso) {
+                  const dCur = new Date(startIso + 'T00:00:00');
+                  const dEnd = new Date(endIso + 'T00:00:00');
+                  const diffDays = Math.round((dEnd - dCur) / 86400000);
+                  if (diffDays >= 1 && diffDays <= 7) {
+                    for (let step = 0; step <= diffDays; step++) {
+                      addEv(shiftISO(startIso, step), segTitle);
+                    }
+                    continue;
+                  }
+                }
+              }
+              addEv(startIso, segTitle);
+            }
+          });
+          return out;
+        }
+
         function renderDutyEditor() {
           const cls = getCls();
-          const ds = cls.dutySchedule || { entries: {}, perDay: 2, startDate: todayISO(), endDate: shiftISO(todayISO(), 120), startNo: 1, format: 'no', skipWeekends: true };
+          const ds = cls.dutySchedule || { entries: {}, perDay: 2, startDate: todayISO(), endDate: shiftISO(todayISO(), 120), startNo: 1, format: 'no', skipWeekends: true, skipNationalHolidays: true, skipCalendarHolidays: true, specialHolidays: {} };
           if ($('set-duty-start')) $('set-duty-start').value = ds.startDate || todayISO();
           if ($('set-duty-end')) $('set-duty-end').value = ds.endDate || shiftISO(todayISO(), 120);
           if ($('set-duty-perday')) $('set-duty-perday').value = ds.perDay || 2;
           if ($('set-duty-startno')) $('set-duty-startno').value = ds.startNo || 1;
           if ($('set-duty-format')) $('set-duty-format').value = ds.format || 'no';
           if ($('set-duty-skip-weekend')) $('set-duty-skip-weekend').checked = ds.skipWeekends !== false;
+          if ($('set-duty-skip-national')) $('set-duty-skip-national').checked = ds.skipNationalHolidays !== false;
+          if ($('set-duty-skip-cal-holiday')) $('set-duty-skip-cal-holiday').checked = ds.skipCalendarHolidays !== false;
+          if ($('set-duty-sp-date') && !$('set-duty-sp-date').value) $('set-duty-sp-date').value = todayISO();
+          if ($('set-duty-manual-date') && !$('set-duty-manual-date').value) $('set-duty-manual-date').value = todayISO();
+          renderDutySpecialHolidaysList();
           if ($('set-duty-textarea')) {
             const lines = Object.entries(ds.entries || {})
               .filter(([d, v]) => d && String(v || '').trim())
@@ -11167,7 +11462,49 @@
             renderStudentPinsEditor();
             toast('↺ 已將全班密碼還原為雙位座號預設值（例如 0101）');
           });
-          // 整學期值日生排班事件
+          // 整學期值日生排班事件（自動跳過六日、台灣國定假日、行事曆假日與手動特殊假日）
+          on('btn-duty-sp-add', 'click', () => {
+            const cls = getCls();
+            const d = $('set-duty-sp-date')?.value;
+            const nm = ($('set-duty-sp-name')?.value || '').trim() || '學校特殊假日';
+            if (!d) return toast('請選擇特殊假日日期', 'warn');
+            if (!cls.dutySchedule) cls.dutySchedule = { entries: {}, specialHolidays: {} };
+            if (!cls.dutySchedule.specialHolidays) cls.dutySchedule.specialHolidays = {};
+            cls.dutySchedule.specialHolidays[d] = nm;
+            if ($('set-duty-sp-name')) $('set-duty-sp-name').value = '';
+            // 若總表中原本有排到這一天，一併自動移除
+            const curEntries = parseDutyTextToEntries($('set-duty-textarea')?.value || '');
+            if (curEntries[d]) {
+              delete curEntries[d];
+              const lines = Object.entries(curEntries).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k} ${v}`);
+              if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('\n');
+            }
+            renderDutySpecialHolidaysList();
+            playSound('pop');
+            toast(`🏫 已登錄特殊假日：${d}（${nm}），排班時會自動跳過！`);
+          });
+          on('set-duty-sp-list', 'click', (e) => {
+            const del = e.target.closest('.duty-sp-del-btn');
+            if (!del) return;
+            const d = del.dataset.spdate;
+            const cls = getCls();
+            if (cls.dutySchedule && cls.dutySchedule.specialHolidays && d) {
+              delete cls.dutySchedule.specialHolidays[d];
+              renderDutySpecialHolidaysList();
+            }
+          });
+          on('btn-duty-manual-add', 'click', () => {
+            const d = $('set-duty-manual-date')?.value;
+            const v = ($('set-duty-manual-val')?.value || '').trim();
+            if (!d || !v) return toast('請選擇日期並輸入值日生內容', 'warn');
+            const curEntries = parseDutyTextToEntries($('set-duty-textarea')?.value || '');
+            curEntries[d] = v;
+            const lines = Object.entries(curEntries).sort((a, b) => a[0].localeCompare(b[0])).map(([k, val]) => `${k} ${val}`);
+            if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('\n');
+            if ($('set-duty-manual-val')) $('set-duty-manual-val').value = '';
+            playSound('pop');
+            toast(`✏️ 已手動登錄 ${d} 值日生：${v}（請按「儲存設定」同步）`);
+          });
           on('btn-duty-auto-gen', 'click', () => {
             const cls = getCls();
             const startStr = $('set-duty-start')?.value || todayISO();
@@ -11176,6 +11513,10 @@
             const startNo = parseInt($('set-duty-startno')?.value, 10) || 1;
             const fmt = $('set-duty-format')?.value || 'no';
             const skipWk = !!$('set-duty-skip-weekend')?.checked;
+            const skipNat = !!$('set-duty-skip-national')?.checked;
+            const skipCalHol = !!$('set-duty-skip-cal-holiday')?.checked;
+            const specialMap = (cls.dutySchedule && cls.dutySchedule.specialHolidays) ? cls.dutySchedule.specialHolidays : {};
+            const calHolMap = skipCalHol ? getCalendarHolidayMap() : {};
 
             const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
             if (!sortedStu.length) return toast('班級尚無學生名單', 'warn');
@@ -11189,25 +11530,39 @@
             }
 
             const lines = [];
+            let skippedNat = 0, skippedSp = 0, skippedCal = 0;
             let guard = 0;
             while (cur <= end && guard < 366) {
               guard++;
               const wd = cur.getDay();
-              if (!skipWk || (wd !== 0 && wd !== 6)) {
+              const iso = `${cur.getFullYear()}-${pad2(cur.getMonth() + 1)}-${pad2(cur.getDate())}`;
+              const isWeekend = skipWk && (wd === 0 || wd === 6);
+              const isNational = !isWeekend && skipNat && !!TW_NATIONAL_HOLIDAYS[iso];
+              const isSpecial = !isWeekend && !isNational && !!specialMap[iso];
+              const isCalHol = !isWeekend && !isNational && !isSpecial && !!calHolMap[iso];
+
+              if (isNational) skippedNat++;
+              else if (isSpecial) skippedSp++;
+              else if (isCalHol) skippedCal++;
+              else if (!isWeekend) {
                 const picked = [];
                 for (let k = 0; k < perDay; k++) {
                   const s = sortedStu[ptr % sortedStu.length];
                   picked.push(fmt === 'both' ? `${s.no}號 ${s.name}` : `${s.no}號`);
                   ptr++;
                 }
-                const iso = `${cur.getFullYear()}-${pad2(cur.getMonth() + 1)}-${pad2(cur.getDate())}`;
                 lines.push(`${iso} ${picked.join('、')}`);
               }
               cur.setDate(cur.getDate() + 1);
             }
             if ($('set-duty-textarea')) $('set-duty-textarea').value = lines.join('\n');
             playSound('chime');
-            toast(`🧹 已自動排出 ${lines.length} 天的值日生（請按「儲存設定」生效）`);
+            const skipDetails = [];
+            if (skipWk) skipDetails.push('六日');
+            if (skippedNat) skipDetails.push(`國定假日 ${skippedNat} 天`);
+            if (skippedSp) skipDetails.push(`學校特殊假日 ${skippedSp} 天`);
+            if (skippedCal) skipDetails.push(`行事曆放假 ${skippedCal} 天`);
+            toast(`🧹 已排出 ${lines.length} 天值日生（已跳過：${skipDetails.join('、') || '無'}，請按儲存設定生效）`);
           });
           on('input-duty-import', 'change', (e) => {
             const file = e.target.files?.[0];
@@ -11262,9 +11617,41 @@
             playSound('chime');
             toast(`📆 已批次加入 ${items.length} 筆行事曆（請按「儲存設定」同步）`);
           });
-          on('input-cal-import', 'change', (e) => {
+          on('input-cal-import', 'change', async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
+            const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+            if (isPdf) {
+              toast('📄 正在解析 PDF 行事曆，請稍候...');
+              try {
+                const lines = await extractLinesFromPdfFile(file);
+                if (!lines.length) {
+                  toast('⚠️ 此 PDF 內無可讀取文字（可能為掃描圖片檔），請改用文字型 PDF 或 CSV 匯入', 'warn');
+                } else {
+                  const items = parsePdfCalendarLines(lines, file.name);
+                  if (!items.length) {
+                    toast('⚠️ PDF 中未辨識到「日期＋事項」格式，已將文字貼入下方批次區供微調', 'warn');
+                    if ($('set-cal-bulk-text')) $('set-cal-bulk-text').value = lines.join('\n');
+                  } else {
+                    if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+                    const seen = new Set(state.calendarEvents.map(ev => `${ev.date}|${ev.title}`));
+                    let added = 0;
+                    items.forEach(ev => {
+                      const k = `${ev.date}|${ev.title}`;
+                      if (!seen.has(k)) { state.calendarEvents.push(ev); seen.add(k); added++; }
+                    });
+                    renderCalendarEditor();
+                    playSound('chime');
+                    toast(`✅ 已從 PDF 成功解析並匯入 ${added} 筆學期行事曆（請按「儲存設定」同步）！`);
+                  }
+                }
+              } catch (err) {
+                console.error('PDF calendar import error:', err);
+                toast(`❌ PDF 解析失敗：${err?.message || '請確認檔案格式'}`, 'error');
+              }
+              e.target.value = '';
+              return;
+            }
             const reader = new FileReader();
             reader.onload = () => {
               const items = parseCalendarTextToEvents(reader.result);
@@ -11494,9 +11881,40 @@
             renderSchoolCalDraftList();
             toast(`📥 已加入 ${added} 筆至下方預覽清單（請按右下角「儲存並發佈」生效）`);
           });
-          on('input-sc-import', 'change', (e) => {
+          on('input-sc-import', 'change', async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
+            const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+            if (isPdf) {
+              toast('📄 正在解析 PDF 行事曆，請稍候...');
+              try {
+                const lines = await extractLinesFromPdfFile(file);
+                if (!lines.length) {
+                  toast('⚠️ 此 PDF 內無可讀取文字（可能為掃描圖片檔），請改用文字型 PDF 或 CSV 匯入', 'warn');
+                } else {
+                  const parsed = parsePdfCalendarLines(lines, file.name);
+                  if (!parsed.length) {
+                    toast('⚠️ PDF 中未辨識到「日期＋事項」格式，已將文字貼入下方批次區供微調', 'warn');
+                    if ($('sc-bulk-text')) $('sc-bulk-text').value = lines.join('\n');
+                  } else {
+                    const seen = new Set(runtime.scDraftEvents.map(ev => `${ev.date}|${ev.title}`));
+                    let added = 0;
+                    parsed.forEach(ev => {
+                      const k = `${ev.date}|${ev.title}`;
+                      if (!seen.has(k)) { runtime.scDraftEvents.push(ev); seen.add(k); added++; }
+                    });
+                    renderSchoolCalDraftList();
+                    playSound('chime');
+                    toast(`✅ 已從 PDF 成功解析並匯入 ${added} 筆學校行事曆（請按右下角「儲存並發佈」生效）！`);
+                  }
+                }
+              } catch (err) {
+                console.error('School PDF calendar import error:', err);
+                toast(`❌ PDF 解析失敗：${err?.message || '請確認檔案格式'}`, 'error');
+              }
+              e.target.value = '';
+              return;
+            }
             const reader = new FileReader();
             reader.onload = () => {
               const parsed = parseCalendarTextToEvents(reader.result);
@@ -11691,7 +12109,8 @@
               });
               if (nextSched.length) state.schedule = nextSched;
             }
-            // 儲存學期值日生排班
+            // 儲存學期值日生排班（含國定假日與學校特殊假日設定）
+            const prevSpecialHolidays = (cls.dutySchedule && cls.dutySchedule.specialHolidays) ? cls.dutySchedule.specialHolidays : {};
             cls.dutySchedule = {
               entries: parseDutyTextToEntries($('set-duty-textarea')?.value || ''),
               perDay: Math.max(1, Math.min(8, parseInt($('set-duty-perday')?.value, 10) || 2)),
@@ -11699,7 +12118,10 @@
               endDate: $('set-duty-end')?.value || shiftISO(todayISO(), 120),
               startNo: parseInt($('set-duty-startno')?.value, 10) || 1,
               format: $('set-duty-format')?.value || 'no',
-              skipWeekends: !!$('set-duty-skip-weekend')?.checked
+              skipWeekends: !!$('set-duty-skip-weekend')?.checked,
+              skipNationalHolidays: !!$('set-duty-skip-national')?.checked,
+              skipCalendarHolidays: !!$('set-duty-skip-cal-holiday')?.checked,
+              specialHolidays: prevSpecialHolidays
             };
             // 同步更新尚未手動覆寫的聯絡簿值日生
             Object.entries(cls.dutySchedule.entries).forEach(([iso, val]) => {
