@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.5 作業缺交互通匯出Excel＋聯絡簿行事曆連動排序版</title>
+  <title>班級經營互動大螢幕系統 v3.6 學生視角面向黑板背影版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -458,6 +458,27 @@
       width: 96%;
       max-width: 100%;
     }
+    /* 學生視角（面向黑板背影）：名牌置於座位最上方不遮頭身，頭像與分數移至下角避免互遮 */
+    .cute-seat-cell.is-student-view {
+      justify-content: flex-start;
+    }
+    .cute-seat-cell.is-student-view .cute-nameplate {
+      margin-top: 0;
+      margin-bottom: 1px;
+    }
+    .cute-seat-cell.is-student-view .cute-svg-holder {
+      align-items: flex-start;
+    }
+    .cute-seat-cell.is-student-view .cute-avatar-badge {
+      top: auto;
+      bottom: 2px;
+      left: 3%;
+    }
+    .cute-seat-cell.is-student-view .cute-score-pill {
+      top: auto;
+      bottom: 2px;
+      right: 3%;
+    }
     /* 任務區動物跑道與跳躍動畫 */
     @keyframes taskRunnerHop {
       0%, 100% { transform: translate(-50%, 0px) scale(1); }
@@ -644,7 +665,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.5 作業缺交互通＋Excel匯出</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.6 學生視角背影面向黑板</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -2165,7 +2186,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.5）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.6）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2898,7 +2919,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.5';
+        const APP_VERSION = 'v3.6';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -8907,7 +8928,104 @@
           const hat = buildHolidayHatSVG(app.holiday);
           const pose = app.studentPose || 'chair';
           const deskItem = app.deskItem || 'empty';
+          const isBackView = app.teacherPerspective === false;
 
+          // ==================== 學生視角：背對畫面、面向黑板（參考立體教室背影） ====================
+          if (isBackView) {
+            const oceanGearBack = app.theme === 'ocean'
+              ? `<g>
+                  <path d="M84 44 L90 44 L90 16" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="46" y="41" width="38" height="5.5" rx="2.7" fill="#0284c7" stroke="#0369a1" stroke-width="1.2"/>
+                 </g>`
+              : '';
+            const hatBack = hat ? `<g transform="translate(12, 9)">${hat}</g>` : '';
+
+            if (pose === 'floor') {
+              const hasHat = !!(app.holiday && app.holiday !== 'none');
+              return `
+                <svg viewBox="${hasHat ? '0 2 130 104' : '0 14 130 92'}" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="65" cy="92" rx="32" ry="8" fill="rgba(15,23,42,0.16)"/>
+                  <ellipse cx="48" cy="88" rx="14" ry="7.5" fill="#334155"/>
+                  <ellipse cx="82" cy="88" rx="14" ry="7.5" fill="#334155"/>
+                  <rect x="43" y="58" width="44" height="30" rx="14" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
+                  <path d="M56 60 Q65 65 74 60" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="46.5" cy="45" r="3.6" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="83.5" cy="45" r="3.6" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="65" cy="43" r="19" fill="${hair}" stroke="#1e293b" stroke-width="2"/>
+                  <path d="M53 32 Q61 26 72 29" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="3" stroke-linecap="round"/>
+                  ${oceanGearBack}${hatBack}
+                </svg>`;
+            }
+
+            if (pose === 'stand') {
+              const hasHat = !!(app.holiday && app.holiday !== 'none');
+              return `
+                <svg viewBox="${hasHat ? '0 2 130 108' : '0 14 130 96'}" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="65" cy="100" rx="24" ry="6" fill="rgba(15,23,42,0.16)"/>
+                  <rect x="52" y="76" width="10" height="21" rx="4" fill="#334155"/>
+                  <rect x="68" y="76" width="10" height="21" rx="4" fill="#334155"/>
+                  <rect x="44" y="52" width="42" height="28" rx="13" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
+                  <path d="M56 54 Q65 59 74 54" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="47" cy="40" r="3.4" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="83" cy="40" r="3.4" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="65" cy="38" r="18" fill="${hair}" stroke="#1e293b" stroke-width="2"/>
+                  <path d="M54 28 Q61 23 71 26" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="2.8" stroke-linecap="round"/>
+                  ${oceanGearBack}${hat ? `<g transform="translate(12, 4)">${hat}</g>` : ''}
+                </svg>`;
+            }
+
+            // 坐桌椅背影：課桌在前（上方靠近黑板）→ 學生背影（後腦勺＋肩膀上衣）→ 椅子靠背在後（下方靠近觀看者）
+            const deskPropBackSVG = deskItem === 'book'
+              ? `<polygon points="22,25 46,25 48,35 19,35" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+                 <line x1="34" y1="25" x2="34" y2="35" stroke="#94a3b8" stroke-width="1.3"/>
+                 <line x1="88" y1="28" x2="106" y2="33" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>`
+              : deskItem === 'milk'
+                ? `<rect x="94" y="18" width="12" height="16" rx="2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.6"/>
+                   <rect x="94" y="23" width="12" height="5.5" fill="#38bdf8"/>
+                   <polygon points="94,18 100,13 106,18" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.4"/>`
+                : '';
+
+            const hasHat = !!(app.holiday && app.holiday !== 'none');
+            const vbBack = hasHat ? '0 4 130 107' : '0 15 130 96';
+            return `
+              <svg viewBox="${vbBack}" xmlns="http://www.w3.org/2000/svg">
+                <!-- 地面立體陰影 -->
+                <ellipse cx="65" cy="105" rx="50" ry="5.5" fill="rgba(15,23,42,0.16)"/>
+                <!-- 課桌金屬桌腳（位於上方／前方靠近黑板） -->
+                <rect x="18" y="42" width="5.5" height="31" rx="1.5" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+                <rect x="106.5" y="42" width="5.5" height="31" rx="1.5" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+                <rect x="24" y="45" width="4.5" height="22" rx="1.2" fill="#64748b"/>
+                <rect x="101.5" y="45" width="4.5" height="22" rx="1.2" fill="#64748b"/>
+                <!-- 課桌下層抽屜 -->
+                <rect x="17" y="43" width="96" height="9" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                <!-- 課桌奶白色立體桌面（在學生正前方） -->
+                <polygon points="15,23 115,23 122,41 8,41" fill="#f7f1e1" stroke="#b5aa94" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="8" y="40" width="114" height="4" rx="1.4" fill="#ded5bf" stroke="#a69b84" stroke-width="1.3"/>
+                ${deskPropBackSVG}
+                <!-- 學生雙臂自然往前置於桌面 -->
+                <rect x="37" y="48" width="11" height="17" rx="5.5" fill="${shirt}" stroke="#1e293b" stroke-width="1.8" transform="rotate(16 42 56)"/>
+                <rect x="82" y="48" width="11" height="17" rx="5.5" fill="${shirt}" stroke="#1e293b" stroke-width="1.8" transform="rotate(-16 88 56)"/>
+                <!-- 學生背影：肩膀與上衣背面 -->
+                <rect x="43" y="57" width="44" height="30" rx="14" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
+                <path d="M56 59 Q65 64 74 59" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="2" stroke-linecap="round"/>
+                <!-- 小耳朵側邊微露 -->
+                <circle cx="46.5" cy="45" r="3.6" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                <circle cx="83.5" cy="45" r="3.6" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
+                <!-- 後腦勺（完整頭髮圓頂＋自然光澤，面向黑板不露臉） -->
+                <circle cx="65" cy="43" r="19" fill="${hair}" stroke="#1e293b" stroke-width="2"/>
+                <path d="M53 32 Q61 26 72 29" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M55 59 Q65 62 75 59" fill="none" stroke="rgba(253,230,138,0.45)" stroke-width="2" stroke-linecap="round"/>
+                ${oceanGearBack}
+                ${hatBack}
+                <!-- 椅子腳與木頭椅背（位於學生身後／最靠觀看者前方） -->
+                <rect x="44" y="88" width="5.5" height="18" rx="1.5" fill="#9c7448" stroke="#6b4725" stroke-width="1.3"/>
+                <rect x="80.5" y="88" width="5.5" height="18" rx="1.5" fill="#9c7448" stroke="#6b4725" stroke-width="1.3"/>
+                <rect x="41" y="74" width="48" height="18" rx="6" fill="#e5c99f" stroke="#8b5a2b" stroke-width="2"/>
+                <rect x="45" y="76.5" width="40" height="3.5" rx="1.5" fill="rgba(255,255,255,0.38)"/>
+              </svg>`;
+          }
+
+          // ==================== 老師視角：學生正面面向老師／講台 ====================
           // 海底世界自動戴潛水蛙鏡與呼吸管
           const oceanGear = app.theme === 'ocean'
             ? `<g>
@@ -8998,7 +9116,22 @@
             </svg>`;
         }
 
-        function buildEmptyDeskSVG() {
+        function buildEmptyDeskSVG(isBackView = false) {
+          if (isBackView) {
+            return `
+              <svg viewBox="0 15 130 96" xmlns="http://www.w3.org/2000/svg" opacity="0.72">
+                <ellipse cx="65" cy="105" rx="48" ry="5" fill="rgba(15,23,42,0.14)"/>
+                <rect x="18" y="42" width="5.5" height="31" rx="1.5" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+                <rect x="106.5" y="42" width="5.5" height="31" rx="1.5" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+                <rect x="17" y="43" width="96" height="9" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                <polygon points="15,23 115,23 122,41 8,41" fill="#e8e3d5" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="8" y="40" width="114" height="4" rx="1.4" fill="#d1cbc0" stroke="#94a3b8" stroke-width="1.3"/>
+                <text x="65" y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#64748b">空位</text>
+                <rect x="44" y="88" width="5.5" height="18" rx="1.5" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/>
+                <rect x="80.5" y="88" width="5.5" height="18" rx="1.5" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/>
+                <rect x="42" y="74" width="46" height="18" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+              </svg>`;
+          }
           return `
             <svg viewBox="0 13 130 100" xmlns="http://www.w3.org/2000/svg" opacity="0.72">
               <ellipse cx="65" cy="108" rx="50" ry="5" fill="rgba(15,23,42,0.14)"/>
@@ -9129,12 +9262,17 @@
           const cbToday = getContactDay(cls, todayISO());
           const cbPreviewLines = (cbToday.items || []).slice(0, 3).map((it, i) => { const st = getCbStickerMeta(it.tag); const b = st ? `<span class="inline-block px-1 mr-1 rounded text-[9px] font-black ${st.boardCls}">${st.label}</span>` : ''; return `<div class="truncate">${i + 1}. ${b}${escapeHTML(it.text)}</div>`; }).join('') || '<div>專心上課・快樂學習</div>';
           const chalkboardTopHTML = `
-            <div class="bg-[#234736] border-[5px] border-[#8b5a2b] rounded-xl px-5 py-2 shadow-xl max-w-[540px] w-full text-left text-emerald-50">
-              <div class="flex items-center justify-between text-xs font-black text-amber-300 border-b border-white/15 pb-0.5 mb-1">
-                <span>📒 ${escapeHTML(cls.name)} 黑板・${formatTWDate()}</span>
-                <span class="text-emerald-200">學生視角（講台在前）</span>
+            <div class="flex flex-col items-center w-full">
+              <div class="bg-[#234736] border-[5px] border-[#8b5a2b] rounded-xl px-5 py-1.5 shadow-xl max-w-[540px] w-full text-left text-emerald-50">
+                <div class="flex items-center justify-between text-xs font-black text-amber-300 border-b border-white/15 pb-0.5 mb-0.5">
+                  <span>📒 ${escapeHTML(cls.name)} 黑板・${formatTWDate()}</span>
+                  <span class="text-emerald-200">學生視角（面向黑板）</span>
+                </div>
+                <div class="text-[11px] font-bold space-y-0.5 opacity-95">${cbPreviewLines}</div>
               </div>
-              <div class="text-[11px] font-bold space-y-0.5 opacity-95">${cbPreviewLines}</div>
+              <div class="podium-wood-desk -mt-1 px-9 py-1 flex items-center justify-center text-amber-50">
+                <span class="text-[11px] font-black tracking-widest drop-shadow-xs">🏫 講桌</span>
+              </div>
             </div>`;
 
           // 精巧立體木頭講桌（對照參考圖下方中央，不佔座位大字高度）
@@ -9227,7 +9365,8 @@
                 if (app.hideEmptySeats) {
                   html.push(`<div data-slot="${slotIdx}" class="seat-cell-empty w-full h-full ${runtime.seatSwapMode && runtime.isTeacher ? 'border-2 border-dashed border-amber-400/80 rounded-xl cursor-pointer bg-amber-100/25' : 'pointer-events-none'}"></div>`);
                 } else {
-                  html.push(`<div data-slot="${slotIdx}" class="seat-cell-empty cute-seat-cell opacity-75">${buildEmptyDeskSVG()}</div>`);
+                  const isStuViewEmpty = app.teacherPerspective === false;
+                  html.push(`<div data-slot="${slotIdx}" class="seat-cell-empty cute-seat-cell ${isStuViewEmpty ? 'is-student-view' : ''} opacity-75"><div class="cute-svg-holder">${buildEmptyDeskSVG(isStuViewEmpty)}</div></div>`);
                 }
                 continue;
               }
@@ -9256,15 +9395,18 @@
                   </div>`);
               } else {
                 const hasDeskCls = (app.studentPose || 'chair') === 'chair' ? 'has-desk' : '';
-                html.push(`
-                  <div data-slot="${slotIdx}" data-no="${stu.no}" class="seat-cell-stu cute-seat-cell ${hasDeskCls} ${isSel ? 'is-selected' : ''} ${isSpot ? 'is-spotlight' : ''} ${isAbsent ? 'opacity-45' : ''}">
-                    <span class="cute-avatar-badge" title="${escapeHTML(stu.name)}">${photoOrAni}</span>
-                    ${scorePillHTML}
-                    <div class="cute-svg-holder">${buildCuteStudentSVG(stu, app)}</div>
+                const isStuView = app.teacherPerspective === false;
+                const nameplateHTML = `
                     <div class="cute-nameplate">
                       <span class="cute-no-dot" style="font-size:${sceneNoPx}px">${pad2(stu.no)}</span>
                       <span class="stu-name-text" style="font-size:${sceneNamePx}px">${escapeHTML(stu.name)}</span>
-                    </div>
+                    </div>`;
+                const svgHolderHTML = `<div class="cute-svg-holder">${buildCuteStudentSVG(stu, app)}</div>`;
+                html.push(`
+                  <div data-slot="${slotIdx}" data-no="${stu.no}" class="seat-cell-stu cute-seat-cell ${hasDeskCls} ${isStuView ? 'is-student-view' : ''} ${isSel ? 'is-selected' : ''} ${isSpot ? 'is-spotlight' : ''} ${isAbsent ? 'opacity-45' : ''}">
+                    <span class="cute-avatar-badge" title="${escapeHTML(stu.name)}">${photoOrAni}</span>
+                    ${scorePillHTML}
+                    ${isStuView ? nameplateHTML + svgHolderHTML : svgHolderHTML + nameplateHTML}
                   </div>`);
               }
             }
