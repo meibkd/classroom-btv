@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.8 梅花隨機座＋20分左右彩炮＋成績登錄＋全螢幕左欄功能名版</title>
+  <title>班級經營互動大螢幕系統 v3.9 小組每日排名結算＋成績表組別與競賽總分同步版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -756,7 +756,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.8 成績登錄＋20分彩炮＋左欄名稱</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.9 小組每日結算＋競賽總分同步</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -1521,7 +1521,7 @@
             <span>🏆</span><span class="bg-amber-300/80 px-2.5 py-0.5 rounded-xl text-[#234736]">小組爬格子競賽</span>
           </h2>
           <span class="bg-white border border-dashed border-emerald-400 px-3 py-1 rounded-full text-xs md:text-sm font-bold text-emerald-900 shadow-2xs">
-            ✨ 小組爬格加分會自動同步至組員個人分數！（點動物可換代表物）
+            ✨ 每日結束依排名加個人分（🥇+3・🥈+2・🥉+1），並同步「競賽總分」至成績表！（點動物可換代表物）
           </span>
         </div>
 
@@ -1536,10 +1536,11 @@
               <option value="30">30 分</option>
             </select>
           </label>
-          <label class="flex items-center gap-1 bg-white border border-[#E8DEC8] px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" title="勾選後，今日標記請假的同學不會同步加減分">
+          <label class="flex items-center gap-1 bg-white border border-[#E8DEC8] px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" title="勾選後，每日結算時今日標記請假的同學不會獲得個人排名加分與競賽總分">
             <input id="gr-skip-absent" type="checkbox" checked class="accent-emerald-700 w-3.5 h-3.5" />
             <span>略過請假生</span>
           </label>
+          <button id="btn-gr-settle-day" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:opacity-95 text-slate-950 font-black text-xs shadow-sm transition active:scale-95" title="依今日排名發放個人分（第1名+3、第2名+2、第3名+1）並同步競賽總分至成績登錄表">🏁 每日結算並同步成績</button>
           <button id="btn-gr-manage" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-xs transition active:scale-95">👥 編輯分組／組員</button>
           <button id="btn-gr-reset" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 font-bold text-xs transition active:scale-95">↺ 重設本輪格子</button>
         </div>
@@ -1719,7 +1720,7 @@
               <span>📊</span><span class="bg-indigo-200/80 px-2.5 py-0.5 rounded-xl">成績登錄表</span>
             </h2>
             <span id="gb-col-count-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 font-black text-xs tabular-nums">目前 10 欄</span>
-            <span class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-[11px]">🧑‍💻 老師與小幫手皆可登錄・最右欄自動算平均・按 Enter 往下輸入</span>
+            <span class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-[11px]">🧑‍💻 老師與小幫手皆可登錄・「組別」與「競賽總分」不計入平均・每日結束自動從組競賽同步</span>
           </div>
 
           <div class="helper-can flex flex-wrap items-center gap-1.5">
@@ -2318,7 +2319,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.8）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.9）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2526,7 +2527,7 @@
   <div id="modal-group-manager" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 md:p-5">
     <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-lg md:text-xl font-black">👥 編輯小組名稱與組員分配（加分同步個人）</h3>
+        <h3 class="text-lg md:text-xl font-black">👥 編輯小組名稱與組員分配（同步顯示於成績表）</h3>
         <button id="btn-close-gr-manager" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
 
@@ -3051,7 +3052,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.8';
+        const APP_VERSION = 'v3.9';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3364,7 +3365,7 @@
             id: 'gc_' + (i + 1),
             name: `成績${i + 1}`
           }));
-          return { columns: cols, scores: {} };
+          return { columns: cols, scores: {}, raceTotals: {} };
         }
 
         function createDefaultGroupRace(students) {
@@ -3383,7 +3384,7 @@
               memberNos: members
             });
           }
-          return { maxSteps: 20, v38Upgraded20: true, skipAbsent: true, groups };
+          return { maxSteps: 20, v38Upgraded20: true, skipAbsent: true, lastRaceDate: '', lastSettledDate: '', groups };
         }
 
         function createDefaultClass(id, name) {
@@ -3899,6 +3900,8 @@
                 cls.groupRace.v38Upgraded20 = true;
               }
               if (typeof cls.groupRace.skipAbsent !== 'boolean') cls.groupRace.skipAbsent = true;
+              if (typeof cls.groupRace.lastRaceDate !== 'string') cls.groupRace.lastRaceDate = '';
+              if (typeof cls.groupRace.lastSettledDate !== 'string') cls.groupRace.lastSettledDate = '';
               cls.groupRace.groups.forEach((g, gIdx) => {
                 if (!g.id) g.id = 'g_' + (gIdx + 1);
                 if (!g.name) g.name = `第${gIdx + 1}組`;
@@ -3919,6 +3922,7 @@
                 name: (c && c.name != null && String(c.name).trim()) ? String(c.name).trim() : `成績${idx + 1}`
               }));
               if (!cls.gradeBook.scores || typeof cls.gradeBook.scores !== 'object') cls.gradeBook.scores = {};
+              if (!cls.gradeBook.raceTotals || typeof cls.gradeBook.raceTotals !== 'object') cls.gradeBook.raceTotals = {};
             }
           });
           if (!raw.classes.length) raw.currentClassId = '';
@@ -4231,7 +4235,8 @@
                       id: (c && c.id) ? String(c.id) : ('gc_' + (idx + 1)),
                       name: (c && c.name != null && String(c.name).trim()) ? String(c.name).trim() : `成績${idx + 1}`
                     })),
-                    scores: (hRec.gradeBook.scores && typeof hRec.gradeBook.scores === 'object') ? hRec.gradeBook.scores : {}
+                    scores: (hRec.gradeBook.scores && typeof hRec.gradeBook.scores === 'object') ? hRec.gradeBook.scores : {},
+                    raceTotals: (hRec.gradeBook.raceTotals && typeof hRec.gradeBook.raceTotals === 'object') ? hRec.gradeBook.raceTotals : (cls.gradeBook?.raceTotals || {})
                   };
                 }
               }
@@ -4798,6 +4803,7 @@
                     attachWorkspaceListeners();
                   }
                   updateFirebaseStatusUI(true);
+                  if (runtime.isTeacher) checkAutoSettleGroupRaces();
                   renderAll();
                   renderAuthUI();
                   if (runtime.isSuperAdmin && $('modal-workspace') && !$('modal-workspace').classList.contains('hidden')) {
@@ -4950,12 +4956,13 @@
               const sign = c.delta > 0 ? `+${c.delta}` : `${c.delta}`;
               const goal = parseInt(curCls.groupRace?.maxSteps, 10) || 20;
               const prevScore = c.now - c.delta;
+              const verb = c.delta > 0 ? '前進' : '退後';
               if (c.delta > 0 && prevScore < goal && c.now >= goal) {
-                launchConfettiCelebration(c.name, '🏆', `🎊 「${c.name}」完成 ${goal} 分！`, '恭喜達標！全組個人分數已同步更新！');
+                launchConfettiCelebration(c.name, '🏆', `🎊 「${c.name}」完成 ${goal} 分！`, '恭喜達標！每日結束依前三名發放個人加分！');
               } else if (c.delta > 0) {
                 playSound('chime');
               }
-              showTvScoreToast('🏆', `${c.name} ${sign} 分！（目前 ${c.now}/${goal} 分）`, '組員個人分數已同步更新', c.delta > 0);
+              showTvScoreToast('🏆', `${c.name}${verb} ${Math.abs(c.delta)} 分！（目前 ${c.now}/${goal} 分）`, '每日結束依排名結算（🥇+3・🥈+2・🥉+1）', c.delta > 0);
               return;
             }
           }
@@ -6518,6 +6525,7 @@
           const hm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
           const sec = `:${pad2(now.getSeconds())}`;
           const twDate = formatTWDate(now);
+          if (now.getSeconds() === 0 && runtime.isTeacher) checkAutoSettleGroupRaces();
           if ($('clock-hm')) $('clock-hm').textContent = hm;
           if ($('clock-s')) $('clock-s').textContent = sec;
           if ($('display-date')) $('display-date').textContent = twDate;
@@ -10091,16 +10099,7 @@
           if (applied === 0) return toast(`${g.name} 目前已是 0 分`, 'warn');
 
           g.score = next;
-          const absentSet = new Set(cls.absentNos || []);
-          let syncedCount = 0;
-          (g.memberNos || []).forEach(no => {
-            if (gr.skipAbsent !== false && absentSet.has(no)) return;
-            const stu = cls.students.find(s => s.no === no);
-            if (stu) {
-              stu.score = Math.max(0, (stu.score || 0) + applied);
-              syncedCount++;
-            }
-          });
+          gr.lastRaceDate = todayISO();
 
           const maxSteps = parseInt(gr.maxSteps, 10) || 20;
           if (applied > 0 && prev < maxSteps && next >= maxSteps) {
@@ -10109,18 +10108,108 @@
               g.name,
               ani.emoji,
               `🎊 「${g.name}」完成 ${maxSteps} 分！`,
-              `太棒了！小組順利達標，已同步 ${syncedCount} 位組員 +${applied} 分！`
+              '太棒了！小組順利達標，每日結束將依名次發放個人加分！'
             );
-            toast(`👑 恭喜「${g.name}」完成 ${maxSteps} 分！（同步 ${syncedCount} 位組員 +${applied} 分）`);
+            toast(`👑 ${g.name}前進 ${applied} 分，恭喜完成 ${maxSteps} 分！`);
           } else {
             playSound(applied > 0 ? 'pop' : 'bell');
-            const sign = applied > 0 ? `+${applied}` : `${applied}`;
-            toast(`🏆 ${g.name} ${sign} 分（同步 ${syncedCount} 位組員個人分數 ${sign}）`);
+            const msg = applied > 0
+              ? `🏆 ${g.name}前進 ${applied} 分`
+              : `🏆 ${g.name}退後 ${Math.abs(applied)} 分`;
+            toast(msg);
           }
           saveState(true);
           renderGroupRace();
-          renderPoints();
           renderSeats();
+        }
+
+        function computeGroupRaceRankings(groups) {
+          const scored = (groups || [])
+            .map(g => ({ group: g, score: Math.max(0, Number(g.score) || 0) }))
+            .filter(item => item.score > 0)
+            .sort((a, b) => b.score - a.score);
+          const results = [];
+          let prevScore = null;
+          let currentRank = 0;
+          scored.forEach((item, idx) => {
+            if (prevScore === null || item.score < prevScore) {
+              currentRank = idx + 1;
+              prevScore = item.score;
+            }
+            const bonus = currentRank === 1 ? 3 : currentRank === 2 ? 2 : currentRank === 3 ? 1 : 0;
+            results.push({ group: item.group, score: item.score, rank: currentRank, bonus });
+          });
+          return results;
+        }
+
+        function settleDailyGroupRace(cls, opts = {}) {
+          if (!cls || !cls.groupRace || !Array.isArray(cls.groupRace.groups)) return null;
+          const gr = cls.groupRace;
+          const rankings = computeGroupRaceRankings(gr.groups);
+          if (!rankings.length) return null;
+
+          const gb = ensureClsGradeBook(cls);
+          const isAuto = !!opts.auto;
+          const targetDate = opts.targetDate || gr.lastRaceDate || todayISO();
+          const skipAbsent = !isAuto && gr.skipAbsent !== false;
+          const absentSet = new Set(cls.absentNos || []);
+
+          const rewardSummary = [];
+          rankings.forEach(item => {
+            const g = item.group;
+            let affectedMembers = 0;
+            (g.memberNos || []).forEach(no => {
+              if (skipAbsent && absentSet.has(no)) return;
+              const stu = cls.students.find(s => s.no === no);
+              if (!stu) return;
+              // 1. 前三名發放個人分數（第1名+3、第2名+2、第3名+1）
+              if (item.bonus > 0) {
+                stu.score = Math.max(0, (stu.score || 0) + item.bonus);
+              }
+              // 2. 將本組當日競賽分數直接同步累加至成績登錄表的「競賽總分」欄
+              const key = String(no);
+              const prevRaceTotal = Number(gb.raceTotals[key]) || 0;
+              gb.raceTotals[key] = prevRaceTotal + item.score;
+              affectedMembers++;
+            });
+            if (item.bonus > 0) {
+              const medal = item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉';
+              rewardSummary.push(`${medal}第${item.rank}名 ${g.name}（${item.score}分，整組個人+${item.bonus}）`);
+            }
+          });
+
+          gr.lastSettledDate = targetDate;
+          if (opts.resetAfter !== false) {
+            gr.groups.forEach(g => { g.score = 0; });
+            gr.lastRaceDate = '';
+          }
+          return { rankings, rewardSummary, targetDate };
+        }
+
+        function checkAutoSettleGroupRaces() {
+          if (!runtime.isTeacher || !Array.isArray(state?.classes)) return;
+          const today = todayISO();
+          const settledClasses = [];
+          state.classes.forEach(cls => {
+            const gr = cls.groupRace;
+            if (!gr || !Array.isArray(gr.groups)) return;
+            const hasScore = gr.groups.some(g => (Number(g.score) || 0) > 0);
+            if (!hasScore) return;
+            const raceDate = gr.lastRaceDate || '';
+            if (raceDate && raceDate < today && gr.lastSettledDate !== raceDate) {
+              const res = settleDailyGroupRace(cls, { auto: true, targetDate: raceDate, resetAfter: true });
+              if (res) settledClasses.push({ name: cls.name, res });
+            }
+          });
+          if (settledClasses.length) {
+            saveState(true);
+            renderGroupRace();
+            renderPoints();
+            renderSeats();
+            renderGradeBook();
+            const first = settledClasses[0];
+            toast(`🏁 已自動結算 ${first.res.targetDate}「${first.name}」小組競賽並同步至成績表「競賽總分」！`);
+          }
         }
 
         function openGroupIconPicker(groupId) {
@@ -10941,7 +11030,7 @@
           if ($('modal-attendance')) $('modal-attendance').classList.remove('hidden');
         }
 
-        // ==================== 模組 12：成績登錄表（老師＋小幫手皆可輸入，彈性增減欄數，最右欄平均） ====================
+        // ==================== 模組 12：成績登錄表（含「組別」與「競賽總分」，皆不計入平均） ====================
         let gbSaveTimer = null;
 
         function ensureClsGradeBook(cls) {
@@ -10951,9 +11040,19 @@
           if (!cls.gradeBook.scores || typeof cls.gradeBook.scores !== 'object') {
             cls.gradeBook.scores = {};
           }
+          if (!cls.gradeBook.raceTotals || typeof cls.gradeBook.raceTotals !== 'object') {
+            cls.gradeBook.raceTotals = {};
+          }
           return cls.gradeBook;
         }
 
+        function getStudentGroupInfo(cls, seatNo) {
+          const groups = (cls.groupRace && Array.isArray(cls.groupRace.groups)) ? cls.groupRace.groups : [];
+          const found = groups.find(g => Array.isArray(g.memberNos) && g.memberNos.includes(Number(seatNo)));
+          return found ? { name: found.name, color: found.color || '#234736' } : null;
+        }
+
+        // 只計算一般成績欄位（gb.columns），完全排除「組別」與「競賽總分」兩欄
         function calcStudentGradeAvg(gb, seatNo) {
           const row = gb.scores[String(seatNo)] || {};
           let sum = 0, cnt = 0;
@@ -10970,6 +11069,17 @@
           let sum = 0, cnt = 0;
           cls.students.forEach(s => {
             const raw = gb.scores[String(s.no)]?.[colId];
+            if (raw === undefined || raw === null || String(raw).trim() === '') return;
+            const num = Number(raw);
+            if (Number.isFinite(num)) { sum += num; cnt++; }
+          });
+          return cnt > 0 ? (sum / cnt) : null;
+        }
+
+        function calcRaceTotalClassAvg(cls, gb) {
+          let sum = 0, cnt = 0;
+          cls.students.forEach(s => {
+            const raw = gb.raceTotals?.[String(s.no)];
             if (raw === undefined || raw === null || String(raw).trim() === '') return;
             const num = Number(raw);
             if (Number.isFinite(num)) { sum += num; cnt++; }
@@ -11009,6 +11119,12 @@
             if (cell) cell.textContent = cAvg === null ? '—' : cAvg.toFixed(1);
           });
 
+          const raceAvgCell = $('gb-race-total-avg');
+          if (raceAvgCell) {
+            const rAvg = calcRaceTotalClassAvg(cls, gb);
+            raceAvgCell.textContent = rAvg === null ? '—' : rAvg.toFixed(1);
+          }
+
           const grandCell = $('gb-grand-avg');
           if (grandCell) {
             grandCell.textContent = totalAvgCnt > 0 ? (totalAvgSum / totalAvgCnt).toFixed(1) : '—';
@@ -11028,7 +11144,7 @@
           const cols = gb.columns;
           const assist = canAssist();
 
-          if ($('gb-col-count-badge')) $('gb-col-count-badge').textContent = `目前 ${cols.length} 欄`;
+          if ($('gb-col-count-badge')) $('gb-col-count-badge').textContent = `目前 ${cols.length} 欄成績（＋組別／競賽總分）`;
 
           if (!cls.students.length) {
             container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 font-black text-base">請先建立班級學生名單</div>';
@@ -11047,6 +11163,12 @@
           const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
           const bodyRows = sortedStu.map((s, rIdx) => {
             const stuScores = gb.scores[String(s.no)] || {};
+            const grpInfo = getStudentGroupInfo(cls, s.no);
+            const grpCellHTML = grpInfo
+              ? `<span class="inline-block px-2 py-0.5 rounded-full text-white font-black text-[11px] whitespace-nowrap" style="background:${grpInfo.color};">${escapeHTML(grpInfo.name)}</span>`
+              : '<span class="text-slate-400 text-xs font-bold">—</span>';
+
+            const raceVal = gb.raceTotals[String(s.no)] ?? 0;
             const avg = calcStudentGradeAvg(gb, s.no);
             const avgTone = avg === null
               ? 'bg-indigo-50/80 text-slate-400'
@@ -11070,10 +11192,18 @@
 
             return `
               <tr class="border-t border-slate-200 hover:bg-amber-50/35">
-                <td class="sticky left-0 z-10 bg-white px-3 py-1.5 font-black text-xs md:text-sm text-slate-800 whitespace-nowrap border-r-2 border-slate-200">
+                <td class="sticky left-0 z-10 bg-white px-3 py-1.5 font-black text-xs md:text-sm text-slate-800 whitespace-nowrap border-r border-slate-200">
                   <span class="inline-block w-6 text-right mr-1.5 text-[#234736] tabular-nums">${pad2(s.no)}</span>${escapeHTML(s.name)}
                 </td>
+                <td class="px-2 py-1.5 text-center whitespace-nowrap bg-slate-50/75 border-r-2 border-slate-200">
+                  ${grpCellHTML}
+                </td>
                 ${scoreInputs}
+                <td class="p-1 border-l-2 border-amber-200 bg-amber-50/55 text-center">
+                  <input type="text" inputmode="decimal" data-no="${s.no}" data-ridx="${rIdx}" data-cidx="${cols.length}"
+                    value="${escapeHTML(raceVal)}" ${assist ? '' : 'readonly'} placeholder="0"
+                    class="gb-race-input w-full text-center font-black text-sm tabular-nums py-1 px-1 rounded-lg border border-amber-300/80 bg-white text-amber-950 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none transition" />
+                </td>
                 <td data-no="${s.no}" class="gb-stu-avg sticky right-0 z-10 px-3 py-1.5 text-center font-black text-sm tabular-nums border-l-2 border-indigo-200 ${avgTone}">
                   ${avg === null ? '—' : avg.toFixed(1)}
                 </td>
@@ -11085,6 +11215,7 @@
             return `<td data-colid="${col.id}" class="gb-col-avg px-2 py-2 text-center font-black text-xs md:text-sm tabular-nums border-l border-amber-200 text-amber-950">${cAvg === null ? '—' : cAvg.toFixed(1)}</td>`;
           }).join('');
 
+          const raceAvg = calcRaceTotalClassAvg(cls, gb);
           let grandSum = 0, grandCnt = 0;
           sortedStu.forEach(s => {
             const a = calcStudentGradeAvg(gb, s.no);
@@ -11095,16 +11226,26 @@
             <table class="w-full border-collapse bg-white rounded-2xl overflow-hidden border border-slate-300 shadow-2xs">
               <thead>
                 <tr>
-                  <th class="sticky top-0 left-0 z-30 bg-[#234736] text-white px-3 py-2.5 text-left font-black text-xs md:text-sm whitespace-nowrap border-r-2 border-white/20">座號 / 姓名</th>
+                  <th class="sticky top-0 left-0 z-30 bg-[#234736] text-white px-3 py-2.5 text-left font-black text-xs md:text-sm whitespace-nowrap border-r border-white/20">座號 / 姓名</th>
+                  <th class="sticky top-0 z-20 bg-[#1e3d2f] text-emerald-100 px-2.5 py-2 text-center font-black text-xs whitespace-nowrap border-r-2 border-white/25 min-w-[74px]" title="自動同步小組競賽分組，不加入平均計算">
+                    <div>👥 組別</div>
+                    <div class="text-[9px] font-bold text-emerald-200/80">不計平均</div>
+                  </th>
                   ${headCells}
+                  <th class="sticky top-0 z-20 bg-amber-600 text-white px-2 py-2 text-center font-black text-xs whitespace-nowrap border-l-2 border-white/25 min-w-[94px]" title="每日結束自動從小組競賽同步累加，不加入平均計算">
+                    <div>🏆 競賽總分</div>
+                    <div class="text-[9px] font-bold text-amber-100">不計平均</div>
+                  </th>
                   <th class="sticky top-0 right-0 z-30 bg-indigo-800 text-amber-300 px-3 py-2.5 text-center font-black text-xs md:text-sm whitespace-nowrap border-l-2 border-white/25 min-w-[78px]">⭐ 平均</th>
                 </tr>
               </thead>
               <tbody>${bodyRows}</tbody>
               <tfoot>
                 <tr class="border-t-2 border-amber-300 bg-amber-50/95">
-                  <td class="sticky bottom-0 left-0 z-20 bg-amber-100 px-3 py-2 font-black text-xs md:text-sm text-amber-950 whitespace-nowrap border-r-2 border-amber-300">📊 班級平均</td>
+                  <td class="sticky bottom-0 left-0 z-20 bg-amber-100 px-3 py-2 font-black text-xs md:text-sm text-amber-950 whitespace-nowrap border-r border-amber-300">📊 班級平均</td>
+                  <td class="sticky bottom-0 z-10 bg-amber-100/80 px-2 py-2 text-center font-bold text-xs text-slate-400 border-r-2 border-amber-300">—</td>
                   ${footerCells}
+                  <td id="gb-race-total-avg" class="sticky bottom-0 z-10 bg-amber-200/85 px-2 py-2 text-center font-black text-xs md:text-sm tabular-nums border-l-2 border-amber-300 text-amber-950">${raceAvg === null ? '—' : raceAvg.toFixed(1)}</td>
                   <td id="gb-grand-avg" class="sticky bottom-0 right-0 z-20 bg-indigo-700 text-amber-200 px-3 py-2 text-center font-black text-sm tabular-nums border-l-2 border-indigo-400">
                     ${grandCnt > 0 ? (grandSum / grandCnt).toFixed(1) : '—'}
                   </td>
@@ -11117,34 +11258,41 @@
           const cls = getCls();
           const gb = ensureClsGradeBook(cls);
           const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
-          const headers = ['座號', '姓名', ...gb.columns.map(c => c.name), '平均'];
+          const headers = ['座號', '姓名', '組別', ...gb.columns.map(c => c.name), '競賽總分', '平均'];
           const rows = [headers];
 
           let grandSum = 0, grandCnt = 0;
           sortedStu.forEach(s => {
             const stuRow = gb.scores[String(s.no)] || {};
+            const grpInfo = getStudentGroupInfo(cls, s.no);
+            const rTotal = Number(gb.raceTotals?.[String(s.no)] ?? 0);
             const avg = calcStudentGradeAvg(gb, s.no);
             if (avg !== null) { grandSum += avg; grandCnt++; }
             rows.push([
               s.no,
               s.name,
+              grpInfo ? grpInfo.name : '',
               ...gb.columns.map(c => {
                 const v = stuRow[c.id];
                 if (v === undefined || v === null || String(v).trim() === '') return '';
                 const n = Number(v);
                 return Number.isFinite(n) ? n : String(v);
               }),
+              Number.isFinite(rTotal) ? rTotal : 0,
               avg === null ? '' : Number(avg.toFixed(1))
             ]);
           });
 
+          const raceAvg = calcRaceTotalClassAvg(cls, gb);
           rows.push([
             '',
             '班級平均',
+            '',
             ...gb.columns.map(c => {
               const ca = calcColumnClassAvg(cls, gb, c.id);
               return ca === null ? '' : Number(ca.toFixed(1));
             }),
+            raceAvg === null ? '' : Number(raceAvg.toFixed(1)),
             grandCnt > 0 ? Number((grandSum / grandCnt).toFixed(1)) : ''
           ]);
 
@@ -11152,7 +11300,7 @@
           if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(rows);
-            ws['!cols'] = [{ wch: 6 }, { wch: 10 }, ...gb.columns.map(() => ({ wch: 10 })), { wch: 9 }];
+            ws['!cols'] = [{ wch: 6 }, { wch: 10 }, { wch: 8 }, ...gb.columns.map(() => ({ wch: 10 })), { wch: 10 }, { wch: 9 }];
             XLSX.utils.book_append_sheet(wb, ws, '成績登錄表');
             XLSX.writeFile(wb, `${fileBase}.xlsx`);
             playSound('chime');
@@ -12407,6 +12555,38 @@
             getCls().groupRace.skipAbsent = !!e.target.checked;
             saveState();
           });
+          on('btn-gr-settle-day', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const cls = getCls();
+            const rankings = computeGroupRaceRankings(cls.groupRace?.groups || []);
+            if (!rankings.length) return toast('目前各組皆為 0 分，無需結算！', 'warn');
+
+            const previewLines = rankings.map(item => {
+              const medal = item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : item.rank === 3 ? '🥉' : '• ';
+              const bonusTxt = item.bonus > 0 ? ` → 整組每人個人分 +${item.bonus}` : '（無排名加分）';
+              return `${medal} 第${item.rank}名 ${item.group.name}：${item.score} 分${bonusTxt}`;
+            }).join('\n');
+
+            const confirmMsg = `確定執行「${cls.name}」今日小組競賽結算嗎？\n\n${previewLines}\n\n結算後將自動執行：\n1. 依前 3 名發放整組個人加分（第1名+3、第2名+2、第3名+1）\n2. 將各組今日得分累加同步至成績登錄表「競賽總分」欄\n3. 歸零本輪格子準備明天競賽`;
+            if (!confirm(confirmMsg)) return;
+
+            const res = settleDailyGroupRace(cls, { auto: false, targetDate: todayISO(), resetAfter: true });
+            if (!res) return;
+            saveState(true);
+            renderGroupRace();
+            renderPoints();
+            renderSeats();
+            renderGradeBook();
+            const top = res.rankings[0];
+            const topAni = CUTE_ANIMALS.find(a => a.id === top.group.animal) || CUTE_ANIMALS[0];
+            launchConfettiCelebration(
+              cls.name,
+              topAni.emoji,
+              `🏁 今日小組結算完成！`,
+              res.rewardSummary.join(' ｜ ') || '已同步所有組別得分至成績登錄表！'
+            );
+            toast(`🏁 結算完成！已發放前 3 名個人加分並同步至成績登錄表「競賽總分」！`);
+          });
           on('btn-gr-manage', 'click', openGroupManagerModal);
           on('btn-gr-reset', 'click', () => {
             if (!runtime.isTeacher) return;
@@ -12454,7 +12634,7 @@
           // 小組分組管理彈窗事件
           const closeGrMgr = () => {
             if ($('modal-group-manager')) $('modal-group-manager').classList.add('hidden');
-            saveState(true); renderGroupRace(); renderSeats();
+            saveState(true); renderGroupRace(); renderSeats(); renderGradeBook();
           };
           on('btn-close-gr-manager', 'click', closeGrMgr);
           on('btn-gr-mgr-done', 'click', closeGrMgr);
@@ -14243,14 +14423,16 @@
             const cls = getCls();
             const gb = ensureClsGradeBook(cls);
             const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
-            const lines = [['座號', '姓名', ...gb.columns.map(c => c.name), '平均'].join('\t')];
+            const lines = [['座號', '姓名', '組別', ...gb.columns.map(c => c.name), '競賽總分', '平均'].join('\t')];
             sortedStu.forEach(s => {
               const r = gb.scores[String(s.no)] || {};
+              const grpInfo = getStudentGroupInfo(cls, s.no);
+              const rTotal = gb.raceTotals?.[String(s.no)] ?? 0;
               const avg = calcStudentGradeAvg(gb, s.no);
-              lines.push([s.no, s.name, ...gb.columns.map(c => r[c.id] ?? ''), avg === null ? '' : avg.toFixed(1)].join('\t'));
+              lines.push([s.no, s.name, grpInfo ? grpInfo.name : '', ...gb.columns.map(c => r[c.id] ?? ''), rTotal, avg === null ? '' : avg.toFixed(1)].join('\t'));
             });
             navigator.clipboard?.writeText(lines.join('\n'));
-            toast('📋 已複製成績表（可直接貼上 Excel）！');
+            toast('📋 已複製成績表（含組別與競賽總分，可直接貼上 Excel）！');
           });
           on('btn-gb-export-excel', 'click', () => {
             if (!canAssist() || !requireClassOrWarn()) return;
@@ -14258,9 +14440,13 @@
           });
           on('btn-gb-clear', 'click', () => {
             if (!runtime.isTeacher) return;
-            if (!confirm('確定要清空本班所有已輸入的分數嗎？（欄位名稱會保留）')) return;
+            if (!confirm('確定要清空本班所有「一般成績欄」的分數嗎？（欄位名稱與競賽總分會保留）')) return;
             const cls = getCls();
-            ensureClsGradeBook(cls).scores = {};
+            const gb = ensureClsGradeBook(cls);
+            gb.scores = {};
+            if (confirm('是否也要將「🏆 競賽總分」一併歸零？\n（按「取消」則保留累積的競賽總分）')) {
+              gb.raceTotals = {};
+            }
             saveState(true); renderGradeBook();
             toast('↺ 已清空本班成績分數');
           });
@@ -14301,6 +14487,12 @@
               e.target.classList.toggle('text-slate-900', !(Number.isFinite(numVal) && numVal < 60));
               e.target.classList.toggle('bg-white', !(Number.isFinite(numVal) && numVal < 60));
               updateGradeBookAveragesDOM();
+            } else if (e.target.classList.contains('gb-race-input')) {
+              const no = String(e.target.dataset.no);
+              const raw = e.target.value.trim();
+              const numVal = raw === '' ? 0 : Number(raw);
+              gb.raceTotals[no] = Number.isFinite(numVal) ? numVal : 0;
+              updateGradeBookAveragesDOM();
             } else {
               return;
             }
@@ -14308,13 +14500,16 @@
             gbSaveTimer = setTimeout(() => { saveState(true); }, 350);
           });
           on('gb-table-container', 'keydown', (e) => {
-            if (!e.target.classList.contains('gb-score-input')) return;
+            const isScore = e.target.classList.contains('gb-score-input');
+            const isRace = e.target.classList.contains('gb-race-input');
+            if (!isScore && !isRace) return;
             if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault();
               const rIdx = Number(e.target.dataset.ridx);
               const cIdx = Number(e.target.dataset.cidx);
               const nextR = e.key === 'ArrowUp' ? rIdx - 1 : rIdx + 1;
-              const nextInp = $('gb-table-container')?.querySelector(`.gb-score-input[data-ridx="${nextR}"][data-cidx="${cIdx}"]`);
+              const clsSel = isRace ? '.gb-race-input' : '.gb-score-input';
+              const nextInp = $('gb-table-container')?.querySelector(`${clsSel}[data-ridx="${nextR}"][data-cidx="${cIdx}"]`);
               if (nextInp) { nextInp.focus(); nextInp.select(); }
             }
           });
