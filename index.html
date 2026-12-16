@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.7 木椅背影＋男女老師＋遊樂園摩天輪／操場起跑／野餐飛鳥版</title>
+  <title>班級經營互動大螢幕系統 v3.8 梅花隨機座＋20分左右彩炮＋成績登錄＋全螢幕左欄功能名版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,20 +26,22 @@
     .font-rounded { font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* 全螢幕模式：上方工具列自動移到左側直向顯示 */
+    /* 全螢幕／放大模式：上方工具列移到左側直向顯示，並完整列出每個按鈕的功能名稱 */
     body.is-fullscreen {
       flex-direction: row !important;
     }
     body.is-fullscreen #top-bar {
       flex-direction: column;
+      flex-wrap: nowrap;
       align-items: stretch;
       justify-content: flex-start;
-      width: 122px;
+      width: 146px;
       height: 100vh;
       padding: 10px 8px;
-      gap: 10px;
+      gap: 8px;
       overflow-y: auto;
-      border-right: 1px solid rgba(255, 255, 255, 0.15);
+      overflow-x: hidden;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
     }
     body.is-fullscreen #top-bar > div {
       flex-direction: column;
@@ -47,17 +49,52 @@
       width: 100%;
       gap: 6px;
     }
+    body.is-fullscreen #top-bar .fs-class-wrap {
+      display: flex !important;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      width: 100%;
+    }
+    body.is-fullscreen #top-bar .fs-class-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      width: 100%;
+    }
     body.is-fullscreen #top-bar button,
     body.is-fullscreen #top-bar select {
       width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 6px 8px;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    body.is-fullscreen #top-bar .fs-class-actions button {
       justify-content: center;
       text-align: center;
-      padding-left: 6px;
-      padding-right: 6px;
-      font-size: 12px;
+      padding: 5px 4px;
+    }
+    body.is-fullscreen #top-bar .fs-show-label {
+      display: inline !important;
+    }
+    body.is-fullscreen #top-bar .fs-time-box {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    body.is-fullscreen #top-bar .fs-time-sep {
+      display: none !important;
     }
     body.is-fullscreen #top-bar #class-selector {
-      padding-left: 24px;
+      padding-left: 26px;
+      padding-right: 6px;
     }
     body.is-fullscreen #header-date-time {
       font-size: 11px;
@@ -69,8 +106,8 @@
       height: 100vh;
     }
     body.is-fullscreen #bottom-dock-wrapper {
-      left: calc(50% + 61px);
-      max-width: calc(100vw - 134px);
+      left: calc(50% + 73px);
+      max-width: calc(100vw - 156px);
     }
     body.is-fullscreen #bottom-dock {
       max-width: 100%;
@@ -713,33 +750,35 @@
   <!-- ==================== 頂部狀態列（全螢幕時自動移到左側） ==================== -->
   <header id="top-bar" class="bg-[#234736] text-white px-3 md:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-md z-30 shrink-0">
     <div class="flex items-center gap-2 flex-wrap">
-      <div class="hidden sm:flex items-center gap-2 bg-black/25 px-3 py-1.5 rounded-xl border border-white/10 text-xs md:text-sm font-bold">
+      <div class="fs-time-box hidden sm:flex items-center gap-2 bg-black/25 px-3 py-1.5 rounded-xl border border-white/10 text-xs md:text-sm font-bold">
         <span id="header-date-time" class="tabular-nums text-emerald-100">--/-- --:--</span>
-        <span class="opacity-40">|</span>
+        <span class="fs-time-sep opacity-40">|</span>
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.7 木椅＋男女老師＋升級場景</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.8 成績登錄＋20分彩炮＋左欄名稱</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
       </button>
 
-      <div class="teacher-only inline-flex items-center gap-1">
-        <div class="relative flex items-center">
+      <div class="teacher-only fs-class-wrap inline-flex items-center gap-1">
+        <div class="relative flex items-center w-full">
           <span class="absolute left-2.5 text-emerald-200 pointer-events-none">🏫</span>
           <select id="class-selector" aria-label="切換班級"
             class="bg-white/15 hover:bg-white/25 text-white font-black text-sm md:text-base pl-8 pr-6 py-1.5 rounded-xl border border-white/20 focus:outline-none cursor-pointer transition"></select>
         </div>
-        <button id="btn-top-add-class" class="px-2 py-1.5 rounded-xl bg-emerald-500/80 hover:bg-emerald-500 text-white font-black text-xs md:text-sm border border-emerald-200/40 transition active:scale-95" title="立即建立新班級">＋班</button>
-        <button id="btn-top-del-class" class="px-2 py-1.5 rounded-xl bg-rose-500/35 hover:bg-rose-500/75 text-rose-100 font-black text-xs border border-rose-300/35 transition active:scale-95" title="刪除目前選取的班級">🗑</button>
+        <div class="fs-class-actions inline-flex items-center gap-1">
+          <button id="btn-top-add-class" class="px-2 py-1.5 rounded-xl bg-emerald-500/80 hover:bg-emerald-500 text-white font-black text-xs md:text-sm border border-emerald-200/40 transition active:scale-95" title="立即建立新班級">＋班</button>
+          <button id="btn-top-del-class" class="px-2 py-1.5 rounded-xl bg-rose-500/35 hover:bg-rose-500/75 text-rose-100 font-black text-xs border border-rose-300/35 transition active:scale-95" title="刪除目前選取的班級">🗑<span class="hidden fs-show-label ml-0.5">刪班</span></button>
+        </div>
       </div>
 
       <!-- 學生端僅顯示班級名稱徽章 -->
       <div id="student-class-badge" class="hidden bg-white/15 px-3 py-1.5 rounded-xl text-sm font-black text-amber-200 border border-white/15">702班</div>
 
       <button id="btn-open-settings" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 md:px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
-        <span>⚙️</span><span class="hidden md:inline">班級設定</span>
+        <span>⚙️</span><span class="hidden md:inline fs-show-label">班級設定</span>
       </button>
 
       <button id="header-attendance-btn" class="helper-can flex items-center gap-1 bg-emerald-900/60 hover:bg-emerald-800/80 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-emerald-400/25 text-emerald-100 transition active:scale-95" title="點擊勾選缺席座號">
@@ -768,19 +807,19 @@
         <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-600 ml-0.5" title="畫面同步狀態"></span>
       </button>
       <button id="btn-toggle-lock" class="teacher-only flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
-        <span id="lock-icon">🔓</span><span id="lock-label" class="hidden sm:inline">未鎖定</span>
+        <span id="lock-icon">🔓</span><span id="lock-label" class="hidden sm:inline fs-show-label">未鎖定</span>
       </button>
       <button id="btn-toggle-sound" class="helper-can flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
-        <span id="sound-icon">🔊</span><span id="sound-label" class="hidden sm:inline">音效開</span>
+        <span id="sound-icon">🔊</span><span id="sound-label" class="hidden sm:inline fs-show-label">音效開</span>
       </button>
       <button id="btn-screen-mask" class="helper-can flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="一鍵黑屏遮罩（快捷鍵 B，按 Esc 解除）">
-        <span>🙈</span><span class="hidden xl:inline">暫時遮罩</span>
+        <span>🙈</span><span class="hidden xl:inline fs-show-label">暫時遮罩</span>
       </button>
       <button id="btn-wake-lock" class="helper-can flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95" title="防止教室大螢幕自動休眠">
-        <span id="wake-icon">☀️</span><span id="wake-label" class="hidden xl:inline">防休眠</span>
+        <span id="wake-icon">☀️</span><span id="wake-label" class="hidden xl:inline fs-show-label">防休眠</span>
       </button>
       <button id="btn-fullscreen" class="helper-can flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-bold border border-white/15 transition active:scale-95">
-        <span>⛶</span><span id="fullscreen-label" class="hidden lg:inline">全螢幕</span>
+        <span>⛶</span><span id="fullscreen-label" class="hidden lg:inline fs-show-label">全螢幕</span>
       </button>
     </div>
   </header>
@@ -965,7 +1004,7 @@
               </div>
             </div>
             <span id="hwz-day-bonus-pill" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-xs">本日已交齊 0/0 項</span>
-            <span class="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 font-black text-[11px]">☁️ 與缺交作業即時互通儲存</span>
+            <span class="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 font-black text-[11px]">🎯 全班當天準時交齊 +1 分（有遲交不加分）</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
@@ -1029,7 +1068,7 @@
             <button type="button" data-hwzbrush="missing" class="hwz-brush-btn px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 transition">🔴 標為「缺交」</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" id="btn-hwz-mark-all-done" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">✅ 一鍵全班完成（交齊 +1）</button>
+            <button type="button" id="btn-hwz-mark-all-done" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">✅ 一鍵全班完成（當天交齊 +1）</button>
             <button type="button" id="btn-hwz-mark-all-missing" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-rose-50 text-slate-700 transition active:scale-95">↺ 全部重設為缺交</button>
           </div>
         </div>
@@ -1240,11 +1279,14 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-amber-50/70 border border-amber-200 rounded-2xl px-3.5 py-2 text-xs font-bold shrink-0">
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input id="cb-chk-duty" type="checkbox" class="accent-emerald-700 w-4 h-4" />
-                <span>值日生：</span>
+              <div class="flex items-center gap-1.5">
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input id="cb-chk-duty" type="checkbox" class="accent-emerald-700 w-4 h-4" />
+                  <span>值日生：</span>
+                </label>
                 <input id="cb-input-duty" type="text" class="w-32 px-2 py-0.5 rounded-lg border bg-white font-bold" />
-              </label>
+                <button type="button" id="cb-btn-sync-duty" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-black text-[11px] transition active:scale-95" title="立即同步「班級設定 → 值日生」的排班名單">🔄 同步</button>
+              </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="flex items-center gap-1 cursor-pointer">
                   <input id="cb-chk-countdown" type="checkbox" class="accent-emerald-700 w-4 h-4" />
@@ -1373,7 +1415,8 @@
               <option value="col">直排依座號排</option>
               <option value="row">橫排依座號排</option>
               <option value="random">🎲 隨機大風吹</option>
-              <option value="checker">梅花間隔排</option>
+              <option value="checker">梅花間隔排（依座號）</option>
+              <option value="checker_random">🎲 梅花座隨機排</option>
             </select>
             <button id="btn-seat-auto-arrange" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs shadow-xs active:scale-95">🪄 自動排位</button>
           </div>
@@ -1486,11 +1529,11 @@
           <label class="flex items-center gap-1 bg-white border border-[#E8DEC8] px-2.5 py-1 rounded-xl text-xs font-black text-slate-700">
             <span>🎯 終點</span>
             <select id="gr-max-steps" class="bg-transparent text-[#234736] font-black focus:outline-none cursor-pointer">
-              <option value="8">8 格</option>
-              <option value="10" selected>10 格</option>
-              <option value="12">12 格</option>
-              <option value="15">15 格</option>
-              <option value="20">20 格</option>
+              <option value="10">10 分</option>
+              <option value="16">16 分</option>
+              <option value="20" selected>20 分</option>
+              <option value="24">24 分</option>
+              <option value="30">30 分</option>
             </select>
           </label>
           <label class="flex items-center gap-1 bg-white border border-[#E8DEC8] px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" title="勾選後，今日標記請假的同學不會同步加減分">
@@ -1666,6 +1709,33 @@
       </div>
     </section>
 
+    <!-- 模組 12：成績登錄表（老師與教室小幫手皆可輸入，預設 10 欄、可彈性增減欄數、最右欄自動算平均） -->
+    <section id="view-scores" class="stage-pad hidden w-full h-full flex-col px-2.5 md:px-5 pt-2 pb-16 overflow-hidden">
+      <div class="w-full h-full bg-white border-2 border-[#E8DEC8] rounded-3xl shadow-sm flex flex-col overflow-hidden">
+        <!-- 頂部工具列 -->
+        <div class="px-3 md:px-5 py-2.5 bg-[#FBF7F0] border-b border-[#E8DEC8] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xl md:text-2xl font-black font-rounded flex items-center gap-1.5 text-[#234736]">
+              <span>📊</span><span class="bg-indigo-200/80 px-2.5 py-0.5 rounded-xl">成績登錄表</span>
+            </h2>
+            <span id="gb-col-count-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 font-black text-xs tabular-nums">目前 10 欄</span>
+            <span class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-[11px]">🧑‍💻 老師與小幫手皆可登錄・最右欄自動算平均・按 Enter 往下輸入</span>
+          </div>
+
+          <div class="helper-can flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-gb-add-col" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shadow-2xs transition active:scale-95">＋ 新增一欄</button>
+            <button type="button" id="btn-gb-del-last-col" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-xs border border-amber-300 transition active:scale-95">－ 減少一欄</button>
+            <button type="button" id="btn-gb-copy" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-black text-xs transition active:scale-95">📋 複製成績</button>
+            <button type="button" id="btn-gb-export-excel" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-2xs transition active:scale-95">📥 下載 Excel</button>
+            <button type="button" id="btn-gb-clear" class="teacher-only px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition active:scale-95">↺ 清空分數</button>
+          </div>
+        </div>
+
+        <!-- 成績試算表主區 -->
+        <div id="gb-table-container" class="flex-1 min-h-0 overflow-auto custom-scroll p-2.5 md:p-3 bg-slate-50/40"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== 底部可收摺導覽列 ==================== -->
@@ -1686,6 +1756,7 @@
       <button data-tab="gacha" class="teacher-only dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🎰<span>扭蛋機</span></button>
       <button data-tab="checkin" class="helper-can dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🟢<span>到校打卡</span></button>
       <button data-tab="pomodoro" class="helper-can dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">🍅<span>番茄鐘</span></button>
+      <button data-tab="scores" class="helper-can dock-btn px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black whitespace-nowrap transition flex items-center gap-1">📊<span>成績登錄</span></button>
     </nav>
   </div>
 
@@ -2247,7 +2318,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.7）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.8）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2980,7 +3051,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.7';
+        const APP_VERSION = 'v3.8';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3288,6 +3359,14 @@
         ];
 
         const GROUP_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+        function createDefaultGradeBook(colCount = 10) {
+          const cols = Array.from({ length: colCount }, (_, i) => ({
+            id: 'gc_' + (i + 1),
+            name: `成績${i + 1}`
+          }));
+          return { columns: cols, scores: {} };
+        }
+
         function createDefaultGroupRace(students) {
           const count = 6;
           const per = Math.max(1, Math.ceil(students.length / count));
@@ -3304,7 +3383,7 @@
               memberNos: members
             });
           }
-          return { maxSteps: 10, skipAbsent: true, groups };
+          return { maxSteps: 20, v38Upgraded20: true, skipAbsent: true, groups };
         }
 
         function createDefaultClass(id, name) {
@@ -3432,7 +3511,8 @@
               format: 'no',
               skipWeekends: true
             },
-            groupRace: createDefaultGroupRace(students)
+            groupRace: createDefaultGroupRace(students),
+            gradeBook: createDefaultGradeBook(10)
           };
         }
 
@@ -3532,7 +3612,8 @@
               format: 'no',
               skipWeekends: true
             },
-            groupRace: createDefaultGroupRace(students)
+            groupRace: createDefaultGroupRace(students),
+            gradeBook: createDefaultGradeBook(10)
           };
         }
 
@@ -3812,7 +3893,11 @@
               cls.groupRace = createDefaultGroupRace(cls.students);
             } else {
               cls.groupRace.groups = rawGroups;
-              cls.groupRace.maxSteps = Math.max(4, Math.min(30, parseInt(cls.groupRace.maxSteps, 10) || 10));
+              cls.groupRace.maxSteps = Math.max(4, Math.min(30, parseInt(cls.groupRace.maxSteps, 10) || 20));
+              if (!cls.groupRace.v38Upgraded20 && cls.groupRace.maxSteps === 10) {
+                cls.groupRace.maxSteps = 20;
+                cls.groupRace.v38Upgraded20 = true;
+              }
               if (typeof cls.groupRace.skipAbsent !== 'boolean') cls.groupRace.skipAbsent = true;
               cls.groupRace.groups.forEach((g, gIdx) => {
                 if (!g.id) g.id = 'g_' + (gIdx + 1);
@@ -3823,6 +3908,17 @@
                 g.score = Number.isFinite(Number(g.score)) ? Math.max(0, Number(g.score)) : 0;
                 g.memberNos = toArray(g.memberNos).map(Number).filter(Number.isFinite);
               });
+            }
+            // 正規化成績登錄表（預設 10 欄，可彈性增減）
+            const rawGbCols = cls.gradeBook ? toArray(cls.gradeBook.columns) : [];
+            if (!cls.gradeBook || !rawGbCols.length) {
+              cls.gradeBook = createDefaultGradeBook(10);
+            } else {
+              cls.gradeBook.columns = rawGbCols.map((c, idx) => ({
+                id: (c && c.id) ? String(c.id) : ('gc_' + (idx + 1)),
+                name: (c && c.name != null && String(c.name).trim()) ? String(c.name).trim() : `成績${idx + 1}`
+              }));
+              if (!cls.gradeBook.scores || typeof cls.gradeBook.scores !== 'object') cls.gradeBook.scores = {};
             }
           });
           if (!raw.classes.length) raw.currentClassId = '';
@@ -4126,6 +4222,18 @@
               }
               if (hRec.absentNos) {
                 cls.absentNos = toArray(hRec.absentNos).map(Number).filter(Number.isFinite);
+              }
+              if (hRec.gradeBook && typeof hRec.gradeBook === 'object') {
+                const hCols = toArray(hRec.gradeBook.columns);
+                if (hCols.length) {
+                  cls.gradeBook = {
+                    columns: hCols.map((c, idx) => ({
+                      id: (c && c.id) ? String(c.id) : ('gc_' + (idx + 1)),
+                      name: (c && c.name != null && String(c.name).trim()) ? String(c.name).trim() : `成績${idx + 1}`
+                    })),
+                    scores: (hRec.gradeBook.scores && typeof hRec.gradeBook.scores === 'object') ? hRec.gradeBook.scores : {}
+                  };
+                }
               }
               if (hRec.tasks) {
                 const helperTasks = toArray(hRec.tasks);
@@ -4438,7 +4546,7 @@
                 const prevSelectedClsId = !runtime.isTeacher ? state.currentClassId : '';
                 state = normalizeState(remote);
                 state.workspaceId = tid;
-                if (keepLocalTab && ['clock', 'tasks', 'hwzone', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups', 'checkin', 'pomodoro'].includes(keepLocalTab)) {
+                if (keepLocalTab && ['clock', 'tasks', 'hwzone', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups', 'checkin', 'pomodoro', 'scores'].includes(keepLocalTab)) {
                   state.ui.activeTab = keepLocalTab;
                 }
                 // 鎖定教室電視 / 小幫手 / 指定網址班級，避免老師在平板切班時讓別班電視跳走
@@ -4840,8 +4948,14 @@
             if (grpChanges.length === 1) {
               const c = grpChanges[0];
               const sign = c.delta > 0 ? `+${c.delta}` : `${c.delta}`;
-              if (c.delta > 0) playSound('chime');
-              showTvScoreToast('🏆', `${c.name} ${sign} 格！（目前第 ${c.now} 格）`, '組員個人分數已同步更新', c.delta > 0);
+              const goal = parseInt(curCls.groupRace?.maxSteps, 10) || 20;
+              const prevScore = c.now - c.delta;
+              if (c.delta > 0 && prevScore < goal && c.now >= goal) {
+                launchConfettiCelebration(c.name, '🏆', `🎊 「${c.name}」完成 ${goal} 分！`, '恭喜達標！全組個人分數已同步更新！');
+              } else if (c.delta > 0) {
+                playSound('chime');
+              }
+              showTvScoreToast('🏆', `${c.name} ${sign} 分！（目前 ${c.now}/${goal} 分）`, '組員個人分數已同步更新', c.delta > 0);
               return;
             }
           }
@@ -5113,6 +5227,7 @@
               id: t.id, title: t.title, doneNos: t.doneNos || [], resetAt: t.resetAt || 0, animal: t.animal || ''
             })),
             checkin: cls.checkin || {},
+            gradeBook: cls.gradeBook || createDefaultGradeBook(10),
             absentNos: cls.absentNos || [],
             updatedAt: Date.now()
           };
@@ -6352,7 +6467,7 @@
 
         function switchTab(tab, silent = false) {
           const studentAllowed = ['clock', 'tasks', 'hwzone', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups'];
-          const helperAllowed = [...studentAllowed, 'checkin', 'pomodoro'];
+          const helperAllowed = [...studentAllowed, 'checkin', 'pomodoro', 'scores'];
           if (!runtime.isTeacher && !runtime.isTvMode) {
             const allowedList = runtime.isHelper ? helperAllowed : studentAllowed;
             if (!allowedList.includes(tab)) tab = runtime.isHelper ? 'clock' : 'tasks';
@@ -6364,7 +6479,7 @@
               sendRemoteTvControl({ tab, cbSubTab: state.ui.cbSubTab || 'book', cbProject: false });
             }
           }
-          const views = ['clock', 'tasks', 'hwzone', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups', 'gacha', 'checkin', 'pomodoro'];
+          const views = ['clock', 'tasks', 'hwzone', 'homeworks', 'contact', 'exam', 'seats', 'points', 'groups', 'gacha', 'checkin', 'pomodoro', 'scores'];
           views.forEach(v => {
             const el = $('view-' + v);
             if (!el) return;
@@ -6388,6 +6503,7 @@
           if (tab === 'groups') renderGroupRace();
           if (tab === 'checkin') renderCheckin();
           if (tab === 'pomodoro') renderPomodoro();
+          if (tab === 'scores') renderGradeBook();
           if (tab === 'exam') updateExamLive();
         }
 
@@ -6511,15 +6627,15 @@
           }
         }
 
-        function launchConfettiCelebration(taskTitle, mascotEmoji = '🐶') {
+        function launchConfettiCelebration(taskTitle, mascotEmoji = '🐶', customTitle = '', customSubtitle = '') {
           const ov = $('overlay-confetti');
           const canvas = $('confetti-canvas');
           if (!ov || !canvas) return;
           stopConfettiCelebration();
 
-          if ($('confetti-mascot')) $('confetti-mascot').textContent = `🎉 ${mascotEmoji} 🏆`;
-          if ($('confetti-title')) $('confetti-title').textContent = `「${taskTitle}」全員完成！`;
-          if ($('confetti-subtitle')) $('confetti-subtitle').textContent = '太棒了！全班齊心協力達成 100% 目標！';
+          if ($('confetti-mascot')) $('confetti-mascot').textContent = `🎊 ${mascotEmoji} 🎉`;
+          if ($('confetti-title')) $('confetti-title').textContent = customTitle || `「${taskTitle}」全員完成！`;
+          if ($('confetti-subtitle')) $('confetti-subtitle').textContent = customSubtitle || '太棒了！全班齊心協力達成 100% 目標！';
 
           ov.classList.remove('hidden');
           ov.style.display = 'flex';
@@ -6531,28 +6647,30 @@
           const colors = ['#f43f5e', '#f59e0b', '#facc15', '#10b981', '#38bdf8', '#8b5cf6', '#ec4899', '#fb923c'];
           const particles = [];
 
-          // 從左右下角禮炮噴射＋上方彩帶飄落（共 180 片）
-          for (let i = 0; i < 180; i++) {
-            const fromCannon = i < 100;
+          // 雙側底部大型彩炮噴射＋中央禮花炸裂＋上方彩帶飄落（共 240 片）
+          for (let i = 0; i < 240; i++) {
+            const mode = i < 140 ? 'cannon' : (i < 185 ? 'burst' : 'rain');
             const leftSide = i % 2 === 0;
+            const burstAng = Math.random() * Math.PI * 2;
+            const burstSpd = 5 + Math.random() * 12;
             particles.push({
-              x: fromCannon ? (leftSide ? W * 0.08 : W * 0.92) : Math.random() * W,
-              y: fromCannon ? H * 0.85 : -20 - Math.random() * H * 0.45,
-              vx: fromCannon
-                ? (leftSide ? (4 + Math.random() * 11) : -(4 + Math.random() * 11))
-                : (Math.random() - 0.5) * 4,
-              vy: fromCannon
-                ? -(12 + Math.random() * 14)
-                : (2.5 + Math.random() * 4.5),
-              w: 8 + Math.random() * 8,
+              x: mode === 'cannon' ? (leftSide ? W * 0.06 : W * 0.94) : (mode === 'burst' ? W * 0.5 : Math.random() * W),
+              y: mode === 'cannon' ? H * 0.88 : (mode === 'burst' ? H * 0.44 : -20 - Math.random() * H * 0.45),
+              vx: mode === 'cannon'
+                ? (leftSide ? (5 + Math.random() * 13) : -(5 + Math.random() * 13))
+                : (mode === 'burst' ? Math.cos(burstAng) * burstSpd : (Math.random() - 0.5) * 4),
+              vy: mode === 'cannon'
+                ? -(14 + Math.random() * 15)
+                : (mode === 'burst' ? Math.sin(burstAng) * burstSpd - 3 : (2.5 + Math.random() * 4.5)),
+              w: 8 + Math.random() * 9,
               h: 5 + Math.random() * 10,
               color: colors[i % colors.length],
               rot: Math.random() * Math.PI * 2,
-              vrot: (Math.random() - 0.5) * 0.25,
+              vrot: (Math.random() - 0.5) * 0.28,
               tilt: Math.random() * Math.PI,
-              vtilt: 0.08 + Math.random() * 0.12,
-              gravity: fromCannon ? 0.34 : 0.08,
-              drag: fromCannon ? 0.985 : 0.995
+              vtilt: 0.08 + Math.random() * 0.14,
+              gravity: mode === 'rain' ? 0.08 : 0.32,
+              drag: mode === 'rain' ? 0.995 : 0.984
             });
           }
 
@@ -6821,7 +6939,8 @@
           });
           const doneCnt = ontimeCnt + lateCnt;
           const denom = activeStudents.length;
-          const isQualified = denom > 0 && missingCnt === 0;
+          // 必須「全班當天準時交齊」（無缺交且無遲交）才可獲得班級分數 +1 分
+          const isQualified = denom > 0 && missingCnt === 0 && lateCnt === 0;
           return { doneCnt, ontimeCnt, lateCnt, missingCnt, denom, submittedCnt: doneCnt, isQualified };
         }
 
@@ -6833,14 +6952,16 @@
             cls.classScore = (cls.classScore || 0) + 1;
             if (showToast) {
               playSound('chime');
-              toast(`🎉 「${hwItem.title}」全班已交齊！班級分數 +1 分（目前共 ${cls.classScore} 分）！`);
+              toast(`🎉 「${hwItem.title}」全班當天準時交齊！班級分數 +1 分（目前共 ${cls.classScore} 分）！`);
             }
           } else if (!stat.isQualified && hwItem.classBonusAwarded) {
             hwItem.classBonusAwarded = false;
             cls.classScore = Math.max(0, (cls.classScore || 0) - 1);
             if (showToast) {
-              toast(`已取消「${hwItem.title}」交齊加分（班級分數目前 ${cls.classScore} 分）`, 'warn');
+              toast(`已取消「${hwItem.title}」當天交齊加分（班級分數目前 ${cls.classScore} 分）`, 'warn');
             }
+          } else if (!stat.isQualified && stat.denom > 0 && stat.missingCnt === 0 && stat.lateCnt > 0 && showToast) {
+            toast(`✅ 「${hwItem.title}」全班已完成（含 ${stat.lateCnt} 人遲交，非當天交齊不加分）`, 'warn');
           }
           syncHomeworksMirrorFromHwZone(cls);
         }
@@ -7504,6 +7625,7 @@
             cls.hwZone = { bonusRule: cls.hwZone?.bonusRule || 'submitted', skipAbsent: true, items: [] };
             cls.homeworks = [];
             cls.contactBooks = {};
+            cls.gradeBook = createDefaultGradeBook(10);
             cls.checkin = { date: today, lateTime: cls.checkin?.lateTime || '07:50', cutoffTime: cls.checkin?.cutoffTime || '08:10', enableCutoff: true, records: {} };
             cls.dutySchedule = { entries: {}, perDay: cls.dutySchedule?.perDay || 2, startDate: today, endDate: shiftISO(today, 120), startNo: 1, format: cls.dutySchedule?.format || 'no', skipWeekends: true };
             if (newYearLabel && cls.exam && cls.exam.title) {
@@ -7789,11 +7911,13 @@
 
         function getContactDay(cls, iso) {
           if (!cls.contactBooks || typeof cls.contactBooks !== 'object') cls.contactBooks = {};
+          const schedEntries = (cls.dutySchedule && cls.dutySchedule.entries && typeof cls.dutySchedule.entries === 'object') ? cls.dutySchedule.entries : {};
+          const hasAnySchedule = Object.keys(schedEntries).length > 0;
           const schedDuty = getDutyForDate(cls, iso);
           const calExam = findUpcomingExamFromCalendar(iso);
           if (!cls.contactBooks[iso]) {
             cls.contactBooks[iso] = {
-              duty: schedDuty || '1號、2號',
+              duty: schedDuty || (hasAnySchedule ? '' : '1號、2號'),
               showDuty: true,
               showCountdown: !!calExam,
               cdTitle: calExam ? calExam.title : '段考',
@@ -7806,8 +7930,10 @@
           } else {
             const d = cls.contactBooks[iso];
             if (!Array.isArray(d.items)) d.items = toArray(d.items);
-            if (schedDuty && !d.dutyManual) {
-              d.duty = schedDuty;
+            // 與「班級設定 → 值日生」排班表即時同步顯示（包含修正舊版預設 1號、2號）
+            if (!d.dutyManual) {
+              if (schedDuty) d.duty = schedDuty;
+              else if (hasAnySchedule && d.duty === '1號、2號') d.duty = '';
             }
             // 自動修正舊版寫死的 14 天假段考日期，並持續與行事曆最新日期連動（除非老師手動覆寫）
             const isLegacyDefault14 = (!d.cdManual && (d.cdTitle === '段考' || !d.cdTitle) && d.cdDate === shiftISO(iso, 14));
@@ -9411,7 +9537,7 @@
               [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
             shuffled.slice(0, totalSlots).forEach((no, idx) => { order[idx] = no; });
-          } else if (pattern === 'checker') {
+          } else if (pattern === 'checker' || pattern === 'checker_random') {
             const slots = [];
             for (let r = 0; r < rows; r++) {
               for (let c = 0; c < cols; c++) {
@@ -9423,7 +9549,14 @@
                 if ((r + c) % 2 === 1) slots.push(r * cols + c);
               }
             }
-            sorted.slice(0, totalSlots).forEach((no, i) => { order[slots[i]] = no; });
+            const list = [...sorted];
+            if (pattern === 'checker_random') {
+              for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
+              }
+            }
+            list.slice(0, totalSlots).forEach((no, i) => { order[slots[i]] = no; });
           }
           cls.seatOrder = order;
         }
@@ -9836,7 +9969,7 @@
           const cls = getCls();
           const gr = cls.groupRace;
           if (!gr || !Array.isArray(gr.groups)) return;
-          const maxSteps = Math.max(4, Math.min(30, parseInt(gr.maxSteps, 10) || 10));
+          const maxSteps = Math.max(4, Math.min(30, parseInt(gr.maxSteps, 10) || 20));
 
           if ($('gr-max-steps')) $('gr-max-steps').value = String(maxSteps);
           if ($('gr-skip-absent')) $('gr-skip-absent').checked = gr.skipAbsent !== false;
@@ -9844,10 +9977,11 @@
           const board = $('groups-ladder-board');
           if (!board) return;
           const gCount = Math.max(1, gr.groups.length);
-          board.style.gridTemplateColumns = `repeat(${gCount}, minmax(132px, 1fr))`;
+          board.style.gridTemplateColumns = `repeat(${gCount}, minmax(156px, 1fr))`;
 
           const absentSet = new Set(cls.absentNos || []);
-          const mascotSize = maxSteps <= 10 ? 'w-11 h-11 md:w-12 md:h-12 text-2xl md:text-3xl' : maxSteps <= 15 ? 'w-9 h-9 md:w-10 md:h-10 text-xl md:text-2xl' : 'w-8 h-8 text-lg';
+          const numRows = Math.ceil(maxSteps / 2);
+          const mascotSize = numRows <= 10 ? 'w-8 h-8 md:w-9 md:h-9 text-lg md:text-xl' : 'w-7 h-7 text-base';
 
           board.innerHTML = gr.groups.map(g => {
             const score = Math.max(0, Number(g.score) || 0);
@@ -9855,36 +9989,49 @@
             const currentRung = Math.min(maxSteps, score);
             const canPickIcon = runtime.isTeacher || (runtime.studentAuthenticated && (g.memberNos || []).includes(runtime.studentSeatNo));
 
-            // 繪製由上而下的爬格子（maxSteps -> 1）
-            const rungsHTML = [];
-            for (let step = maxSteps; step >= 1; step--) {
-              const filled = score >= step;
-              const isHere = score > 0 && currentRung === step;
-              const isTopGoal = step === maxSteps;
-              rungsHTML.push(`
-                <div class="relative flex-1 min-h-[22px] border-t border-slate-200/90 flex items-center justify-center transition-all duration-300"
-                     style="${filled ? `background: linear-gradient(90deg, ${g.color}28, ${g.color}52, ${g.color}28); border-color:${g.color}66;` : 'background: rgba(255,255,255,0.65);'}">
-                  <span class="absolute left-1.5 text-[10px] font-black tabular-nums ${filled ? 'text-slate-800' : 'text-slate-400'}">${step}</span>
-                  ${isTopGoal && !isHere ? '<span class="text-xs opacity-45 font-black">🏁</span>' : ''}
+            // 繪製左右雙欄爬格子：奇數在左（1,3,5...19），偶數在右（2,4,6...20），由下往上爬！
+            const renderCell = (stepNum, isRightCol) => {
+              if (stepNum > maxSteps) {
+                return `<div class="border-t ${isRightCol ? 'border-l' : ''} border-slate-200/70 bg-slate-50/40"></div>`;
+              }
+              const filled = score >= stepNum;
+              const isHere = score > 0 && currentRung === stepNum;
+              const isTopGoal = stepNum === maxSteps;
+              return `
+                <div class="relative flex items-center justify-center border-t ${isRightCol ? 'border-l' : ''} border-slate-200/90 transition-all duration-300 min-h-[24px]"
+                     style="${filled ? `background: linear-gradient(135deg, ${g.color}28, ${g.color}56); border-color:${g.color}66;` : (isRightCol ? 'background: rgba(248,250,252,0.85);' : 'background: rgba(255,255,255,0.9);')}">
+                  <span class="absolute left-1.5 text-[11px] font-black tabular-nums ${filled ? 'text-slate-900' : 'text-slate-400'}">${stepNum}</span>
+                  ${isTopGoal && !isHere ? '<span class="text-xs opacity-75 font-black" title="達成目標施放彩炮！">🎊🏁</span>' : ''}
                   ${isHere ? `
-                    <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn gr-mascot-hop ${mascotSize} rounded-full bg-white border-[3px] shadow-md flex items-center justify-center overflow-hidden z-10 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition"
+                    <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn gr-mascot-hop ${mascotSize} rounded-full bg-white border-[2.5px] shadow-md flex items-center justify-center overflow-hidden z-10 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition"
                       style="border-color:${g.color};" title="點擊更換小組小動物或上傳代表物">
                       ${getGroupIconHTML(g, mascotSize)}
                     </button>
                   ` : ''}
+                </div>`;
+            };
+
+            const rowsHTML = [];
+            for (let r = numRows; r >= 1; r--) {
+              const oddNum = r * 2 - 1;
+              const evenNum = r * 2;
+              rowsHTML.push(`
+                <div class="flex-1 min-h-0 grid grid-cols-2">
+                  ${renderCell(oddNum, false)}
+                  ${renderCell(evenNum, true)}
                 </div>`);
             }
 
             // 起點平台（score === 0 時代表物站在起點）
             const startPadHTML = `
-              <div class="relative h-10 shrink-0 border-t-2 border-dashed border-slate-300 bg-slate-100/80 flex items-center justify-center">
+              <div class="relative h-9 shrink-0 border-t-2 border-dashed border-slate-300 bg-slate-100/85 flex items-center justify-center">
                 <span class="absolute left-1.5 text-[10px] font-black text-slate-400">起點</span>
                 ${score === 0 ? `
-                  <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn gr-mascot-hop w-9 h-9 rounded-full bg-white border-[3px] shadow-md flex items-center justify-center overflow-hidden z-10 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition"
+                  <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn gr-mascot-hop w-8 h-8 rounded-full bg-white border-[2.5px] shadow-md flex items-center justify-center overflow-hidden z-10 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition"
                     style="border-color:${g.color};" title="點擊更換小組小動物或上傳代表物">
-                    ${getGroupIconHTML(g, 'text-xl')}
+                    ${getGroupIconHTML(g, 'text-lg')}
                   </button>
-                ` : '<span class="text-[10px] font-bold text-slate-400">▲ 已出發</span>'}
+                ` : `<span class="text-[10px] font-black ${reachedGoal ? 'text-amber-600' : 'text-slate-400'}">${reachedGoal ? '🎊 達成目標！' : `▲ 目前 ${score} / ${maxSteps} 分`}</span>`}
               </div>`;
 
             const memText = (g.memberNos || []).length
@@ -9893,8 +10040,8 @@
 
             return `
               <div class="h-full min-h-0 bg-white border-2 rounded-2xl shadow-sm flex flex-col overflow-hidden transition"
-                   style="border-color:${reachedGoal ? '#f59e0b' : g.color + '88'}; ${reachedGoal ? 'box-shadow: 0 0 0 3px rgba(251,191,36,0.45);' : ''}">
-                <!-- 頂部終點標頭 -->
+                   style="border-color:${reachedGoal ? '#f59e0b' : g.color + '88'}; ${reachedGoal ? 'box-shadow: 0 0 0 3px rgba(251,191,36,0.5);' : ''}">
+                <!-- 頂部標頭 -->
                 <div class="px-2.5 py-2 text-white flex items-center justify-between gap-1 shrink-0" style="background:${g.color};">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <button type="button" data-gid="${g.id}" class="gr-pick-icon-btn w-7 h-7 rounded-full bg-white/95 border border-white flex items-center justify-center overflow-hidden shrink-0 ${canPickIcon ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition" title="更換小組代表物">
@@ -9903,13 +10050,19 @@
                     <span class="font-black text-sm md:text-base truncate drop-shadow-xs">${escapeHTML(g.name)}</span>
                   </div>
                   <span class="px-2 py-0.5 rounded-full bg-black/25 text-amber-200 font-black text-xs md:text-sm tabular-nums shrink-0">
-                    ${reachedGoal ? '👑 ' : '★ '}${score}
+                    ${reachedGoal ? '👑 ' : '★ '}${score}/${maxSteps}
                   </span>
                 </div>
 
-                <!-- 爬格子賽道 -->
-                <div class="gr-ladder-track flex-1 min-h-0 flex flex-col overflow-hidden">
-                  ${rungsHTML.join('')}
+                <!-- 左右雙欄標頭（奇在左、偶在右） -->
+                <div class="grid grid-cols-2 bg-slate-100/90 text-[10px] font-black text-slate-500 text-center py-0.5 border-b border-slate-200 shrink-0">
+                  <div>奇數</div>
+                  <div class="border-l border-slate-200">偶數</div>
+                </div>
+
+                <!-- 爬格子左右雙欄賽道 -->
+                <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
+                  ${rowsHTML.join('')}
                   ${startPadHTML}
                 </div>
 
@@ -9935,7 +10088,7 @@
           const prev = Math.max(0, Number(g.score) || 0);
           const next = Math.max(0, prev + delta);
           const applied = next - prev;
-          if (applied === 0) return toast(`${g.name} 目前已是 0 格`, 'warn');
+          if (applied === 0) return toast(`${g.name} 目前已是 0 分`, 'warn');
 
           g.score = next;
           const absentSet = new Set(cls.absentNos || []);
@@ -9949,14 +10102,20 @@
             }
           });
 
-          const maxSteps = parseInt(gr.maxSteps, 10) || 10;
+          const maxSteps = parseInt(gr.maxSteps, 10) || 20;
           if (applied > 0 && prev < maxSteps && next >= maxSteps) {
-            playSound('chime');
-            toast(`👑 恭喜「${g.name}」爬到終點！（同步 ${syncedCount} 位組員 +${applied} 分）`);
+            const ani = CUTE_ANIMALS.find(a => a.id === g.animal) || CUTE_ANIMALS[0];
+            launchConfettiCelebration(
+              g.name,
+              ani.emoji,
+              `🎊 「${g.name}」完成 ${maxSteps} 分！`,
+              `太棒了！小組順利達標，已同步 ${syncedCount} 位組員 +${applied} 分！`
+            );
+            toast(`👑 恭喜「${g.name}」完成 ${maxSteps} 分！（同步 ${syncedCount} 位組員 +${applied} 分）`);
           } else {
             playSound(applied > 0 ? 'pop' : 'bell');
             const sign = applied > 0 ? `+${applied}` : `${applied}`;
-            toast(`🏆 ${g.name} ${sign} 格（同步 ${syncedCount} 位組員個人分數 ${sign}）`);
+            toast(`🏆 ${g.name} ${sign} 分（同步 ${syncedCount} 位組員個人分數 ${sign}）`);
           }
           saveState(true);
           renderGroupRace();
@@ -10782,12 +10941,240 @@
           if ($('modal-attendance')) $('modal-attendance').classList.remove('hidden');
         }
 
+        // ==================== 模組 12：成績登錄表（老師＋小幫手皆可輸入，彈性增減欄數，最右欄平均） ====================
+        let gbSaveTimer = null;
+
+        function ensureClsGradeBook(cls) {
+          if (!cls.gradeBook || !Array.isArray(cls.gradeBook.columns) || !cls.gradeBook.columns.length) {
+            cls.gradeBook = createDefaultGradeBook(10);
+          }
+          if (!cls.gradeBook.scores || typeof cls.gradeBook.scores !== 'object') {
+            cls.gradeBook.scores = {};
+          }
+          return cls.gradeBook;
+        }
+
+        function calcStudentGradeAvg(gb, seatNo) {
+          const row = gb.scores[String(seatNo)] || {};
+          let sum = 0, cnt = 0;
+          gb.columns.forEach(col => {
+            const raw = row[col.id];
+            if (raw === undefined || raw === null || String(raw).trim() === '') return;
+            const num = Number(raw);
+            if (Number.isFinite(num)) { sum += num; cnt++; }
+          });
+          return cnt > 0 ? (sum / cnt) : null;
+        }
+
+        function calcColumnClassAvg(cls, gb, colId) {
+          let sum = 0, cnt = 0;
+          cls.students.forEach(s => {
+            const raw = gb.scores[String(s.no)]?.[colId];
+            if (raw === undefined || raw === null || String(raw).trim() === '') return;
+            const num = Number(raw);
+            if (Number.isFinite(num)) { sum += num; cnt++; }
+          });
+          return cnt > 0 ? (sum / cnt) : null;
+        }
+
+        function updateGradeBookAveragesDOM() {
+          const cls = getCls();
+          const gb = ensureClsGradeBook(cls);
+          let totalAvgSum = 0, totalAvgCnt = 0;
+
+          cls.students.forEach(s => {
+            const avg = calcStudentGradeAvg(gb, s.no);
+            const cell = document.querySelector(`.gb-stu-avg[data-no="${s.no}"]`);
+            if (cell) {
+              if (avg === null) {
+                cell.textContent = '—';
+                cell.className = 'gb-stu-avg sticky right-0 z-10 px-3 py-1.5 text-center font-black text-sm tabular-nums border-l-2 border-indigo-200 bg-indigo-50/80 text-slate-400';
+              } else {
+                totalAvgSum += avg;
+                totalAvgCnt++;
+                cell.textContent = avg.toFixed(1);
+                const tone = avg < 60
+                  ? 'bg-rose-100 text-rose-800'
+                  : avg >= 90
+                    ? 'bg-emerald-100 text-emerald-900'
+                    : 'bg-indigo-50/90 text-indigo-950';
+                cell.className = `gb-stu-avg sticky right-0 z-10 px-3 py-1.5 text-center font-black text-sm tabular-nums border-l-2 border-indigo-200 ${tone}`;
+              }
+            }
+          });
+
+          gb.columns.forEach(col => {
+            const cAvg = calcColumnClassAvg(cls, gb, col.id);
+            const cell = document.querySelector(`.gb-col-avg[data-colid="${col.id}"]`);
+            if (cell) cell.textContent = cAvg === null ? '—' : cAvg.toFixed(1);
+          });
+
+          const grandCell = $('gb-grand-avg');
+          if (grandCell) {
+            grandCell.textContent = totalAvgCnt > 0 ? (totalAvgSum / totalAvgCnt).toFixed(1) : '—';
+          }
+        }
+
+        function renderGradeBook() {
+          const container = $('gb-table-container');
+          if (!container) return;
+          // 正在輸入分數時避免外部同步重繪打斷游標焦點
+          if (document.activeElement && container.contains(document.activeElement)) {
+            updateGradeBookAveragesDOM();
+            return;
+          }
+          const cls = getCls();
+          const gb = ensureClsGradeBook(cls);
+          const cols = gb.columns;
+          const assist = canAssist();
+
+          if ($('gb-col-count-badge')) $('gb-col-count-badge').textContent = `目前 ${cols.length} 欄`;
+
+          if (!cls.students.length) {
+            container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 font-black text-base">請先建立班級學生名單</div>';
+            return;
+          }
+
+          const headCells = cols.map((col, cIdx) => `
+            <th class="sticky top-0 z-20 bg-[#234736] text-white px-1.5 py-2 border-l border-white/15 min-w-[92px]">
+              <div class="flex items-center gap-1">
+                <input type="text" data-colid="${col.id}" value="${escapeHTML(col.name)}" ${assist ? '' : 'readonly'}
+                  class="gb-col-title w-full bg-white/15 hover:bg-white/25 focus:bg-white focus:text-slate-900 text-white text-center font-black text-xs px-1.5 py-1 rounded-lg focus:outline-none transition" />
+                ${assist && cols.length > 1 ? `<button type="button" data-colid="${col.id}" class="gb-del-col-btn text-rose-200 hover:text-rose-400 font-black text-xs px-0.5 shrink-0" title="刪除此欄">✕</button>` : ''}
+              </div>
+            </th>`).join('');
+
+          const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
+          const bodyRows = sortedStu.map((s, rIdx) => {
+            const stuScores = gb.scores[String(s.no)] || {};
+            const avg = calcStudentGradeAvg(gb, s.no);
+            const avgTone = avg === null
+              ? 'bg-indigo-50/80 text-slate-400'
+              : avg < 60
+                ? 'bg-rose-100 text-rose-800'
+                : avg >= 90
+                  ? 'bg-emerald-100 text-emerald-900'
+                  : 'bg-indigo-50/90 text-indigo-950';
+
+            const scoreInputs = cols.map((col, cIdx) => {
+              const val = stuScores[col.id] ?? '';
+              const numVal = String(val).trim() !== '' ? Number(val) : NaN;
+              const numCls = Number.isFinite(numVal) && numVal < 60 ? 'text-rose-600 bg-rose-50/60' : 'text-slate-900 bg-white';
+              return `
+                <td class="p-1 border-l border-slate-200 text-center">
+                  <input type="text" inputmode="decimal" data-no="${s.no}" data-colid="${col.id}" data-ridx="${rIdx}" data-cidx="${cIdx}"
+                    value="${escapeHTML(val)}" ${assist ? '' : 'readonly'} placeholder="—"
+                    class="gb-score-input w-full text-center font-black text-sm tabular-nums py-1 px-1 rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition ${numCls}" />
+                </td>`;
+            }).join('');
+
+            return `
+              <tr class="border-t border-slate-200 hover:bg-amber-50/35">
+                <td class="sticky left-0 z-10 bg-white px-3 py-1.5 font-black text-xs md:text-sm text-slate-800 whitespace-nowrap border-r-2 border-slate-200">
+                  <span class="inline-block w-6 text-right mr-1.5 text-[#234736] tabular-nums">${pad2(s.no)}</span>${escapeHTML(s.name)}
+                </td>
+                ${scoreInputs}
+                <td data-no="${s.no}" class="gb-stu-avg sticky right-0 z-10 px-3 py-1.5 text-center font-black text-sm tabular-nums border-l-2 border-indigo-200 ${avgTone}">
+                  ${avg === null ? '—' : avg.toFixed(1)}
+                </td>
+              </tr>`;
+          }).join('');
+
+          const footerCells = cols.map(col => {
+            const cAvg = calcColumnClassAvg(cls, gb, col.id);
+            return `<td data-colid="${col.id}" class="gb-col-avg px-2 py-2 text-center font-black text-xs md:text-sm tabular-nums border-l border-amber-200 text-amber-950">${cAvg === null ? '—' : cAvg.toFixed(1)}</td>`;
+          }).join('');
+
+          let grandSum = 0, grandCnt = 0;
+          sortedStu.forEach(s => {
+            const a = calcStudentGradeAvg(gb, s.no);
+            if (a !== null) { grandSum += a; grandCnt++; }
+          });
+
+          container.innerHTML = `
+            <table class="w-full border-collapse bg-white rounded-2xl overflow-hidden border border-slate-300 shadow-2xs">
+              <thead>
+                <tr>
+                  <th class="sticky top-0 left-0 z-30 bg-[#234736] text-white px-3 py-2.5 text-left font-black text-xs md:text-sm whitespace-nowrap border-r-2 border-white/20">座號 / 姓名</th>
+                  ${headCells}
+                  <th class="sticky top-0 right-0 z-30 bg-indigo-800 text-amber-300 px-3 py-2.5 text-center font-black text-xs md:text-sm whitespace-nowrap border-l-2 border-white/25 min-w-[78px]">⭐ 平均</th>
+                </tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+              <tfoot>
+                <tr class="border-t-2 border-amber-300 bg-amber-50/95">
+                  <td class="sticky bottom-0 left-0 z-20 bg-amber-100 px-3 py-2 font-black text-xs md:text-sm text-amber-950 whitespace-nowrap border-r-2 border-amber-300">📊 班級平均</td>
+                  ${footerCells}
+                  <td id="gb-grand-avg" class="sticky bottom-0 right-0 z-20 bg-indigo-700 text-amber-200 px-3 py-2 text-center font-black text-sm tabular-nums border-l-2 border-indigo-400">
+                    ${grandCnt > 0 ? (grandSum / grandCnt).toFixed(1) : '—'}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>`;
+        }
+
+        function exportGradeBookToExcel() {
+          const cls = getCls();
+          const gb = ensureClsGradeBook(cls);
+          const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
+          const headers = ['座號', '姓名', ...gb.columns.map(c => c.name), '平均'];
+          const rows = [headers];
+
+          let grandSum = 0, grandCnt = 0;
+          sortedStu.forEach(s => {
+            const stuRow = gb.scores[String(s.no)] || {};
+            const avg = calcStudentGradeAvg(gb, s.no);
+            if (avg !== null) { grandSum += avg; grandCnt++; }
+            rows.push([
+              s.no,
+              s.name,
+              ...gb.columns.map(c => {
+                const v = stuRow[c.id];
+                if (v === undefined || v === null || String(v).trim() === '') return '';
+                const n = Number(v);
+                return Number.isFinite(n) ? n : String(v);
+              }),
+              avg === null ? '' : Number(avg.toFixed(1))
+            ]);
+          });
+
+          rows.push([
+            '',
+            '班級平均',
+            ...gb.columns.map(c => {
+              const ca = calcColumnClassAvg(cls, gb, c.id);
+              return ca === null ? '' : Number(ca.toFixed(1));
+            }),
+            grandCnt > 0 ? Number((grandSum / grandCnt).toFixed(1)) : ''
+          ]);
+
+          const fileBase = `${cls.name}_成績登錄表_${todayISO()}`;
+          if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!cols'] = [{ wch: 6 }, { wch: 10 }, ...gb.columns.map(() => ({ wch: 10 })), { wch: 9 }];
+            XLSX.utils.book_append_sheet(wb, ws, '成績登錄表');
+            XLSX.writeFile(wb, `${fileBase}.xlsx`);
+            playSound('chime');
+            toast(`📥 已下載成績 Excel 檔「${fileBase}.xlsx」！`);
+          } else {
+            const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v ?? '').split('"').join('""') + '"').join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${fileBase}.csv`;
+            a.click();
+            playSound('chime');
+            toast(`📥 已下載成績檔「${fileBase}.csv」！`);
+          }
+        }
+
         // ==================== 全部畫面重繪 ====================
         function renderAll() {
           const steps = [
             renderHeader, renderClockTimer, renderTasks, renderHomeworks,
             renderContact, renderExam, renderSeats, renderPoints,
-            renderHwZone, renderGroupRace, renderGacha, renderCheckin, renderPomodoro, renderRemoteBroadcast
+            renderHwZone, renderGroupRace, renderGacha, renderCheckin, renderPomodoro, renderGradeBook, renderRemoteBroadcast
           ];
           steps.forEach(fn => {
             try { fn(); } catch (err) { console.error('Render error in', fn.name, err); }
@@ -11560,10 +11947,11 @@
             const cls = getCls();
             const it = (cls.hwZone?.items || []).find(h => h.id === runtime.checklistHwId);
             if (!it) return;
-            cls.students.forEach(s => setHwZoneStatus(it, s.no, 'ontime'));
+            cls.students.forEach(s => {
+              if (getHwZoneStatus(it, s.no) !== 'done') setHwZoneStatus(it, s.no, 'done');
+            });
             reconcileHwZoneBonus(cls, it, true);
             saveState(true); renderHwChecklist(); renderHomeworks(); renderHwZone(); renderPoints(); renderSeats();
-            toast('✅ 全班已標記為準時完成並同步上傳！');
           });
           on('hw-cl-grid', 'click', (e) => {
             const btn = e.target.closest('.hw-cl-student-btn');
@@ -11642,6 +12030,17 @@
             b.addEventListener('click', () => addContactItemWithTag(b.dataset.qtag || ''));
           });
           on('cb-btn-edit-absent', 'click', openAttendanceModal);
+          on('cb-btn-sync-duty', 'click', () => {
+            if (!canAssist()) return;
+            const cls = getCls();
+            const day = getContactDay(cls, runtime.cbDate);
+            const schedDuty = getDutyForDate(cls, runtime.cbDate);
+            day.dutyManual = false;
+            day.duty = schedDuty || '';
+            playSound('pop');
+            saveState(true); renderContact();
+            toast(schedDuty ? `🔄 已同步 ${runtime.cbDate} 值日生：${schedDuty}` : `ℹ️ ${runtime.cbDate} 在值日生排班表中無排班`);
+          });
           on('cb-btn-import-next-cal', 'click', () => {
             if (!canAssist()) return;
             const nextInfo = getNextSchoolDayInfo(runtime.cbDate);
@@ -13015,10 +13414,16 @@
               skipCalendarHolidays: !!$('set-duty-skip-cal-holiday')?.checked,
               specialHolidays: prevSpecialHolidays
             };
-            // 同步更新尚未手動覆寫的聯絡簿值日生
-            Object.entries(cls.dutySchedule.entries).forEach(([iso, val]) => {
-              if (cls.contactBooks[iso] && !cls.contactBooks[iso].dutyManual) {
-                cls.contactBooks[iso].duty = val;
+            // 儲存值日生排班後，全面同步更新聯絡簿中的值日生顯示名單
+            const hasSched = Object.keys(cls.dutySchedule.entries || {}).length > 0;
+            Object.keys(cls.contactBooks || {}).forEach(iso => {
+              if (!cls.contactBooks[iso]) return;
+              if (cls.dutySchedule.entries[iso]) {
+                cls.contactBooks[iso].duty = cls.dutySchedule.entries[iso];
+                cls.contactBooks[iso].dutyManual = false;
+              } else if (hasSched) {
+                cls.contactBooks[iso].duty = '';
+                cls.contactBooks[iso].dutyManual = false;
               }
             });
             // 清理與排序行事曆
@@ -13688,7 +14093,9 @@
             const cls = getCls();
             const it = cls.hwZone.items.find(x => x.id === runtime.hwzActiveId);
             if (!it) return;
-            cls.students.forEach(s => setHwZoneStatus(it, s.no, 'ontime'));
+            cls.students.forEach(s => {
+              if (getHwZoneStatus(it, s.no) !== 'done') setHwZoneStatus(it, s.no, 'done');
+            });
             reconcileHwZoneBonus(cls, it, true);
             saveState(true); renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
           });
@@ -13805,6 +14212,110 @@
               reconcileHwZoneBonus(cls, it, true);
               saveState(true);
               renderHwZone(); renderHomeworks(); renderPoints(); renderSeats();
+            }
+          });
+
+          // ==================== 模組 12：成績登錄表事件（老師與小幫手皆可輸入） ====================
+          on('btn-gb-add-col', 'click', () => {
+            if (!canAssist() || !requireClassOrWarn()) return;
+            const cls = getCls();
+            const gb = ensureClsGradeBook(cls);
+            if (gb.columns.length >= 30) return toast('最多支援 30 欄成績', 'warn');
+            const nextIdx = gb.columns.length + 1;
+            gb.columns.push({ id: 'gc_' + Date.now() + '_' + nextIdx, name: `成績${nextIdx}` });
+            playSound('pop');
+            saveState(true); renderGradeBook();
+          });
+          on('btn-gb-del-last-col', 'click', () => {
+            if (!canAssist() || !requireClassOrWarn()) return;
+            const cls = getCls();
+            const gb = ensureClsGradeBook(cls);
+            if (gb.columns.length <= 1) return toast('至少需保留 1 欄成績', 'warn');
+            const last = gb.columns[gb.columns.length - 1];
+            const hasScores = Object.values(gb.scores || {}).some(r => r && String(r[last.id] ?? '').trim() !== '');
+            if (hasScores && !confirm(`最後一欄「${last.name}」已有成績資料，確定要刪除？`)) return;
+            gb.columns.pop();
+            Object.values(gb.scores || {}).forEach(r => { if (r) delete r[last.id]; });
+            playSound('pop');
+            saveState(true); renderGradeBook();
+          });
+          on('btn-gb-copy', 'click', () => {
+            const cls = getCls();
+            const gb = ensureClsGradeBook(cls);
+            const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
+            const lines = [['座號', '姓名', ...gb.columns.map(c => c.name), '平均'].join('\t')];
+            sortedStu.forEach(s => {
+              const r = gb.scores[String(s.no)] || {};
+              const avg = calcStudentGradeAvg(gb, s.no);
+              lines.push([s.no, s.name, ...gb.columns.map(c => r[c.id] ?? ''), avg === null ? '' : avg.toFixed(1)].join('\t'));
+            });
+            navigator.clipboard?.writeText(lines.join('\n'));
+            toast('📋 已複製成績表（可直接貼上 Excel）！');
+          });
+          on('btn-gb-export-excel', 'click', () => {
+            if (!canAssist() || !requireClassOrWarn()) return;
+            exportGradeBookToExcel();
+          });
+          on('btn-gb-clear', 'click', () => {
+            if (!runtime.isTeacher) return;
+            if (!confirm('確定要清空本班所有已輸入的分數嗎？（欄位名稱會保留）')) return;
+            const cls = getCls();
+            ensureClsGradeBook(cls).scores = {};
+            saveState(true); renderGradeBook();
+            toast('↺ 已清空本班成績分數');
+          });
+          on('gb-table-container', 'click', (e) => {
+            if (!canAssist()) return;
+            const delBtn = e.target.closest('.gb-del-col-btn');
+            if (!delBtn) return;
+            const cls = getCls();
+            const gb = ensureClsGradeBook(cls);
+            if (gb.columns.length <= 1) return toast('至少需保留 1 欄成績', 'warn');
+            const colId = delBtn.dataset.colid;
+            const target = gb.columns.find(c => c.id === colId);
+            if (!target) return;
+            const hasScores = Object.values(gb.scores || {}).some(r => r && String(r[colId] ?? '').trim() !== '');
+            if (hasScores && !confirm(`欄位「${target.name}」已有成績資料，確定刪除？`)) return;
+            gb.columns = gb.columns.filter(c => c.id !== colId);
+            Object.values(gb.scores || {}).forEach(r => { if (r) delete r[colId]; });
+            playSound('pop');
+            saveState(true); renderGradeBook();
+          });
+          on('gb-table-container', 'input', (e) => {
+            if (!canAssist()) return;
+            const cls = getCls();
+            const gb = ensureClsGradeBook(cls);
+            if (e.target.classList.contains('gb-col-title')) {
+              const col = gb.columns.find(c => c.id === e.target.dataset.colid);
+              if (col) col.name = e.target.value;
+            } else if (e.target.classList.contains('gb-score-input')) {
+              const no = String(e.target.dataset.no);
+              const colId = e.target.dataset.colid;
+              const raw = e.target.value.trim();
+              if (!gb.scores[no]) gb.scores[no] = {};
+              if (raw === '') delete gb.scores[no][colId];
+              else gb.scores[no][colId] = raw;
+              const numVal = raw !== '' ? Number(raw) : NaN;
+              e.target.classList.toggle('text-rose-600', Number.isFinite(numVal) && numVal < 60);
+              e.target.classList.toggle('bg-rose-50/60', Number.isFinite(numVal) && numVal < 60);
+              e.target.classList.toggle('text-slate-900', !(Number.isFinite(numVal) && numVal < 60));
+              e.target.classList.toggle('bg-white', !(Number.isFinite(numVal) && numVal < 60));
+              updateGradeBookAveragesDOM();
+            } else {
+              return;
+            }
+            if (gbSaveTimer) clearTimeout(gbSaveTimer);
+            gbSaveTimer = setTimeout(() => { saveState(true); }, 350);
+          });
+          on('gb-table-container', 'keydown', (e) => {
+            if (!e.target.classList.contains('gb-score-input')) return;
+            if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              const rIdx = Number(e.target.dataset.ridx);
+              const cIdx = Number(e.target.dataset.cidx);
+              const nextR = e.key === 'ArrowUp' ? rIdx - 1 : rIdx + 1;
+              const nextInp = $('gb-table-container')?.querySelector(`.gb-score-input[data-ridx="${nextR}"][data-cidx="${cIdx}"]`);
+              if (nextInp) { nextInp.focus(); nextInp.select(); }
             }
           });
 
