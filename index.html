@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v3.9 小組每日排名結算＋成績表組別與競賽總分同步版</title>
+  <title>班級經營互動大螢幕系統 v4.1 座位清空分數＋男女老師同步＋學生性別梅花座版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -642,6 +642,14 @@
       color: #166534;
       border: 1.5px solid rgba(16, 185, 129, 0.55);
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    body.is-teacher .seat-score-detail-btn {
+      cursor: pointer;
+    }
+    body.is-teacher .seat-score-detail-btn:hover {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2.5px rgba(250, 204, 21, 0.9), 0 3px 8px rgba(0, 0, 0, 0.25);
     }
     .cute-score-pill.is-gold {
       background: #fde047;
@@ -756,7 +764,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v3.9 小組每日結算＋競賽總分同步</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v4.1 性別梅花座＋男女老師＋清空分數</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -1415,8 +1423,8 @@
               <option value="col">直排依座號排</option>
               <option value="row">橫排依座號排</option>
               <option value="random">🎲 隨機大風吹</option>
-              <option value="checker">梅花間隔排（依座號）</option>
-              <option value="checker_random">🎲 梅花座隨機排</option>
+              <option value="checker">👦👧 男女梅花座（依座號）</option>
+              <option value="checker_random">🎲 男女梅花座（隨機）</option>
             </select>
             <button id="btn-seat-auto-arrange" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs shadow-xs active:scale-95">🪄 自動排位</button>
           </div>
@@ -1475,7 +1483,8 @@
           <button data-delta="1" class="seat-batch-score px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm active:scale-95">+1</button>
           <button data-delta="2" class="seat-batch-score px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-sm active:scale-95">+2</button>
           <button data-delta="-1" class="seat-batch-score px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-black text-xs shadow-sm active:scale-95">-1</button>
-          <button id="btn-seat-clear-sel" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">清除</button>
+          <button id="btn-seat-clear-sel" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs" title="取消目前已選取的座位">取消選取</button>
+          <button id="btn-seat-reset-scores" class="teacher-only px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black text-xs transition active:scale-95" title="將本班座位表所有同學的分數歸零（僅老師頁面可見）">↺ 清空分數</button>
         </div>
       </div>
 
@@ -1521,7 +1530,7 @@
             <span>🏆</span><span class="bg-amber-300/80 px-2.5 py-0.5 rounded-xl text-[#234736]">小組爬格子競賽</span>
           </h2>
           <span class="bg-white border border-dashed border-emerald-400 px-3 py-1 rounded-full text-xs md:text-sm font-bold text-emerald-900 shadow-2xs">
-            ✨ 每日結束依排名加個人分（🥇+3・🥈+2・🥉+1），並同步「競賽總分」至成績表！（點動物可換代表物）
+            ✨ 每日結束依前 3 名累計加分（🥇+3・🥈+2・🥉+1），同步至「座位加分」與成績表「競賽總分」！（點動物可換代表物）
           </span>
         </div>
 
@@ -1720,7 +1729,7 @@
               <span>📊</span><span class="bg-indigo-200/80 px-2.5 py-0.5 rounded-xl">成績登錄表</span>
             </h2>
             <span id="gb-col-count-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 font-black text-xs tabular-nums">目前 10 欄</span>
-            <span class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-[11px]">🧑‍💻 老師與小幫手皆可登錄・「組別」與「競賽總分」不計入平均・每日結束自動從組競賽同步</span>
+            <span class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-[11px]">🧑‍💻 老師與小幫手皆可登錄・「競賽總分」依每日第1/2/3名累計(3/2/1分)・清空分數不影響座位加分</span>
           </div>
 
           <div class="helper-can flex flex-wrap items-center gap-1.5">
@@ -1798,17 +1807,24 @@
       <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-5">
         <div id="stab-roster" class="space-y-4">
           <div class="flex flex-wrap items-end gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-            <div class="flex-1 min-w-[140px]">
+            <div class="flex-1 min-w-[130px]">
               <label class="text-xs font-black text-slate-500">目前班級名稱</label>
               <input id="set-class-name" type="text" class="w-full mt-1 px-3 py-1.5 rounded-xl border font-black text-sm" />
             </div>
             <div>
               <label class="text-xs font-black text-slate-500">座位列數</label>
-              <input id="set-seat-rows" type="number" min="2" max="8" class="w-20 mt-1 px-2 py-1.5 rounded-xl border font-black text-sm text-center" />
+              <input id="set-seat-rows" type="number" min="2" max="8" class="w-16 mt-1 px-2 py-1.5 rounded-xl border font-black text-sm text-center" />
             </div>
             <div>
               <label class="text-xs font-black text-slate-500">座位欄數</label>
-              <input id="set-seat-cols" type="number" min="2" max="9" class="w-20 mt-1 px-2 py-1.5 rounded-xl border font-black text-sm text-center" />
+              <input id="set-seat-cols" type="number" min="2" max="9" class="w-16 mt-1 px-2 py-1.5 rounded-xl border font-black text-sm text-center" />
+            </div>
+            <div>
+              <label class="text-xs font-black text-slate-500">老師性別（同步座位表）</label>
+              <div class="mt-1 bg-[#EFE6D5] p-0.5 rounded-xl inline-flex text-xs font-black border border-[#E8DEC8]">
+                <button type="button" id="set-roster-teacher-female" class="px-2.5 py-1 rounded-lg transition">👩‍🏫 女老師</button>
+                <button type="button" id="set-roster-teacher-male" class="px-2.5 py-1 rounded-lg transition">👨‍🏫 男老師</button>
+              </div>
             </div>
             <button id="btn-add-new-class" class="px-3 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs">＋ 新增班級</button>
             <button id="btn-del-cur-class" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs">🗑 刪除本班</button>
@@ -1816,7 +1832,7 @@
 
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs font-black text-slate-600">學生名單（支援直接貼上 Excel 兩欄或每行「座號 姓名」）</label>
+              <label class="text-xs font-black text-slate-600">學生名單（支援貼上 Excel「座號 姓名 性別」或「座號 姓名」，性別可寫 男／女）</label>
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs cursor-pointer transition">
                   ⬆️ 匯入 CSV/TXT 名單
@@ -1827,7 +1843,23 @@
                 <button type="button" id="btn-goto-newyear" class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-2xs transition active:scale-95">🎓 新學年換班精靈 →</button>
               </div>
             </div>
-            <textarea id="set-roster-textarea" rows="8" class="w-full p-3 rounded-2xl border border-slate-300 font-bold text-sm font-mono"></textarea>
+            <textarea id="set-roster-textarea" rows="6" class="w-full p-3 rounded-2xl border border-slate-300 font-bold text-sm font-mono"></textarea>
+          </div>
+
+          <!-- 互動式學生性別設定面板（供男女梅花座排位） -->
+          <div class="bg-[#FBF7F0] border-2 border-[#E8DEC8] rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-black text-xs md:text-sm text-[#234736]">👦👧 學生性別快速設定（點擊切換 男／女，供「男女梅花座」排位）</span>
+                <span id="set-roster-gender-stats" class="px-2 py-0.5 rounded-full bg-white border border-[#E8DEC8] text-[11px] font-black text-slate-700">男 0・女 0・未設 0</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
+                <button type="button" id="btn-gender-split-half" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 transition active:scale-95" title="依座號順序前半設為男生、後半設為女生">前半男／後半女</button>
+                <button type="button" id="btn-gender-odd-even" class="px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-900 transition active:scale-95" title="奇數座號設為男生、偶數座號設為女生">奇數男／偶數女</button>
+                <button type="button" id="btn-gender-clear-all" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 transition">清除</button>
+              </div>
+            </div>
+            <div id="set-roster-gender-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1.5 max-h-44 overflow-y-auto custom-scroll pr-1"></div>
           </div>
         </div>
 
@@ -2319,7 +2351,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v3.9）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v4.1）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2501,6 +2533,50 @@
         </label>
         <div class="text-xs font-black text-slate-500 text-center">— 或選擇可愛小動物頭像 —</div>
         <div id="animal-picker-grid" class="grid grid-cols-4 gap-2.5 max-h-[50vh] overflow-y-auto custom-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 視窗 5B：學生加分明細紀錄（老師點擊座位分數開啟） ==================== -->
+  <div id="modal-score-detail" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 md:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
+      <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="sd-avatar" class="w-9 h-9 rounded-full bg-white/95 border-2 border-amber-300 flex items-center justify-center text-xl overflow-hidden shrink-0">🐶</span>
+          <div class="min-w-0">
+            <h3 id="sd-title" class="text-base md:text-lg font-black truncate">01號 學生 加分明細</h3>
+            <div id="sd-sub" class="text-[11px] font-bold text-emerald-200 truncate">組別：第1組</div>
+          </div>
+        </div>
+        <button type="button" id="btn-close-score-detail" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black shrink-0">✕</button>
+      </div>
+
+      <!-- 總分摘要卡 -->
+      <div class="px-5 py-3 bg-[#FBF7F0] border-b border-[#E8DEC8] grid grid-cols-2 gap-2.5 shrink-0">
+        <div class="bg-white border-2 border-emerald-300 rounded-2xl px-3.5 py-2 flex items-center justify-between">
+          <span class="text-xs font-black text-slate-600">🪑 座位／個人總分</span>
+          <span id="sd-total-score" class="text-2xl font-black text-emerald-700 tabular-nums">★0</span>
+        </div>
+        <div class="bg-white border-2 border-amber-300 rounded-2xl px-3.5 py-2 flex items-center justify-between">
+          <span class="text-xs font-black text-slate-600">🏆 成績表競賽總分</span>
+          <span id="sd-race-score" class="text-2xl font-black text-amber-700 tabular-nums">0</span>
+        </div>
+      </div>
+
+      <!-- 老師快速加減分並寫入備註 -->
+      <div class="teacher-only px-5 py-2.5 bg-emerald-50/70 border-b border-emerald-200 flex flex-wrap items-center gap-1.5 shrink-0">
+        <input id="sd-custom-note" type="text" placeholder="輸入加扣分原因（選填，例：上台解題、熱心助人）" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl border border-emerald-300 bg-white font-bold text-xs focus:outline-none focus:border-[#234736]" />
+        <button type="button" data-delta="1" class="sd-quick-adj px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs active:scale-95">+1</button>
+        <button type="button" data-delta="2" class="sd-quick-adj px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs active:scale-95">+2</button>
+        <button type="button" data-delta="-1" class="sd-quick-adj px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-black text-xs active:scale-95">-1</button>
+      </div>
+
+      <!-- 明細紀錄列表 -->
+      <div id="sd-logs-list" class="p-4 space-y-2 overflow-y-auto custom-scroll flex-1 bg-slate-50/50"></div>
+
+      <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btn-sd-clear-logs" class="teacher-only px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs transition">🧹 清除明細（保留總分）</button>
+        <button type="button" id="btn-sd-ok" class="px-5 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs">關閉</button>
       </div>
     </div>
   </div>
@@ -3052,7 +3128,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v3.9';
+        const APP_VERSION = 'v4.1';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3393,6 +3469,7 @@
             return {
               no,
               name: nm,
+              gender: '',
               pin: getDefaultStudentPin(no),
               score: 0,
               avatarSeed: i,
@@ -3524,6 +3601,7 @@
             return {
               no,
               name: `學生${no}`,
+              gender: '',
               pin: getDefaultStudentPin(no),
               score: 0,
               avatarSeed: i,
@@ -3641,6 +3719,7 @@
             schoolName: sname,
             useSharedCalendar: true,
             useSharedSchedule: true,
+            teacherGender: 'female',
             teacherAccount: safeGetStorage(getAccKey(tid), 'teacher') || 'teacher',
             teacherPasscode: savedPass,
             schedule: DEFAULT_SCHEDULE.map(p => ({ ...p })),
@@ -3722,6 +3801,8 @@
             : (raw.schoolId === 'default' ? '預設學校' : `${raw.schoolId} 學校`);
           if (typeof raw.useSharedCalendar !== 'boolean') raw.useSharedCalendar = true;
           if (typeof raw.useSharedSchedule !== 'boolean') raw.useSharedSchedule = true;
+          const inferredTG = raw.teacherGender || (raw.classes.find(c => c?.appearance?.teacherGender === 'male') ? 'male' : 'female');
+          raw.teacherGender = inferredTG === 'male' ? 'male' : 'female';
           raw.teacherAccount = (typeof raw.teacherAccount === 'string' && raw.teacherAccount.trim())
             ? raw.teacherAccount.trim()
             : (base.teacherAccount || 'teacher');
@@ -3742,7 +3823,7 @@
             const def = createDefaultClass(cls.id || 'c_' + Date.now(), cls.name || '班級');
             cls.appearance = Object.assign(def.appearance, (cls.appearance && typeof cls.appearance === 'object') ? cls.appearance : {});
             if (typeof cls.appearance.teacherPerspective !== 'boolean') cls.appearance.teacherPerspective = true;
-            if (cls.appearance.teacherGender !== 'male') cls.appearance.teacherGender = 'female';
+            cls.appearance.teacherGender = raw.teacherGender === 'male' ? 'male' : (cls.appearance.teacherGender === 'male' ? 'male' : 'female');
             const rawStudents = toArray(cls.students);
             cls.students = rawStudents.length ? rawStudents : def.students;
             cls.students.forEach((s, idx) => {
@@ -3754,6 +3835,8 @@
               if (!s.animal) s.animal = CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id;
               if (typeof s.photoData !== 'string') s.photoData = '';
               if (!s.pin) s.pin = getDefaultStudentPin(s.no || idx + 1);
+              s.gender = (s.gender === 'M' || s.gender === 'F') ? s.gender : '';
+              s.scoreLogs = toArray(s.scoreLogs).filter(x => x && typeof x === 'object');
             });
             cls.tasks = toArray(cls.tasks);
             cls.tasks.forEach((t, tIdx) => {
@@ -4052,6 +4135,8 @@
           seatSwapFirstIdx: null,
           seatSpotlightNo: null,
           animalPickerSeatNo: null,
+          scoreDetailSeatNo: null,
+          helperAbsorbTimer: null,
           ciTestLock: false,
           ciFullscreen: false,
           pomoRemainSec: 25 * 60,
@@ -4116,6 +4201,50 @@
         function canOperateSeat(seatNo) {
           return canAssist() || (runtime.studentAuthenticated && runtime.studentSeatNo === seatNo);
         }
+        // ==================== 統一學生加減分與明細紀錄（所有加分管道皆自動留存明細） ====================
+        function applyStudentScoreDelta(cls, stu, delta, source, note = '') {
+          if (!stu) return 0;
+          const d = Number(delta);
+          if (!Number.isFinite(d) || d === 0) return 0;
+          const prev = Math.max(0, Number(stu.score) || 0);
+          const next = Math.max(0, prev + d);
+          const applied = next - prev;
+          stu.score = next;
+          if (!Array.isArray(stu.scoreLogs)) stu.scoreLogs = [];
+          const now = new Date();
+          stu.scoreLogs.unshift({
+            ts: Date.now(),
+            date: todayISO(),
+            time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+            delta: applied !== 0 ? applied : d,
+            after: next,
+            source: String(source || '加分調整'),
+            note: String(note || '')
+          });
+          if (stu.scoreLogs.length > 120) stu.scoreLogs.length = 120;
+          return applied;
+        }
+
+        function resetStudentScoreWithLog(stu, source = '↺ 全班分數歸零') {
+          if (!stu) return;
+          const prev = Math.max(0, Number(stu.score) || 0);
+          stu.score = 0;
+          if (!Array.isArray(stu.scoreLogs)) stu.scoreLogs = [];
+          if (prev !== 0) {
+            const now = new Date();
+            stu.scoreLogs.unshift({
+              ts: Date.now(),
+              date: todayISO(),
+              time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+              delta: -prev,
+              after: 0,
+              source,
+              note: `原 ${prev} 分歸零`
+            });
+            if (stu.scoreLogs.length > 120) stu.scoreLogs.length = 120;
+          }
+        }
+
 
         // ==================== Firebase Realtime Database 多師獨立空間＋原子防互蓋同步 ====================
         function applyLiveOverlaysToState() {
@@ -4180,10 +4309,30 @@
               });
             }
 
-            // 2B. 合併教室小幫手安全協作區（live_helper/{clsId}：僅允許聯絡簿／作業區／缺交／任務／打卡／提醒）
+            // 2B. 合併教室小幫手安全協作區（live_helper/{clsId}：完整同步聯絡簿／自由黑板／作業區／任務／月考／打卡／番茄鐘／外觀／成績登錄）
             const hRec = runtime.liveHelpers && runtime.liveHelpers[cls.id];
             if (hRec && typeof hRec === 'object' && Number(hRec.updatedAt || 0) >= Number(state.updatedAt || 0)) {
               if (typeof hRec.reminder === 'string') cls.reminder = hRec.reminder;
+              if (hRec.freeBoard && typeof hRec.freeBoard === 'object') {
+                cls.freeBoard = Object.assign({}, cls.freeBoard || {}, hRec.freeBoard);
+              }
+              if (hRec.exam && typeof hRec.exam === 'object') {
+                const keepOffset = Number(cls.exam?.offsetMin || 0);
+                cls.exam = Object.assign({}, cls.exam || {}, hRec.exam, {
+                  offsetMin: keepOffset,
+                  slots: toArray(hRec.exam.slots).length ? toArray(hRec.exam.slots) : (cls.exam?.slots || [])
+                });
+              }
+              if (hRec.appearance && typeof hRec.appearance === 'object') {
+                ['theme', 'holiday', 'hideBulletin', 'hideScores', 'teacherPerspective', 'teacherGender'].forEach(k => {
+                  if (hRec.appearance[k] !== undefined) cls.appearance[k] = hRec.appearance[k];
+                });
+              }
+              if (hRec.pomodoro && typeof hRec.pomodoro === 'object') {
+                if (Number.isFinite(Number(hRec.pomodoro.presetMins))) cls.pomodoro.presetMins = Number(hRec.pomodoro.presetMins);
+                if (Number.isFinite(Number(hRec.pomodoro.accumulatedSec))) cls.pomodoro.accumulatedSec = Number(hRec.pomodoro.accumulatedSec);
+                if (Number.isFinite(Number(hRec.pomodoro.totalFocusSec))) cls.pomodoro.totalFocusSec = Number(hRec.pomodoro.totalFocusSec);
+              }
               if (hRec.contactBooks && typeof hRec.contactBooks === 'object') {
                 Object.keys(hRec.contactBooks).forEach(iso => {
                   const d = hRec.contactBooks[iso];
@@ -4224,7 +4373,7 @@
                   records: (hRec.checkin.records && typeof hRec.checkin.records === 'object') ? hRec.checkin.records : {}
                 });
               }
-              if (hRec.absentNos) {
+              if (hRec.absentNos !== undefined) {
                 cls.absentNos = toArray(hRec.absentNos).map(Number).filter(Number.isFinite);
               }
               if (hRec.gradeBook && typeof hRec.gradeBook === 'object') {
@@ -4240,22 +4389,20 @@
                   };
                 }
               }
-              if (hRec.tasks) {
-                const helperTasks = toArray(hRec.tasks);
-                helperTasks.forEach(ht => {
-                  if (!ht || !ht.id) return;
-                  const existing = cls.tasks.find(t => t.id === ht.id);
-                  if (!existing) {
-                    cls.tasks.push({
-                      id: String(ht.id),
-                      title: String(ht.title || '任務'),
-                      doneNos: toArray(ht.doneNos).map(Number).filter(Number.isFinite),
-                      resetAt: Number(ht.resetAt || 0),
-                      animal: ht.animal || CUTE_ANIMALS[0].id,
-                      top10Rewarded: false,
-                      allDoneRewarded: false
-                    });
-                  }
+              if (hRec.tasks !== undefined) {
+                const prevMap = new Map((cls.tasks || []).map(t => [t.id, t]));
+                const helperTasks = toArray(hRec.tasks).filter(ht => ht && ht.id);
+                cls.tasks = helperTasks.map((ht, idx) => {
+                  const prev = prevMap.get(String(ht.id));
+                  return {
+                    id: String(ht.id),
+                    title: String(ht.title || '任務'),
+                    doneNos: toArray(ht.doneNos).map(Number).filter(Number.isFinite),
+                    resetAt: Number(ht.resetAt || 0),
+                    animal: ht.animal || prev?.animal || CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id,
+                    top10Rewarded: prev ? !!prev.top10Rewarded : false,
+                    allDoneRewarded: prev ? !!prev.allDoneRewarded : false
+                  };
                 });
               }
             }
@@ -4514,8 +4661,17 @@
           helperRef.on('value', (snap) => {
             try {
               runtime.liveHelpers = snap.val() || {};
+              const hasNewerHelper = Object.values(runtime.liveHelpers).some(
+                h => h && Number(h.updatedAt || 0) > Number(state.updatedAt || 0)
+              );
               applyLiveOverlaysToState();
+              safeSetStorage(getStorageKey(), JSON.stringify(state));
               renderAll();
+              // 若老師端在線且收到小幫手較新改動，自動吸收固化寫入 state，確保跨裝置與教室電視 100% 同步不遺失
+              if (runtime.isTeacher && hasNewerHelper) {
+                if (runtime.helperAbsorbTimer) clearTimeout(runtime.helperAbsorbTimer);
+                runtime.helperAbsorbTimer = setTimeout(() => { saveState(true); }, 600);
+              }
             } catch (err) { console.error('live_helper error:', err); }
           });
 
@@ -5226,6 +5382,16 @@
           return {
             reminder: cls.reminder || '',
             contactBooks: cls.contactBooks || {},
+            freeBoard: cls.freeBoard || { title: '', content: '', chalk: 'white' },
+            exam: cls.exam || {},
+            appearance: cls.appearance ? {
+              theme: cls.appearance.theme || 'classroom',
+              holiday: cls.appearance.holiday || 'none',
+              hideBulletin: !!cls.appearance.hideBulletin,
+              hideScores: !!cls.appearance.hideScores,
+              teacherPerspective: cls.appearance.teacherPerspective !== false,
+              teacherGender: cls.appearance.teacherGender === 'male' ? 'male' : 'female'
+            } : {},
             hwZone: {
               items: (cls.hwZone && Array.isArray(cls.hwZone.items)) ? cls.hwZone.items : []
             },
@@ -5234,6 +5400,11 @@
               id: t.id, title: t.title, doneNos: t.doneNos || [], resetAt: t.resetAt || 0, animal: t.animal || ''
             })),
             checkin: cls.checkin || {},
+            pomodoro: cls.pomodoro ? {
+              presetMins: cls.pomodoro.presetMins || 25,
+              accumulatedSec: cls.pomodoro.accumulatedSec || 0,
+              totalFocusSec: cls.pomodoro.totalFocusSec || 0
+            } : {},
             gradeBook: cls.gradeBook || createDefaultGradeBook(10),
             absentNos: cls.absentNos || [],
             updatedAt: Date.now()
@@ -6437,7 +6608,8 @@
           if ($('sound-label')) $('sound-label').textContent = state.ui.soundOn ? '音效開' : '靜音';
 
           if (runtime.isTeacher) {
-            if ($('tablet-mode-icon')) $('tablet-mode-icon').textContent = '👩‍🏫';
+            const tGenIcon = (state.teacherGender === 'male' || getCls()?.appearance?.teacherGender === 'male') ? '👨‍🏫' : '👩‍🏫';
+            if ($('tablet-mode-icon')) $('tablet-mode-icon').textContent = tGenIcon;
             if ($('tablet-mode-label')) $('tablet-mode-label').textContent = '老師管理者';
           } else if (runtime.isHelper) {
             if ($('tablet-mode-icon')) $('tablet-mode-icon').textContent = '🧑‍💻';
@@ -7535,6 +7707,23 @@
           return `${new Date().getFullYear() - 1910}學年度`;
         }
 
+        function normalizeGenderCode(raw) {
+          const s = String(raw || '').trim().toLowerCase();
+          if (!s) return '';
+          if (['男', '男生', 'm', 'male', 'boy', 'b', '♂', '1'].includes(s)) return 'M';
+          if (['女', '女生', 'f', 'female', 'girl', 'g', '♀', '2'].includes(s)) return 'F';
+          return '';
+        }
+
+        function formatGenderLabel(code) {
+          return code === 'M' ? '男' : code === 'F' ? '女' : '';
+        }
+
+        function formatRosterLine(stu) {
+          const gTxt = formatGenderLabel(stu.gender);
+          return gTxt ? `${stu.no} ${stu.name} ${gTxt}` : `${stu.no} ${stu.name}`;
+        }
+
         function parseRosterImportText(rawText) {
           const out = [];
           const lines = String(rawText || '').replace(/^\uFEFF/, '').split(/\r?\n/);
@@ -7544,17 +7733,40 @@
             if (!line) return;
             // 跳過標題列
             if (/^(座號|編號|no\.?)[\s,\t]+(姓名|名字|name)/i.test(line)) return;
+            let no = null;
+            let rest = line;
             const m = line.match(/^(\d+)[\s,\t、\.]+(.+)$/);
             if (m) {
-              const no = parseInt(m[1], 10);
-              const nm = m[2].replace(/^["']|["']$/g, '').trim();
-              if (Number.isFinite(no) && nm) {
-                out.push({ no, name: nm });
-                autoNo = Math.max(autoNo, no + 1);
+              no = parseInt(m[1], 10);
+              rest = m[2].trim();
+            } else {
+              no = autoNo;
+            }
+            // 支援第三欄或尾端性別（例：「王小明 男」、「王小明,女」、「王小明\tM」、「王小明(女)」）
+            let gender = '';
+            const parts = rest.split(/[\t,，]+/).map(p => p.replace(/^["']|["']$/g, '').trim()).filter(Boolean);
+            let nm = '';
+            if (parts.length >= 2) {
+              const maybeG = normalizeGenderCode(parts[parts.length - 1]);
+              if (maybeG) {
+                gender = maybeG;
+                nm = parts.slice(0, -1).join(' ').trim();
+              } else {
+                nm = parts[0];
               }
             } else {
-              const nm = line.replace(/^["']|["']$/g, '').trim();
-              if (nm) out.push({ no: autoNo++, name: nm });
+              const cleaned = rest.replace(/^["']|["']$/g, '').trim();
+              const gm = cleaned.match(/^(.+?)[\s\(（]+(男|男生|女|女生|M|F|male|female|boy|girl)[\)）]*$/i);
+              if (gm) {
+                nm = gm[1].trim();
+                gender = normalizeGenderCode(gm[2]);
+              } else {
+                nm = cleaned;
+              }
+            }
+            if (Number.isFinite(no) && nm) {
+              out.push({ no, name: nm, gender });
+              autoNo = Math.max(autoNo, no + 1);
             }
           });
           return out;
@@ -7564,6 +7776,7 @@
           if (!runtime.firebaseDb || !clsId) return;
           const base = `teachers/${runtime.teacherId}`;
           runtime.firebaseDb.ref(`${base}/live_tasks/${clsId}`).remove().catch(() => {});
+          runtime.firebaseDb.ref(`${base}/live_helper/${clsId}`).remove().catch(() => {});
           runtime.firebaseDb.ref(`${base}/live_broadcast/${clsId}`).remove().catch(() => {});
           runtime.firebaseDb.ref(`${base}/live_tv_control/${clsId}`).remove().catch(() => {});
           if (clearProfiles) {
@@ -7571,6 +7784,7 @@
             runtime.firebaseDb.ref(`${base}/live_group_icons/${clsId}`).remove().catch(() => {});
           }
           if (runtime.liveTasks) delete runtime.liveTasks[clsId];
+          if (runtime.liveHelpers) delete runtime.liveHelpers[clsId];
           if (clearProfiles && runtime.liveProfiles) delete runtime.liveProfiles[clsId];
           if (clearProfiles && runtime.liveGroupIcons) delete runtime.liveGroupIcons[clsId];
         }
@@ -7606,7 +7820,7 @@
             cls.groupRace = createDefaultGroupRace(cls.students);
           } else {
             cls.students.forEach((s, idx) => {
-              if (resetScores) s.score = 0;
+              if (resetScores) { s.score = 0; s.scoreLogs = []; }
               if (resetAvatars) {
                 s.photoData = '';
                 s.animal = CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id;
@@ -9284,6 +9498,7 @@
           const pose = app.studentPose || 'chair';
           const deskItem = app.deskItem || 'empty';
           const isBackView = app.teacherPerspective === false;
+          const isGirl = student.gender === 'F';
 
           // ==================== 學生視角：背對畫面、面向黑板（參考立體教室背影） ====================
           if (isBackView) {
@@ -9366,10 +9581,13 @@
                 <!-- 小耳朵側邊微露 -->
                 <circle cx="46.5" cy="45" r="3.6" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
                 <circle cx="83.5" cy="45" r="3.6" fill="#fde68a" stroke="#1e293b" stroke-width="1.5"/>
-                <!-- 後腦勺（完整頭髮圓頂＋自然光澤，面向黑板不露臉） -->
+                <!-- 後腦勺（完整頭髮圓頂＋自然光澤，面向黑板不露臉；女生加上及肩長髮與小髮飾） -->
+                ${isGirl ? `<path d="M45 43 Q43 66 52 70 L78 70 Q87 66 85 43 Z" fill="${hair}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>` : ''}
                 <circle cx="65" cy="43" r="19" fill="${hair}" stroke="#1e293b" stroke-width="2"/>
                 <path d="M53 32 Q61 26 72 29" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="3" stroke-linecap="round"/>
-                <path d="M55 59 Q65 62 75 59" fill="none" stroke="rgba(253,230,138,0.45)" stroke-width="2" stroke-linecap="round"/>
+                ${isGirl
+                  ? '<rect x="59" y="55" width="12" height="4.5" rx="2.2" fill="#f472b6" stroke="#be185d" stroke-width="1.2"/>'
+                  : '<path d="M55 59 Q65 62 75 59" fill="none" stroke="rgba(253,230,138,0.45)" stroke-width="2" stroke-linecap="round"/>'}
                 ${oceanGearBack}
                 ${hatBack}
                 <!-- 經典校園有靠背木椅（座面＋左右木柱＋上下雙木靠背板＋後腳橫桿） -->
@@ -9449,8 +9667,9 @@
               <ellipse cx="65" cy="108" rx="52" ry="5.5" fill="rgba(15,23,42,0.16)"/>
               <!-- 椅子靠背 -->
               <rect x="40" y="48" width="50" height="23" rx="7" fill="#d4b082" stroke="#8b5a2b" stroke-width="2"/>
-              <!-- 學生角色（完整頭部＋雙眼微笑＋完整上半身上衣） -->
+              <!-- 學生角色（完整頭部＋雙眼微笑＋完整上半身上衣；女生加上可愛及肩長髮） -->
               <g transform="translate(12, 0)">
+                ${isGirl ? `<rect x="32" y="25" width="42" height="36" rx="14" fill="${hair}" stroke="#1e293b" stroke-width="1.8"/>` : ''}
                 <rect x="31" y="51" width="44" height="28" rx="14" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
                 <circle cx="53" cy="35" r="18.5" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
                 <path d="M34 34 Q35 15 53 15 Q71 15 72 34 Q64 25 53 26 Q42 25 34 34 Z" fill="${hair}"/>
@@ -9546,33 +9765,83 @@
             }
             shuffled.slice(0, totalSlots).forEach((no, idx) => { order[idx] = no; });
           } else if (pattern === 'checker' || pattern === 'checker_random') {
-            const slots = [];
-            for (let r = 0; r < rows; r++) {
-              for (let c = 0; c < cols; c++) {
-                if ((r + c) % 2 === 0) slots.push(r * cols + c);
-              }
-            }
-            for (let r = 0; r < rows; r++) {
-              for (let c = 0; c < cols; c++) {
-                if ((r + c) % 2 === 1) slots.push(r * cols + c);
-              }
-            }
-            const list = [...sorted];
-            if (pattern === 'checker_random') {
-              for (let i = list.length - 1; i > 0; i--) {
+            const isRand = pattern === 'checker_random';
+            const shuffleArr = (arr) => {
+              const a = [...arr];
+              for (let i = a.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [list[i], list[j]] = [list[j], list[i]];
+                [a[i], a[j]] = [a[j], a[i]];
               }
+              return a;
+            };
+            const stuSorted = [...cls.students].sort((a, b) => a.no - b.no);
+            const boys = stuSorted.filter(s => s.gender === 'M').map(s => s.no);
+            const girls = stuSorted.filter(s => s.gender === 'F').map(s => s.no);
+            const unset = stuSorted.filter(s => s.gender !== 'M' && s.gender !== 'F').map(s => s.no);
+
+            // 取前 N 個座位（由前排往後排整齊填滿，空位留在最後排）再分奇偶棋盤格
+            const activeCount = Math.min(stuSorted.length, totalSlots);
+            const evenSlots = [];
+            const oddSlots = [];
+            for (let idx = 0; idx < activeCount; idx++) {
+              const r = Math.floor(idx / cols);
+              const c = idx % cols;
+              if ((r + c) % 2 === 0) evenSlots.push(idx);
+              else oddSlots.push(idx);
             }
-            list.slice(0, totalSlots).forEach((no, i) => { order[slots[i]] = no; });
+
+            if (boys.length === 0 && girls.length === 0) {
+              // 尚未設定任何學生性別時，先依梅花棋盤格順序排列並提醒老師設定性別
+              const fallbackSlots = [...evenSlots, ...oddSlots];
+              const list = isRand ? shuffleArr(sorted) : sorted;
+              list.slice(0, activeCount).forEach((no, i) => { order[fallbackSlots[i]] = no; });
+              cls.seatOrder = order;
+              return { usedGender: false };
+            }
+
+            const bList = isRand ? shuffleArr(boys) : boys;
+            const gList = isRand ? shuffleArr(girls) : girls;
+            const uList = isRand ? shuffleArr(unset) : unset;
+
+            // 人數較多的一方優先拿較多格位；格位數相等時隨機模式可隨機交換男女起始角
+            let boysFirst = bList.length > gList.length
+              ? (evenSlots.length >= oddSlots.length)
+              : bList.length < gList.length
+                ? (evenSlots.length < oddSlots.length)
+                : (isRand ? Math.random() < 0.5 : true);
+
+            const boySlots = boysFirst ? evenSlots : oddSlots;
+            const girlSlots = boysFirst ? oddSlots : evenSlots;
+            const overflow = [];
+
+            bList.forEach((no, i) => {
+              if (i < boySlots.length) order[boySlots[i]] = no;
+              else overflow.push(no);
+            });
+            gList.forEach((no, i) => {
+              if (i < girlSlots.length) order[girlSlots[i]] = no;
+              else overflow.push(no);
+            });
+            // 未設定性別或人數超出該色格數的同學，依序補入前 N 格剩餘空位
+            const restStudents = [...uList, ...overflow];
+            const remainSlots = [];
+            for (let idx = 0; idx < activeCount; idx++) {
+              if (order[idx] === null) remainSlots.push(idx);
+            }
+            restStudents.forEach((no, i) => {
+              if (i < remainSlots.length) order[remainSlots[i]] = no;
+            });
+            cls.seatOrder = order;
+            return { usedGender: true, boyCount: bList.length, girlCount: gList.length };
           }
           cls.seatOrder = order;
         }
 
-        function buildTeacherCharacterSVG(gender = 'female') {
+        function buildTeacherCharacterSVG(gender = 'female', compact = false) {
+          const sizeCls = compact ? 'w-8 h-11 md:w-9 md:h-12 shrink-0 drop-shadow-md -my-2' : 'w-11 h-16 md:w-12 md:h-[72px] shrink-0 drop-shadow-md';
           if (gender === 'male') {
             return `
-              <svg viewBox="0 0 64 96" class="w-11 h-16 md:w-12 md:h-[72px] shrink-0 drop-shadow-md" xmlns="http://www.w3.org/2000/svg" title="男老師">
+              <svg viewBox="0 0 64 96" class="${sizeCls}" xmlns="http://www.w3.org/2000/svg" title="男老師">
                 <ellipse cx="32" cy="90" rx="18" ry="4.5" fill="rgba(15,23,42,0.22)"/>
                 <!-- 鞋子與西裝長褲 -->
                 <ellipse cx="25" cy="87" rx="6" ry="3.5" fill="#1e293b"/>
@@ -9599,7 +9868,7 @@
               </svg>`;
           }
           return `
-            <svg viewBox="0 0 64 96" class="w-11 h-16 md:w-12 md:h-[72px] shrink-0 drop-shadow-md" xmlns="http://www.w3.org/2000/svg" title="女老師">
+            <svg viewBox="0 0 64 96" class="${sizeCls}" xmlns="http://www.w3.org/2000/svg" title="女老師">
               <ellipse cx="32" cy="90" rx="18" ry="4.5" fill="rgba(15,23,42,0.22)"/>
               <!-- 長髮後方披肩 -->
               <rect x="15" y="20" width="34" height="32" rx="14" fill="#5b3a29" stroke="#1e293b" stroke-width="1.8"/>
@@ -9694,9 +9963,11 @@
           // 學生視角上方立式黑板（對照 image_26df4a.jpg）
           const cbToday = getContactDay(cls, todayISO());
           const cbPreviewLines = (cbToday.items || []).slice(0, 3).map((it, i) => { const st = getCbStickerMeta(it.tag); const b = st ? `<span class="inline-block px-1 mr-1 rounded text-[9px] font-black ${st.boardCls}">${st.label}</span>` : ''; return `<div class="truncate">${i + 1}. ${b}${escapeHTML(it.text)}</div>`; }).join('') || '<div>專心上課・快樂學習</div>';
-          const tGender = app.teacherGender === 'male' ? 'male' : 'female';
-          const teacherCharSVG = buildTeacherCharacterSVG(tGender);
+          const tGender = (state.teacherGender === 'male' || app.teacherGender === 'male') ? 'male' : 'female';
+          const teacherCharSVG = buildTeacherCharacterSVG(tGender, false);
+          const teacherCompactSVG = buildTeacherCharacterSVG(tGender, true);
           const teacherEmoji = tGender === 'male' ? '👨‍🏫' : '👩‍🏫';
+          const teacherLabel = tGender === 'male' ? '男老師' : '女老師';
           const chalkboardTopHTML = `
             <div class="flex items-end justify-center gap-2.5 w-full">
               <div class="flex flex-col items-center shrink-0 -mb-1" title="可在「班級設定 → 外觀」切換男／女老師">
@@ -9716,10 +9987,13 @@
               </div>
             </div>`;
 
-          // 精巧立體木頭講桌（對照參考圖下方中央，自動帶入設定之男／女老師圖示）
+          // 精巧立體木頭講桌＋立體男／女老師插畫角色（無論老師視角或學生視角皆自動帶入設定性別）
           const podiumHTML = `
-            <div class="podium-wood-desk px-8 py-1.5 flex items-center justify-center gap-2 text-amber-50">
-              <span class="text-xs font-black tracking-widest drop-shadow-xs">${teacherEmoji} 講桌（${teacherPerspective ? '老師視角' : '學生視角'}）</span>
+            <div class="flex items-end justify-center gap-2.5">
+              <div class="flex items-end shrink-0" title="${teacherLabel}（可在班級設定切換男／女老師）">${teacherCompactSVG}</div>
+              <div class="podium-wood-desk px-7 py-1.5 flex items-center justify-center gap-2 text-amber-50">
+                <span class="text-xs font-black tracking-widest drop-shadow-xs">${teacherEmoji} 講桌（${teacherPerspective ? '老師視角' : '學生視角'}）</span>
+              </div>
             </div>`;
 
           if ($('scene-back-wall') && $('scene-front-podium')) {
@@ -9739,7 +10013,7 @@
           const fScale = state.ui.seatFontScale || 1.2;
 
           if ($('btn-seat-perspective')) {
-            const tIcon = app.teacherGender === 'male' ? '👨‍🏫' : '👩‍🏫';
+            const tIcon = (state.teacherGender === 'male' || app.teacherGender === 'male') ? '👨‍🏫' : '👩‍🏫';
             $('btn-seat-perspective').textContent = app.teacherPerspective
               ? `${tIcon} 老師視角（講桌在下）`
               : '🧑‍🎓 學生視角（黑板在上）';
@@ -9822,7 +10096,7 @@
                 : `<span>${ani.emoji}</span>`;
               const scorePillHTML = app.hideScores
                 ? ''
-                : `<span class="cute-score-pill ${stu.score >= 5 ? 'is-gold' : ''}">★${stu.score}</span>`;
+                : `<button type="button" data-no="${stu.no}" class="seat-score-detail-btn cute-score-pill ${stu.score >= 5 ? 'is-gold' : ''}" title="${runtime.isTeacher ? '點擊查看加分明細' : ''}">★${stu.score}</button>`;
 
               if (state.ui.seatViewMode === 'text') {
                 html.push(`
@@ -9831,7 +10105,7 @@
                   } ${isSpot ? 'is-spotlight' : ''} ${isAbsent ? 'opacity-45' : ''}">
                     <div class="w-full flex items-center justify-between px-1.5 leading-none shrink-0">
                       <span style="font-size:${cardNoPx}px" class="font-black text-[#234736] flex items-center gap-1 tabular-nums">${pad2(stu.no)}號</span>
-                      ${app.hideScores ? '' : `<span style="font-size:${cardScorePx}px" class="font-black px-2 py-0.5 rounded-full ${stu.score > 0 ? 'bg-amber-300 text-amber-950' : 'bg-slate-100 text-slate-600'}">★${stu.score}</span>`}
+                      ${app.hideScores ? '' : `<button type="button" data-no="${stu.no}" style="font-size:${cardScorePx}px" class="seat-score-detail-btn font-black px-2 py-0.5 rounded-full ${stu.score > 0 ? 'bg-amber-300 text-amber-950' : 'bg-slate-100 text-slate-600'}" title="${runtime.isTeacher ? '點擊查看加分明細' : ''}">★${stu.score}</button>`}
                     </div>
                     <div style="font-size:${cardNamePx}px; line-height:1.12;" class="font-black text-slate-950 whitespace-nowrap max-w-full tracking-wide">${escapeHTML(stu.name)}</div>
                   </div>`);
@@ -9857,6 +10131,80 @@
         }
 
         // ==================== 模組 7：個人加分 ====================
+        // ==================== 老師點擊座位分數：顯示該生加分明細視窗 ====================
+        function renderScoreDetailModal() {
+          if (runtime.scoreDetailSeatNo == null) return;
+          const cls = getCls();
+          const stu = cls.students.find(s => s.no === runtime.scoreDetailSeatNo);
+          if (!stu) return;
+          const ani = getStudentAnimal(stu);
+          const grpInfo = getStudentGroupInfo(cls, stu.no);
+          const gb = ensureClsGradeBook(cls);
+          const raceTotal = Number(gb.raceTotals?.[String(stu.no)] ?? 0);
+
+          if ($('sd-avatar')) {
+            $('sd-avatar').innerHTML = stu.photoData
+              ? `<img src="${stu.photoData}" alt="${escapeHTML(stu.name)}" class="w-full h-full object-cover" />`
+              : `<span>${ani.emoji}</span>`;
+          }
+          if ($('sd-title')) $('sd-title').textContent = `${pad2(stu.no)}號 ${stu.name}・加分明細`;
+          if ($('sd-sub')) {
+            $('sd-sub').textContent = `${cls.name} ｜ ${grpInfo ? `組別：${grpInfo.name}` : '尚未分組'}`;
+          }
+          if ($('sd-total-score')) $('sd-total-score').textContent = `★${stu.score || 0}`;
+          if ($('sd-race-score')) $('sd-race-score').textContent = String(Number.isFinite(raceTotal) ? raceTotal : 0);
+
+          const logs = Array.isArray(stu.scoreLogs) ? stu.scoreLogs : [];
+          const logNet = logs.reduce((acc, item) => acc + (Number(item.delta) || 0), 0);
+          const legacyBase = (Number(stu.score) || 0) - logNet;
+
+          const listEl = $('sd-logs-list');
+          if (!listEl) return;
+
+          const itemsHTML = logs.map(item => {
+            const d = Number(item.delta) || 0;
+            const isPos = d > 0;
+            const signStr = isPos ? `+${d}` : `${d}`;
+            const badgeCls = isPos
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : 'bg-rose-100 text-rose-700 border-rose-300';
+            return `
+              <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-black text-xs md:text-sm text-[#234736]">${escapeHTML(item.source || '加分調整')}</span>
+                    <span class="text-[11px] font-mono font-bold text-slate-400">${escapeHTML(item.date || '')} ${escapeHTML(item.time || '')}</span>
+                  </div>
+                  ${item.note ? `<div class="text-xs font-bold text-slate-600 mt-0.5 break-words">${escapeHTML(item.note)}</div>` : ''}
+                </div>
+                <div class="flex flex-col items-end shrink-0">
+                  <span class="px-2.5 py-0.5 rounded-full border font-black text-sm tabular-nums ${badgeCls}">${signStr} 分</span>
+                  ${item.after !== undefined ? `<span class="text-[10px] font-bold text-slate-400 mt-0.5 tabular-nums">累計 ★${item.after}</span>` : ''}
+                </div>
+              </div>`;
+          });
+
+          if (legacyBase !== 0) {
+            itemsHTML.push(`
+              <div class="bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold text-amber-900">
+                <span>📌 先前累計基礎分數（建立明細紀錄前的原有分數）</span>
+                <span class="font-black tabular-nums">${legacyBase > 0 ? '+' : ''}${legacyBase} 分</span>
+              </div>`);
+          }
+
+          listEl.innerHTML = itemsHTML.length
+            ? itemsHTML.join('')
+            : '<div class="text-center py-8 text-slate-400 font-bold text-sm">目前尚無加扣分明細紀錄。<br/><span class="text-xs">之後從座位加分、個人加分、任務前10名、小組競賽或番茄鐘加分都會自動記在這裡！</span></div>';
+        }
+
+        function openScoreDetailModal(seatNo) {
+          if (!runtime.isTeacher) return;
+          runtime.scoreDetailSeatNo = Number(seatNo);
+          if ($('sd-custom-note')) $('sd-custom-note').value = '';
+          renderScoreDetailModal();
+          if ($('modal-score-detail')) $('modal-score-detail').classList.remove('hidden');
+        }
+
         function renderPoints() {
           const cls = getCls();
           const totalScore = cls.students.reduce((a, b) => a + (b.score || 0), 0);
@@ -9888,7 +10236,7 @@
               <div class="w-full h-full min-h-0 bg-white border ${isMine ? 'border-amber-400 ring-2 ring-amber-300' : 'border-[#E8DEC8]'} ${isAbsent ? 'opacity-65' : ''} rounded-2xl p-1.5 flex flex-col items-center justify-between shadow-2xs overflow-hidden">
                 <div class="w-full flex items-center justify-between text-[11px] font-black text-slate-500 leading-none shrink-0">
                   <span>${s.no}號${isAbsent ? '<span class="ml-0.5 px-1 rounded bg-slate-200 text-slate-600 text-[9px]">假</span>' : ''}</span>
-                  <span class="px-1.5 py-0.5 rounded-full ${s.score >= 5 ? 'bg-amber-300 text-amber-950' : 'bg-emerald-50 text-emerald-800'}">★${s.score}</span>
+                  <button type="button" data-no="${s.no}" class="pt-score-detail-btn seat-score-detail-btn px-1.5 py-0.5 rounded-full ${s.score >= 5 ? 'bg-amber-300 text-amber-950' : 'bg-emerald-50 text-emerald-800'}" title="${runtime.isTeacher ? '點擊查看加分明細' : ''}">★${s.score}</button>
                 </div>
                 <button data-no="${s.no}" class="pt-animal-btn relative overflow-hidden flex-1 min-h-0 w-12 h-12 md:w-14 md:h-14 my-0.5 rounded-xl border ${ani.bg} flex items-center justify-center transition ${canEditAvatar ? 'hover:scale-105 active:scale-95 cursor-pointer' : 'cursor-default'}">
                   ${avatarInner}
@@ -9954,6 +10302,7 @@
                 stu.profileUpdatedAt = Date.now();
                 playSound('chime');
                 writeAtomicStudentProfile(cls.id, stu.no, { photoData: compressed, animal: stu.animal });
+                if (runtime.isTeacher) saveState(true);
                 renderAll();
                 toast(`📷 ${stu.no}號 ${stu.name} 的個人相片已上傳並即時同步！`);
               }
@@ -10157,25 +10506,26 @@
           const rewardSummary = [];
           rankings.forEach(item => {
             const g = item.group;
-            let affectedMembers = 0;
+            if (item.bonus <= 0) return; // 僅第 1 名(+3)、第 2 名(+2)、第 3 名(+1) 給予加分並累計
+            const medal = item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉';
             (g.memberNos || []).forEach(no => {
               if (skipAbsent && absentSet.has(no)) return;
               const stu = cls.students.find(s => s.no === no);
               if (!stu) return;
-              // 1. 前三名發放個人分數（第1名+3、第2名+2、第3名+1）
-              if (item.bonus > 0) {
-                stu.score = Math.max(0, (stu.score || 0) + item.bonus);
-              }
-              // 2. 將本組當日競賽分數直接同步累加至成績登錄表的「競賽總分」欄
+              // 1. 同步加分至座位表／個人總分並寫入加分明細
+              applyStudentScoreDelta(
+                cls,
+                stu,
+                item.bonus,
+                `🏆 小組競賽第${item.rank}名`,
+                `${targetDate} ${g.name}（當日爬格 ${item.score} 分）`
+              );
+              // 2. 同步累計至成績登錄表的「競賽總分」欄（第1名+3、第2名+2、第3名+1，隔日再獲前3名才累計）
               const key = String(no);
               const prevRaceTotal = Number(gb.raceTotals[key]) || 0;
-              gb.raceTotals[key] = prevRaceTotal + item.score;
-              affectedMembers++;
+              gb.raceTotals[key] = prevRaceTotal + item.bonus;
             });
-            if (item.bonus > 0) {
-              const medal = item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉';
-              rewardSummary.push(`${medal}第${item.rank}名 ${g.name}（${item.score}分，整組個人+${item.bonus}）`);
-            }
+            rewardSummary.push(`${medal}第${item.rank}名 ${g.name}（+${item.bonus}分）`);
           });
 
           gr.lastSettledDate = targetDate;
@@ -10485,10 +10835,14 @@
             pm.accumulatedSec -= 1800;
             pm.bonusAwarded = (pm.bonusAwarded || 0) + 1;
             cls.students.forEach(st => {
-              if (!cls.absentNos.includes(st.no)) st.score = (st.score || 0) + 1;
+              if (!cls.absentNos.includes(st.no)) {
+                applyStudentScoreDelta(cls, st, 1, '🍅 番茄鐘專注滿30分', `第 ${pm.bonusAwarded} 次達標`);
+              }
             });
             playSound('chime');
             toast('🎉 專注累積滿 30 分鐘！全班出席同學自動 +1 分！');
+            renderSeats();
+            renderPoints();
           }
           saveState();
           renderPomodoro();
@@ -10871,6 +11225,59 @@
             </div>`).join('') || '<div class="text-center py-6 text-slate-400 font-bold text-xs">尚無行事曆，可由上方單筆新增、批次貼上或匯入整學期檔案</div>';
         }
 
+        function setWorkspaceTeacherGender(gender) {
+          if (!runtime.isTeacher) return;
+          const g = gender === 'male' ? 'male' : 'female';
+          state.teacherGender = g;
+          (state.classes || []).forEach(c => {
+            if (c && c.appearance) c.appearance.teacherGender = g;
+          });
+          saveState(true);
+          renderSettingsAppearance();
+          renderHeader();
+          renderSeats();
+          playSound('pop');
+          toast(g === 'male' ? '👨‍🏫 已切換為男老師並同步至所有班級座位表！' : '👩‍🏫 已切換為女老師並同步至所有班級座位表！');
+        }
+
+        function syncRosterTeacherGenderButtons() {
+          const isMale = (state.teacherGender === 'male' || getCls()?.appearance?.teacherGender === 'male');
+          if ($('set-roster-teacher-female')) {
+            $('set-roster-teacher-female').className = `px-2.5 py-1 rounded-lg transition ${!isMale ? 'bg-[#234736] text-white shadow-2xs' : 'text-slate-600 hover:bg-white/70'}`;
+          }
+          if ($('set-roster-teacher-male')) {
+            $('set-roster-teacher-male').className = `px-2.5 py-1 rounded-lg transition ${isMale ? 'bg-[#234736] text-white shadow-2xs' : 'text-slate-600 hover:bg-white/70'}`;
+          }
+        }
+
+        function renderRosterGenderEditor() {
+          const grid = $('set-roster-gender-grid');
+          if (!grid) return;
+          const parsed = parseRosterImportText($('set-roster-textarea')?.value || '');
+          let mCnt = 0, fCnt = 0, uCnt = 0;
+          parsed.forEach(p => {
+            if (p.gender === 'M') mCnt++;
+            else if (p.gender === 'F') fCnt++;
+            else uCnt++;
+          });
+          if ($('set-roster-gender-stats')) {
+            $('set-roster-gender-stats').textContent = `👦 男 ${mCnt} ・ 👧 女 ${fCnt} ・ ⚪ 未設 ${uCnt}`;
+          }
+          grid.innerHTML = parsed.map((p, idx) => {
+            const cls = p.gender === 'M'
+              ? 'bg-sky-100 border-sky-400 text-sky-950'
+              : p.gender === 'F'
+                ? 'bg-pink-100 border-pink-400 text-pink-950'
+                : 'bg-white border-slate-300 text-slate-600';
+            const badge = p.gender === 'M' ? '👦男' : p.gender === 'F' ? '👧女' : '⚪未設';
+            return `
+              <button type="button" data-ridx="${idx}" class="roster-gender-chip px-2 py-1.5 rounded-xl border-2 text-left flex items-center justify-between gap-1 text-xs font-black transition hover:scale-[1.02] active:scale-95 ${cls}">
+                <span class="truncate">${pad2(p.no)} ${escapeHTML(p.name)}</span>
+                <span class="shrink-0 text-[10px]">${badge}</span>
+              </button>`;
+          }).join('') || '<div class="col-span-full text-center py-3 text-xs font-bold text-slate-400">請先於上方輸入學生名單</div>';
+        }
+
         function openSettingsModal() {
           if (!runtime.isTeacher) return;
           if (state.ui.locked) return toast('目前為鎖定狀態，請先解鎖', 'warn');
@@ -10878,7 +11285,9 @@
           if ($('set-class-name')) $('set-class-name').value = cls.name;
           if ($('set-seat-rows')) $('set-seat-rows').value = cls.seatRows;
           if ($('set-seat-cols')) $('set-seat-cols').value = cls.seatCols;
-          if ($('set-roster-textarea')) $('set-roster-textarea').value = cls.students.map(s => `${s.no} ${s.name}`).join('\n');
+          if ($('set-roster-textarea')) $('set-roster-textarea').value = cls.students.map(s => formatRosterLine(s)).join('\n');
+          renderRosterGenderEditor();
+          syncRosterTeacherGenderButtons();
           renderDutyEditor();
           renderCalendarEditor();
           renderStudentPinsEditor();
@@ -10953,8 +11362,10 @@
           if ($('set-bulletin-show')) $('set-bulletin-show').className = `px-3.5 py-1.5 rounded-lg transition ${!app.hideBulletin ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-bulletin-hide')) $('set-bulletin-hide').className = `px-3.5 py-1.5 rounded-lg transition ${app.hideBulletin ? 'bg-amber-400 text-slate-950' : 'text-slate-600'}`;
 
-          if ($('set-teacher-female')) $('set-teacher-female').className = `px-2.5 py-1 rounded-md transition ${app.teacherGender !== 'male' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
-          if ($('set-teacher-male')) $('set-teacher-male').className = `px-2.5 py-1 rounded-md transition ${app.teacherGender === 'male' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          const isMaleT = (state.teacherGender === 'male' || app.teacherGender === 'male');
+          if ($('set-teacher-female')) $('set-teacher-female').className = `px-2.5 py-1 rounded-md transition ${!isMaleT ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
+          syncRosterTeacherGenderButtons();
+          if ($('set-teacher-male')) $('set-teacher-male').className = `px-2.5 py-1 rounded-md transition ${isMaleT ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-ac-off')) $('set-ac-off').className = `px-2.5 py-1 rounded-md transition ${!app.showAC ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-ac-on')) $('set-ac-on').className = `px-2.5 py-1 rounded-md transition ${app.showAC ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
           if ($('set-clk-analog')) $('set-clk-analog').className = `px-2.5 py-1 rounded-md transition ${(app.clockStyle || 'analog') === 'analog' ? 'bg-[#234736] text-white' : 'text-slate-600'}`;
@@ -11232,7 +11643,7 @@
                     <div class="text-[9px] font-bold text-emerald-200/80">不計平均</div>
                   </th>
                   ${headCells}
-                  <th class="sticky top-0 z-20 bg-amber-600 text-white px-2 py-2 text-center font-black text-xs whitespace-nowrap border-l-2 border-white/25 min-w-[94px]" title="每日結束自動從小組競賽同步累加，不加入平均計算">
+                  <th class="sticky top-0 z-20 bg-amber-600 text-white px-2 py-2 text-center font-black text-xs whitespace-nowrap border-l-2 border-white/25 min-w-[94px]" title="每日結束依前3名累計（第1名+3、第2名+2、第3名+1），不加入平均計算；清空不影響座位分數">
                     <div>🏆 競賽總分</div>
                     <div class="text-[9px] font-bold text-amber-100">不計平均</div>
                   </th>
@@ -11891,9 +12302,9 @@
               const top10 = (t.doneNos || []).slice(0, 10);
               if (!top10.length) return toast('目前還沒有同學完成此任務喔！', 'warn');
               if (t.top10Rewarded && !confirm('此任務已經發過前 10 名加分，要再加 1 分一次嗎？')) return;
-              top10.forEach(no => {
+              top10.forEach((no, idx) => {
                 const stu = cls.students.find(s => s.no === no);
-                if (stu) stu.score = (stu.score || 0) + 1;
+                if (stu) applyStudentScoreDelta(cls, stu, 1, '📋 任務前10名', `${t.title}（第 ${idx + 1} 名）`);
               });
               t.top10Rewarded = true;
               playSound('chime');
@@ -12399,9 +12810,17 @@
             if (!runtime.isTeacher) return;
             const cls = getCls();
             const pat = $('seat-auto-pattern')?.value || 'row';
-            autoArrangeSeats(cls, pat);
-            saveState(); renderSeats(); playSound('chime');
-            toast('🪄 已完成自動排位置！');
+            const res = autoArrangeSeats(cls, pat);
+            saveState(true); renderSeats(); playSound('chime');
+            if ((pat === 'checker' || pat === 'checker_random') && res) {
+              if (res.usedGender) {
+                toast(`👦👧 已依性別完成${pat === 'checker_random' ? '隨機' : ''}梅花座排位（男 ${res.boyCount} 人・女 ${res.girlCount} 人）！`);
+              } else {
+                toast('💡 尚未設定學生性別，請先至「班級設定 → 名單與座位」設定男女再排男女梅花座！', 'warn');
+              }
+            } else {
+              toast('🪄 已完成自動排位置！');
+            }
           });
           on('seat-theme-quick', 'change', (e) => { if (canAssist()) { getCls().appearance.theme = e.target.value; saveState(); renderSeats(); } });
           on('seat-holiday-quick', 'change', (e) => { if (canAssist()) { getCls().appearance.holiday = e.target.value; saveState(); renderSeats(); playSound('pop'); } });
@@ -12440,16 +12859,33 @@
                 ? cls.students.filter(s => runtime.seatSelected.has(s.no))
                 : cls.students.filter(s => !runtime.seatSelected.has(s.no));
               if (!targets.length) return toast(runtime.seatTargetMode === 'selected' ? '請先點選座位' : '沒有「沒選到」的同學', 'warn');
-              targets.forEach(s => { s.score = Math.max(0, (s.score || 0) + delta); });
+              const modeLabel = runtime.seatTargetMode === 'selected' ? '座位選取加分' : '座位未選取加分';
+              targets.forEach(s => { applyStudentScoreDelta(cls, s, delta, '🪑 座位加分', modeLabel); });
               playSound(delta > 0 ? 'pop' : 'bell');
               saveState(); renderSeats(); renderPoints();
               toast(`${targets.length} 位同學 ${delta > 0 ? '+' + delta : delta} 分！`);
             });
           });
           on('btn-seat-clear-sel', 'click', () => { if (runtime.isTeacher) { runtime.seatSelected.clear(); renderSeats(); } });
+          on('btn-seat-reset-scores', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const cls = getCls();
+            if (!confirm(`確定要將「${cls.name}」座位表所有同學的分數歸零嗎？\n（不影響成績登錄表的分數，歸零紀錄會留存於加分明細）`)) return;
+            cls.students.forEach(s => resetStudentScoreWithLog(s, '🪑 座位表清空分數'));
+            runtime.seatSelected.clear();
+            playSound('bell');
+            saveState(true); renderSeats(); renderPoints();
+            toast(`↺ 已清空「${cls.name}」座位表所有同學分數！`);
+          });
 
           on('scene-seats-grid', 'click', (e) => {
             if (!runtime.isTeacher) return;
+            const scoreBtn = e.target.closest('.seat-score-detail-btn');
+            if (scoreBtn) {
+              e.stopPropagation();
+              openScoreDetailModal(Number(scoreBtn.dataset.no));
+              return;
+            }
             const cell = e.target.closest('.seat-cell-stu, .seat-cell-empty');
             if (!cell) return;
             const slotIdx = Number(cell.dataset.slot);
@@ -12483,17 +12919,57 @@
               return;
             }
             if (!runtime.isTeacher) return;
+            const scoreDetailBtn = e.target.closest('.pt-score-detail-btn');
+            if (scoreDetailBtn) {
+              openScoreDetailModal(Number(scoreDetailBtn.dataset.no));
+              return;
+            }
             const adj = e.target.closest('.pt-adj-btn');
             if (!adj) return;
             const stu = getCls().students.find(s => s.no === Number(adj.dataset.no));
             if (!stu) return;
             const delta = Number(adj.dataset.delta);
-            stu.score = Math.max(0, (stu.score || 0) + delta);
+            applyStudentScoreDelta(getCls(), stu, delta, '🌟 個人加分', delta > 0 ? '手動加分' : '手動扣分');
             playSound(delta > 0 ? 'pop' : 'bell');
             saveState(); renderPoints(); renderSeats();
           });
 
           on('btn-close-animal-picker', 'click', () => { if ($('modal-animal-picker')) $('modal-animal-picker').classList.add('hidden'); });
+          const closeScoreDetail = () => {
+            if ($('modal-score-detail')) $('modal-score-detail').classList.add('hidden');
+            runtime.scoreDetailSeatNo = null;
+          };
+          on('btn-close-score-detail', 'click', closeScoreDetail);
+          on('btn-sd-ok', 'click', closeScoreDetail);
+          document.querySelectorAll('.sd-quick-adj').forEach(b => {
+            b.addEventListener('click', () => {
+              if (!runtime.isTeacher || runtime.scoreDetailSeatNo == null) return;
+              const cls = getCls();
+              const stu = cls.students.find(s => s.no === runtime.scoreDetailSeatNo);
+              if (!stu) return;
+              const delta = Number(b.dataset.delta);
+              const customNote = ($('sd-custom-note')?.value || '').trim();
+              applyStudentScoreDelta(cls, stu, delta, '✏️ 老師手動調整', customNote || (delta > 0 ? '快速加分' : '快速扣分'));
+              if ($('sd-custom-note')) $('sd-custom-note').value = '';
+              playSound(delta > 0 ? 'pop' : 'bell');
+              saveState(true);
+              renderScoreDetailModal();
+              renderSeats();
+              renderPoints();
+            });
+          });
+          on('btn-sd-clear-logs', 'click', () => {
+            if (!runtime.isTeacher || runtime.scoreDetailSeatNo == null) return;
+            const cls = getCls();
+            const stu = cls.students.find(s => s.no === runtime.scoreDetailSeatNo);
+            if (!stu) return;
+            if (!confirm(`確定要清除 ${stu.no}號 ${stu.name} 的加分明細紀錄嗎？（目前總分 ★${stu.score} 會保留）`)) return;
+            stu.scoreLogs = [];
+            saveState(true);
+            renderScoreDetailModal();
+            toast('🧹 已清除該生明細紀錄（總分已保留）');
+          });
+
           on('input-upload-student-photo', 'change', (e) => {
             const file = e.target.files?.[0];
             if (file && runtime.animalPickerSeatNo != null) {
@@ -12512,6 +12988,7 @@
               stu.profileUpdatedAt = Date.now();
               playSound('pop');
               writeAtomicStudentProfile(cls.id, stu.no, { animal: stu.animal, photoData: '' });
+              if (runtime.isTeacher) saveState(true);
               renderPoints(); renderSeats(); renderHeader();
             }
             if ($('modal-animal-picker')) $('modal-animal-picker').classList.add('hidden');
@@ -12519,7 +12996,8 @@
 
           on('btn-points-all-plus', 'click', () => {
             if (!runtime.isTeacher) return;
-            getCls().students.forEach(s => { if (!getCls().absentNos.includes(s.no)) s.score = (s.score || 0) + 1; });
+            const cls = getCls();
+            cls.students.forEach(s => { if (!cls.absentNos.includes(s.no)) applyStudentScoreDelta(cls, s, 1, '🎉 全班加分', '全班出席同學獎勵'); });
             playSound('chime'); saveState(); renderPoints(); renderSeats();
             toast('🎉 全班出席同學 +1 分！');
           });
@@ -12527,7 +13005,7 @@
           on('btn-points-reset', 'click', () => {
             if (!runtime.isTeacher) return;
             if (!confirm('確定要將本班所有同學積分歸零？')) return;
-            getCls().students.forEach(s => s.score = 0);
+            getCls().students.forEach(s => resetStudentScoreWithLog(s, '↺ 個人積分歸零'));
             saveState(); renderPoints(); renderSeats();
           });
 
@@ -12567,7 +13045,7 @@
               return `${medal} 第${item.rank}名 ${item.group.name}：${item.score} 分${bonusTxt}`;
             }).join('\n');
 
-            const confirmMsg = `確定執行「${cls.name}」今日小組競賽結算嗎？\n\n${previewLines}\n\n結算後將自動執行：\n1. 依前 3 名發放整組個人加分（第1名+3、第2名+2、第3名+1）\n2. 將各組今日得分累加同步至成績登錄表「競賽總分」欄\n3. 歸零本輪格子準備明天競賽`;
+            const confirmMsg = `確定執行「${cls.name}」今日小組競賽結算嗎？\n\n${previewLines}\n\n結算後將自動執行：\n1. 僅前 3 名獲得加分（第1名 +3 分、第2名 +2 分、第3名 +1 分）\n2. 同步累計至「座位表個人加分（含明細）」與「成績登錄表・競賽總分」\n3. 歸零本輪格子準備明天競賽（隔日再獲前 3 名才繼續累計）`;
             if (!confirm(confirmMsg)) return;
 
             const res = settleDailyGroupRace(cls, { auto: false, targetDate: todayISO(), resetAfter: true });
@@ -12592,6 +13070,7 @@
             if (!runtime.isTeacher) return;
             if (!confirm('確定要將本輪小組爬格子歸零重新開始？（組員已獲得的個人分數將會保留）')) return;
             getCls().groupRace.groups.forEach(g => { g.score = 0; });
+            getCls().groupRace.lastRaceDate = '';
             saveState(true); renderGroupRace(); renderSeats();
             toast('↺ 本輪小組爬格子已歸零（個人分數已保留）');
           });
@@ -13201,8 +13680,10 @@
           document.querySelectorAll('.set-desk-btn').forEach(btn => {
             btn.addEventListener('click', () => { getCls().appearance.deskItem = btn.dataset.desk; renderSettingsAppearance(); renderSeats(); });
           });
-          on('set-teacher-female', 'click', () => { getCls().appearance.teacherGender = 'female'; renderSettingsAppearance(); renderSeats(); });
-          on('set-teacher-male', 'click', () => { getCls().appearance.teacherGender = 'male'; renderSettingsAppearance(); renderSeats(); });
+          on('set-teacher-female', 'click', () => setWorkspaceTeacherGender('female'));
+          on('set-teacher-male', 'click', () => setWorkspaceTeacherGender('male'));
+          on('set-roster-teacher-female', 'click', () => setWorkspaceTeacherGender('female'));
+          on('set-roster-teacher-male', 'click', () => setWorkspaceTeacherGender('male'));
           on('set-ac-off', 'click', () => { getCls().appearance.showAC = false; renderSettingsAppearance(); renderSeats(); });
           on('set-ac-on', 'click', () => { getCls().appearance.showAC = true; renderSettingsAppearance(); renderSeats(); });
           on('set-clk-analog', 'click', () => { getCls().appearance.clockStyle = 'analog'; renderSettingsAppearance(); renderSeats(); });
@@ -13540,23 +14021,23 @@
               if (val) pinInputsMap.set(pNo, val);
             });
 
-            const lines = ($('set-roster-textarea')?.value || '').split('\n').map(l => l.trim()).filter(Boolean);
-            if (lines.length) {
+            const parsedRoster = parseRosterImportText($('set-roster-textarea')?.value || '');
+            if (parsedRoster.length) {
               const prevMap = new Map(cls.students.map(s => [s.no, s]));
-              cls.students = lines.map((line, idx) => {
-                const m = line.match(/^(\d+)\s+(.+)$/);
-                const no = m ? parseInt(m[1], 10) : idx + 1;
-                const name = m ? m[2].trim() : line;
-                const prev = prevMap.get(no);
-                const nextPin = pinInputsMap.get(no) || (prev && prev.pin) || getDefaultStudentPin(no);
+              cls.students = parsedRoster.map((p, idx) => {
+                const prev = prevMap.get(p.no);
+                const nextPin = pinInputsMap.get(p.no) || (prev && prev.pin) || getDefaultStudentPin(p.no);
                 return {
-                  no,
-                  name,
+                  no: p.no,
+                  name: p.name,
+                  gender: p.gender || (prev && prev.gender) || '',
                   pin: nextPin,
                   score: prev ? prev.score : 0,
+                  scoreLogs: prev ? (prev.scoreLogs || []) : [],
                   avatarSeed: prev ? prev.avatarSeed : idx,
                   animal: prev ? prev.animal : CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id,
-                  photoData: prev ? (prev.photoData || '') : ''
+                  photoData: prev ? (prev.photoData || '') : '',
+                  profileUpdatedAt: prev ? (prev.profileUpdatedAt || 0) : 0
                 };
               });
               const validNos = new Set(cls.students.map(s => s.no));
@@ -14440,15 +14921,15 @@
           });
           on('btn-gb-clear', 'click', () => {
             if (!runtime.isTeacher) return;
-            if (!confirm('確定要清空本班所有「一般成績欄」的分數嗎？（欄位名稱與競賽總分會保留）')) return;
+            if (!confirm('確定要清空成績登錄表中的分數嗎？\n（完全不會影響座位表與個人榮譽分數！）')) return;
             const cls = getCls();
             const gb = ensureClsGradeBook(cls);
             gb.scores = {};
-            if (confirm('是否也要將「🏆 競賽總分」一併歸零？\n（按「取消」則保留累積的競賽總分）')) {
+            if (confirm('是否也要將成績表的「🏆 競賽總分」欄一併歸零？\n（放心：即使歸零也完全不會影響座位表分數！按「取消」則保留競賽總分）')) {
               gb.raceTotals = {};
             }
             saveState(true); renderGradeBook();
-            toast('↺ 已清空本班成績分數');
+            toast('↺ 已清空成績表分數（座位表與個人分數不受影響）');
           });
           on('gb-table-container', 'click', (e) => {
             if (!canAssist()) return;
@@ -14515,6 +14996,44 @@
           });
 
           // ==================== 單班名單 CSV 匯入 & 新學年換班精靈事件 ====================
+          on('set-roster-textarea', 'input', renderRosterGenderEditor);
+          on('set-roster-gender-grid', 'click', (e) => {
+            const chip = e.target.closest('.roster-gender-chip');
+            if (!chip) return;
+            const rIdx = Number(chip.dataset.ridx);
+            const parsed = parseRosterImportText($('set-roster-textarea')?.value || '');
+            if (!parsed[rIdx]) return;
+            parsed[rIdx].gender = parsed[rIdx].gender === 'M' ? 'F' : 'M';
+            if ($('set-roster-textarea')) {
+              $('set-roster-textarea').value = parsed.map(s => formatRosterLine(s)).join('\n');
+            }
+            playSound('pop');
+            renderRosterGenderEditor();
+          });
+          on('btn-gender-split-half', 'click', () => {
+            const parsed = parseRosterImportText($('set-roster-textarea')?.value || '');
+            if (!parsed.length) return;
+            const half = Math.ceil(parsed.length / 2);
+            parsed.forEach((p, idx) => { p.gender = idx < half ? 'M' : 'F'; });
+            if ($('set-roster-textarea')) $('set-roster-textarea').value = parsed.map(s => formatRosterLine(s)).join('\n');
+            playSound('pop'); renderRosterGenderEditor();
+            toast(`👦👧 已設定前 ${half} 位為男、後 ${parsed.length - half} 位為女（請按「儲存設定」生效）`);
+          });
+          on('btn-gender-odd-even', 'click', () => {
+            const parsed = parseRosterImportText($('set-roster-textarea')?.value || '');
+            if (!parsed.length) return;
+            parsed.forEach(p => { p.gender = (p.no % 2 === 1) ? 'M' : 'F'; });
+            if ($('set-roster-textarea')) $('set-roster-textarea').value = parsed.map(s => formatRosterLine(s)).join('\n');
+            playSound('pop'); renderRosterGenderEditor();
+            toast('👦👧 已設定奇數座號為男、偶數座號為女（請按「儲存設定」生效）');
+          });
+          on('btn-gender-clear-all', 'click', () => {
+            const parsed = parseRosterImportText($('set-roster-textarea')?.value || '');
+            if (!parsed.length) return;
+            parsed.forEach(p => { p.gender = ''; });
+            if ($('set-roster-textarea')) $('set-roster-textarea').value = parsed.map(s => formatRosterLine(s)).join('\n');
+            renderRosterGenderEditor();
+          });
           on('input-roster-import', 'change', (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
@@ -14523,15 +15042,16 @@
               const parsed = parseRosterImportText(reader.result);
               if (!parsed.length) return toast('無法辨識名單內容，請參考範例檔格式', 'error');
               if ($('set-roster-textarea')) {
-                $('set-roster-textarea').value = parsed.map(s => `${s.no} ${s.name}`).join('\n');
+                $('set-roster-textarea').value = parsed.map(s => formatRosterLine(s)).join('\n');
               }
+              renderRosterGenderEditor();
               toast(`✅ 已讀入 ${parsed.length} 位學生名單（請按「儲存設定」或「換新學生重置」生效）`);
             };
             reader.readAsText(file);
             e.target.value = '';
           });
           on('btn-roster-sample', 'click', () => {
-            const csv = '\uFEFF座號,姓名\n1,王小明\n2,林品妍\n3,陳宥宇\n';
+            const csv = '\uFEFF座號,姓名,性別\n1,王小明,男\n2,林品妍,女\n3,陳宥宇,男\n4,張語彤,女\n';
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
@@ -14553,8 +15073,10 @@
             cls.students = parsed.map((p, idx) => ({
               no: p.no,
               name: p.name,
+              gender: p.gender || '',
               pin: getDefaultStudentPin(p.no),
               score: 0,
+              scoreLogs: [],
               avatarSeed: idx,
               animal: CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id,
               photoData: ''
@@ -14700,7 +15222,12 @@
             toast(`🎓 已完成「${nextYear}」換班設定（共 ${state.classes.length} 個班級）！`);
           });
 
-          on('btn-close-attendance', 'click', () => { if ($('modal-attendance')) $('modal-attendance').classList.add('hidden'); });
+          on('btn-close-attendance', 'click', () => {
+            if ($('modal-attendance')) $('modal-attendance').classList.add('hidden');
+            const cls = getCls();
+            getHwZoneItemsForDate(cls, runtime.hwzDate).forEach(it => reconcileHwZoneBonus(cls, it, false));
+            saveState(true); renderAll();
+          });
           on('btn-att-done', 'click', () => {
             if ($('modal-attendance')) $('modal-attendance').classList.add('hidden');
             const cls = getCls();
