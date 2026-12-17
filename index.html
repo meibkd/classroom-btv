@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級經營互動大螢幕系統 v4.1 座位清空分數＋男女老師同步＋學生性別梅花座版</title>
+  <title>班級經營互動大螢幕系統 v4.2 家長查詢專區（加扣分／作業／平時成績／聯絡簿）版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -130,6 +130,30 @@
       opacity: 0.42;
       cursor: not-allowed !important;
       pointer-events: none;
+    }
+
+    /* 家長專屬查詢系統模式（完全隱藏教室端介面與他生通知，僅呈現專屬家長專區） */
+    body.is-parent-mode {
+      overflow-y: auto !important;
+      user-select: text;
+    }
+    body.is-parent-mode #top-bar,
+    body.is-parent-mode #main-stage,
+    body.is-parent-mode #bottom-dock-wrapper,
+    body.is-parent-mode #tv-mode-bar,
+    body.is-parent-mode #teacher-bc-live-bar,
+    body.is-parent-mode #banner-remote-broadcast,
+    body.is-parent-mode #overlay-remote-broadcast,
+    body.is-parent-mode #tv-score-toast,
+    body.is-parent-mode #overlay-confetti,
+    body.is-parent-mode .btn-minimal-sync {
+      display: none !important;
+    }
+    body:not(.is-parent-mode) #view-parent-portal {
+      display: none !important;
+    }
+    body.is-parent-mode #view-parent-portal {
+      display: flex !important;
     }
 
     /* 教室電視純顯示遙控模式（隱藏工具列防誤觸、全幅投影） */
@@ -764,7 +788,7 @@
         <span id="header-period-badge" class="text-amber-300">讀取中</span>
       </div>
 
-      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v4.1 性別梅花座＋男女老師＋清空分數</span>
+      <span class="hidden xl:inline-block px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-300/30 text-[11px] font-black text-emerald-200">v4.2 含家長專區（加扣分／作業／成績／聯絡簿）</span>
 
       <button id="btn-open-workspace" class="flex items-center gap-1 bg-sky-500/25 hover:bg-sky-500/40 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-sky-300/40 text-sky-100 transition active:scale-95" title="切換或建立老師獨立空間、搬移舊資料">
         <span>👤</span><span id="header-workspace-name" class="max-w-[96px] truncate">預設空間</span>
@@ -2047,14 +2071,20 @@
           </div>
 
           <div class="space-y-3 bg-white border border-[#E8DEC8] rounded-2xl p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-sm font-black text-[#234736]">🔑 每位學生專屬座號密碼（預設為雙位座號，例如 1 號為 0101）</div>
-            <button type="button" id="btn-reset-default-pins" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition active:scale-95">
-              ↺ 全班還原預設密碼
-            </button>
-          </div>
-          <p class="text-xs font-bold text-slate-500">學生忘記自訂密碼時，可按該生右側「↺ 還原」立即恢復預設值，或直接輸入新密碼後按下方「儲存設定」。</p>
-          <div id="set-student-pins-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-[#234736]">🔑 學生座號密碼 ＆ 👨‍👩‍👧 家長查詢密碼（預設為雙位座號，如 0101）</div>
+                <p class="text-xs font-bold text-slate-500 mt-0.5">家長密碼與學生密碼可分開設定，避免學生自行修改密碼影響家長登入；亦可一鍵產生 6 碼防猜隨機密碼並匯出通知表！</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 bg-amber-50/75 border border-amber-200 rounded-2xl p-2.5">
+              <button type="button" id="btn-gen-random-parent-pins" class="px-3 py-1.5 rounded-xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs transition active:scale-95">🎲 一鍵產生 6 碼隨機家長密碼</button>
+              <button type="button" id="btn-sync-parent-pins-student" class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 font-black text-xs transition active:scale-95">🔄 家長密碼同學生密碼</button>
+              <button type="button" id="btn-export-parent-slips" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs transition active:scale-95">📥 下載家長查詢通知表 (Excel)</button>
+              <button type="button" id="btn-copy-parent-url-settings" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs transition active:scale-95">🔗 複製家長專區連結</button>
+              <button type="button" id="btn-reset-default-pins" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition active:scale-95">↺ 還原預設學生密碼</button>
+            </div>
+            <div id="set-student-pins-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
           </div>
         </div>
 
@@ -2351,7 +2381,7 @@
   <div id="modal-tablet-sync" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DEC8]">
       <div class="bg-[#234736] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與同步（v4.1）</h3>
+        <h3 class="text-lg font-black">🔐 官方身分登入、自訂小幫手與家長專區（v4.2）</h3>
         <button id="btn-close-tablet" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
@@ -2513,6 +2543,17 @@
           <div class="flex gap-1.5">
             <input id="helper-share-url" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs font-mono text-slate-600" />
             <button id="btn-copy-helper-url" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs">複製</button>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="text-xs font-black text-amber-950">👨‍👩‍👧 家長專區專屬連結（貼至班級 LINE 群組，家長僅能看自己小孩資料）</span>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="parent-share-url" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs font-mono text-slate-600" />
+            <button type="button" id="btn-copy-parent-url" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shrink-0">複製</button>
+            <button type="button" id="btn-preview-parent-portal" class="teacher-only px-3 py-1.5 rounded-lg bg-[#234736] hover:bg-emerald-900 text-white font-black text-xs shrink-0" title="直接預覽家長查詢專區畫面">👁️ 預覽</button>
           </div>
         </div>
       </div>
@@ -3113,6 +3154,196 @@
     </div>
   </div>
 
+  <!-- ==================== 模組 13：家長專屬查詢系統（僅限查看自己小孩的加扣分／作業／成績＋班級聯絡簿） ==================== -->
+  <div id="view-parent-portal" class="hidden fixed inset-0 z-[48] bg-[#FDF8F0] flex-col overflow-y-auto custom-scroll">
+    <!-- 頂部溫馨家長專區標題列 -->
+    <div class="sticky top-0 z-30 bg-[#234736] text-white px-4 py-3 shadow-md shrink-0">
+      <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl leading-none">👨‍👩‍👧</span>
+          <div class="min-w-0">
+            <div class="font-black text-base md:text-lg leading-tight truncate">家長查詢專區</div>
+            <div id="pp-header-sub" class="text-[11px] font-bold text-emerald-200 truncate">班級互動大螢幕・即時同步中</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="pp-sync-pill" class="px-2.5 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-black text-emerald-200">☁️ 同步中</span>
+          <button type="button" id="btn-pp-exit-preview" class="hidden px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition active:scale-95">← 返回老師端</button>
+          <button type="button" id="btn-pp-logout" class="hidden px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-black text-xs transition active:scale-95">🚪 登出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 A：家長登入驗證卡片（不顯示全班姓名選單，保護學生隱私） -->
+    <div id="pp-login-screen" class="flex-1 flex items-center justify-center p-4 md:p-6">
+      <div class="w-full max-w-md bg-white border-2 border-[#E8DEC8] rounded-3xl p-5 md:p-7 shadow-lg space-y-5">
+        <div class="text-center space-y-1.5">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center text-4xl shadow-2xs">👨‍👩‍👧‍👦</div>
+          <h1 class="text-xl md:text-2xl font-black text-[#234736]">歡迎使用家長專屬查詢</h1>
+          <p class="text-xs md:text-sm font-bold text-slate-500">為保護同學隱私，驗證後僅顯示「自己孩子」的加扣分明細、作業繳交、平時成績與班級聯絡簿。</p>
+        </div>
+
+        <div id="pp-login-class-wrap" class="space-y-1">
+          <label class="block text-xs font-black text-slate-600">🏫 所屬班級</label>
+          <div id="pp-login-class-locked" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-black text-sm text-[#234736]">🏫 702班</div>
+          <select id="pp-login-class-select" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8DEC8] bg-white font-black text-sm text-[#234736] focus:outline-none focus:border-[#234736]"></select>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="pp-login-seat" class="block text-xs font-black text-slate-600 mb-1">🔢 孩子座號</label>
+            <input id="pp-login-seat" type="number" inputmode="numeric" min="1" max="60" placeholder="請輸入座號數字（例：5）"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8DEC8] bg-slate-50 focus:bg-white font-black text-base text-slate-900 focus:outline-none focus:border-[#234736]" />
+          </div>
+          <div>
+            <label for="pp-login-pin" class="block text-xs font-black text-slate-600 mb-1">🔑 家長查詢密碼</label>
+            <input id="pp-login-pin" type="password" maxlength="20" placeholder="請輸入老師提供的查詢密碼（預設如 0505）"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8DEC8] bg-slate-50 focus:bg-white font-mono font-black text-base text-slate-900 focus:outline-none focus:border-[#234736]" />
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+            <input id="pp-login-remember" type="checkbox" checked class="accent-[#234736] w-4 h-4" />
+            <span>記住本次登入（下次從 LINE 開啟自動登入）</span>
+          </label>
+        </div>
+
+        <div id="pp-login-error" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-black text-xs text-center"></div>
+
+        <button type="button" id="btn-pp-login-submit" class="w-full py-3 rounded-2xl bg-[#234736] hover:bg-emerald-900 text-white font-black text-base shadow-md transition active:scale-95">
+          🔓 驗證並查看孩子學習紀錄
+        </button>
+
+        <div class="text-[11px] font-bold text-slate-400 text-center leading-relaxed">
+          若忘記查詢密碼，請直接洽詢班級導師查詢或重設。<br/>
+          本專區為唯讀檢視模式，資料與教室系統即時同步。
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 B：驗證通過後的專屬家長儀表板 -->
+    <div id="pp-dashboard" class="hidden flex-1 w-full max-w-3xl mx-auto px-3 md:px-5 py-4 space-y-4 pb-10">
+      <!-- 孩子個人資料卡（僅顯示自己小孩） -->
+      <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl p-4 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="pp-stu-avatar" class="w-14 h-14 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-center text-3xl overflow-hidden shrink-0 shadow-2xs">🐶</div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="pp-stu-name" class="text-xl md:text-2xl font-black text-[#234736] truncate">01號 學生</span>
+                <span id="pp-stu-group" class="hidden px-2 py-0.5 rounded-full text-white font-black text-[11px]">第1組</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1 text-xs font-bold text-slate-500">
+                <span id="pp-stu-class">🏫 702班</span>
+                <span id="pp-stu-today-status" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-[11px]">今日在校</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="btn-pp-refresh" class="px-3 py-1.5 rounded-xl bg-[#EFE6D5] hover:bg-[#e5d8c0] text-[#234736] font-black text-xs transition active:scale-95 shrink-0">🔄 更新資料</button>
+        </div>
+
+        <!-- 四項速覽指標卡（點擊切換分頁） -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <button type="button" data-pptab="scores" class="pp-kpi-btn bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200 rounded-2xl p-2.5 text-left transition">
+            <div class="text-[11px] font-black text-emerald-800">🌟 加扣分總分</div>
+            <div id="pp-kpi-score" class="text-xl font-black text-[#234736] tabular-nums mt-0.5">★0</div>
+            <div id="pp-kpi-score-sub" class="text-[10px] font-bold text-emerald-700 truncate">+0 / -0</div>
+          </button>
+          <button type="button" data-pptab="homework" class="pp-kpi-btn bg-sky-50/80 hover:bg-sky-100/70 border border-sky-200 rounded-2xl p-2.5 text-left transition">
+            <div class="text-[11px] font-black text-sky-800">📚 作業繳交</div>
+            <div id="pp-kpi-hw" class="text-xl font-black text-sky-950 tabular-nums mt-0.5">100%</div>
+            <div id="pp-kpi-hw-sub" class="text-[10px] font-bold text-sky-700 truncate">缺交 0 項</div>
+          </button>
+          <button type="button" data-pptab="grades" class="pp-kpi-btn bg-indigo-50/80 hover:bg-indigo-100/70 border border-indigo-200 rounded-2xl p-2.5 text-left transition">
+            <div class="text-[11px] font-black text-indigo-800">📊 平時平均</div>
+            <div id="pp-kpi-grade" class="text-xl font-black text-indigo-950 tabular-nums mt-0.5">—</div>
+            <div id="pp-kpi-grade-sub" class="text-[10px] font-bold text-indigo-700 truncate">競賽總分 0</div>
+          </button>
+          <button type="button" data-pptab="contact" class="pp-kpi-btn bg-amber-50/85 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-2.5 text-left transition">
+            <div class="text-[11px] font-black text-amber-900">📒 今日聯絡簿</div>
+            <div id="pp-kpi-cb" class="text-xl font-black text-amber-950 tabular-nums mt-0.5">0 項</div>
+            <div id="pp-kpi-cb-sub" class="text-[10px] font-bold text-amber-800 truncate">點此查看內容</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 大功能分頁切換條 -->
+      <div class="bg-[#EFE6D5] p-1 rounded-2xl grid grid-cols-4 gap-1 shadow-inner sticky top-[58px] z-20">
+        <button type="button" data-pptab="scores" class="pp-tab-btn py-2 px-1 rounded-xl text-xs md:text-sm font-black transition text-center">🌟 加扣分</button>
+        <button type="button" data-pptab="homework" class="pp-tab-btn py-2 px-1 rounded-xl text-xs md:text-sm font-black transition text-center">📚 作業明細</button>
+        <button type="button" data-pptab="grades" class="pp-tab-btn py-2 px-1 rounded-xl text-xs md:text-sm font-black transition text-center">📊 平時成績</button>
+        <button type="button" data-pptab="contact" class="pp-tab-btn py-2 px-1 rounded-xl text-xs md:text-sm font-black transition text-center">📒 聯絡簿</button>
+      </div>
+
+      <!-- 分頁 1：加分、扣分情形及明細 -->
+      <div id="pp-panel-scores" class="space-y-3">
+        <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl p-4 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base md:text-lg font-black text-[#234736]">🌟 加分與扣分情形及明細</h2>
+            <div class="bg-[#EFE6D5] p-0.5 rounded-xl inline-flex text-xs font-black">
+              <button type="button" data-ppfilter="all" class="pp-score-filter px-2.5 py-1 rounded-lg bg-[#234736] text-white transition">全部</button>
+              <button type="button" data-ppfilter="plus" class="pp-score-filter px-2.5 py-1 rounded-lg text-slate-600 transition">➕ 只看加分</button>
+              <button type="button" data-ppfilter="minus" class="pp-score-filter px-2.5 py-1 rounded-lg text-slate-600 transition">➖ 只看扣分</button>
+            </div>
+          </div>
+          <div id="pp-score-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="pp-score-logs" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 分頁 2：作業繳交情形及明細 -->
+      <div id="pp-panel-homework" class="hidden space-y-3">
+        <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl p-4 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base md:text-lg font-black text-[#234736]">📚 作業繳交情形及明細</h2>
+            <select id="pp-hw-range" class="px-2.5 py-1 rounded-xl border border-slate-300 bg-slate-50 font-black text-xs text-[#234736] cursor-pointer">
+              <option value="all">📅 全部累計</option>
+              <option value="7d">📅 近 7 天</option>
+              <option value="30d">📅 近 30 天</option>
+            </select>
+          </div>
+          <div id="pp-hw-summary" class="space-y-2.5"></div>
+          <div id="pp-hw-missing-alert" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 space-y-1.5"></div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-black">
+            <button type="button" data-pphwfilter="all" class="pp-hw-filter px-2.5 py-1 rounded-xl bg-[#234736] text-white transition">全部</button>
+            <button type="button" data-pphwfilter="missing" class="pp-hw-filter px-2.5 py-1 rounded-xl bg-rose-100 text-rose-800 transition">🔴 缺交</button>
+            <button type="button" data-pphwfilter="late" class="pp-hw-filter px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 transition">🟠 遲交</button>
+            <button type="button" data-pphwfilter="ontime" class="pp-hw-filter px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 transition">✅ 準時</button>
+          </div>
+          <div id="pp-hw-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 分頁 3：平時成績 -->
+      <div id="pp-panel-grades" class="hidden space-y-3">
+        <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl p-4 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base md:text-lg font-black text-[#234736]">📊 個人平時成績</h2>
+            <span class="text-[11px] font-bold text-slate-500">「組別」與「競賽總分」不計入平均</span>
+          </div>
+          <div id="pp-grades-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="pp-grades-table" class="overflow-x-auto custom-scroll"></div>
+        </div>
+      </div>
+
+      <!-- 分頁 4：班級聯絡簿 -->
+      <div id="pp-panel-contact" class="hidden space-y-3">
+        <div class="bg-white border-2 border-[#E8DEC8] rounded-3xl p-4 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base md:text-lg font-black text-[#234736]">📒 班級聯絡簿</h2>
+            <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-1.5 py-1">
+              <button type="button" id="pp-cb-prev" class="px-2 py-0.5 rounded-lg hover:bg-slate-200 font-black text-xs">◀</button>
+              <input id="pp-cb-date" type="date" class="font-black text-xs bg-transparent focus:outline-none cursor-pointer" />
+              <button type="button" id="pp-cb-next" class="px-2 py-0.5 rounded-lg hover:bg-slate-200 font-black text-xs">▶</button>
+              <button type="button" id="pp-cb-today" class="px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-black text-xs">今天</button>
+            </div>
+          </div>
+          <div id="pp-cb-board" class="chalkboard-frame rounded-2xl p-4 md:p-5 space-y-3"></div>
+          <div id="pp-cb-next-cal" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-3 text-xs md:text-sm font-bold text-sky-950"></div>
+          <div id="pp-cb-freeboard" class="hidden bg-amber-50/85 border border-amber-200 rounded-2xl p-3.5 space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 提示 Toast ==================== -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2 items-center"></div>
 <!-- ===== 第 2 段結束 ===== -->
@@ -3128,7 +3359,7 @@
 
   <script>
     (() => {
-        const APP_VERSION = 'v4.1';
+        const APP_VERSION = 'v4.2';
         const LEGACY_STORAGE_KEY = 'smart_classroom_bigscreen_v1';
         const ACTIVE_TEACHER_KEY = 'smart_classroom_active_teacher_v2';
         const FB_URL_KEY = 'smart_classroom_firebase_db_url';
@@ -3170,6 +3401,7 @@
         const getPassKey = (tid = activeTeacherId) => `smart_classroom_v2_pass_${tid}`;
         const getAccKey = (tid = activeTeacherId) => `smart_classroom_v2_acc_${tid}`;
         const getHelperClassKey = (tid = activeTeacherId) => `smart_classroom_v2_helper_cls_${tid}`;
+        const getParentAuthKey = (tid = activeTeacherId) => `smart_classroom_v2_parent_auth_${tid}`;
         function getOrCreateDeviceId() {
           try {
             let id = sessionStorage.getItem('smart_classroom_device_id');
@@ -3471,6 +3703,7 @@
               name: nm,
               gender: '',
               pin: getDefaultStudentPin(no),
+              parentPin: getDefaultStudentPin(no),
               score: 0,
               avatarSeed: i,
               animal: CUTE_ANIMALS[i % CUTE_ANIMALS.length].id,
@@ -3603,6 +3836,7 @@
               name: `學生${no}`,
               gender: '',
               pin: getDefaultStudentPin(no),
+              parentPin: getDefaultStudentPin(no),
               score: 0,
               avatarSeed: i,
               animal: CUTE_ANIMALS[i % CUTE_ANIMALS.length].id,
@@ -3835,6 +4069,7 @@
               if (!s.animal) s.animal = CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id;
               if (typeof s.photoData !== 'string') s.photoData = '';
               if (!s.pin) s.pin = getDefaultStudentPin(s.no || idx + 1);
+              if (!s.parentPin) s.parentPin = s.pin || getDefaultStudentPin(s.no || idx + 1);
               s.gender = (s.gender === 'M' || s.gender === 'F') ? s.gender : '';
               s.scoreLogs = toArray(s.scoreLogs).filter(x => x && typeof x === 'object');
             });
@@ -4046,6 +4281,15 @@
           deviceId: getOrCreateDeviceId(),
           teacherId: activeTeacherId,
           isTvMode: false,
+          isParentMode: false,
+          parentPreviewFromTeacher: false,
+          parentAuthedSeatNo: null,
+          parentAuthedClsId: '',
+          parentTab: 'scores',
+          parentScoreFilter: 'all',
+          parentHwRange: 'all',
+          parentHwFilter: 'all',
+          parentCbDate: todayISO(),
           isTeacher: initialIsTeacher,
           isHelper: initialIsHelper,
           preferHelperLogin: false,
@@ -4503,7 +4747,7 @@
           runtime.isSuperAdmin = isSuperAdminUser(user);
           runtime.isSuperAdminUnlocked = runtime.isSuperAdmin;
 
-          if (runtime.isTvMode) {
+          if (runtime.isTvMode || (runtime.isParentMode && !runtime.parentPreviewFromTeacher)) {
             runtime.isTeacher = false;
             runtime.isHelper = false;
             return;
@@ -4735,7 +4979,7 @@
                 runtime.isReceivingRemote = false;
                 if (isFirst) {
                   toast(`☁️ 已同步「${state.workspaceName}」最新雲端資料`);
-                } else if (!runtime.isTeacher && prevCls && getCls().id === prevClsId) {
+                } else if (!runtime.isTeacher && !runtime.isParentMode && prevCls && getCls().id === prevClsId) {
                   notifyTvLiveScoreDelta(getCls(), prevStuScores, prevGrpScores, prevClassScore);
                 }
               } else if (isFirst && localTs > remoteTs && runtime.isTeacher) {
@@ -4967,7 +5211,10 @@
                   }
                   if (!runtime.initialAuthDialogChecked) {
                     runtime.initialAuthDialogChecked = true;
-                    if (runtime.isTvMode) {
+                    if (runtime.isParentMode) {
+                      tryRestoreParentSession();
+                      renderParentPortal();
+                    } else if (runtime.isTvMode) {
                       toast(`📺 已進入「${getCls().name}」教室電視純顯示模式（支援平板加減分與遠端推播）`);
                     } else if (runtime.isHelper) {
                       toast(`🧑‍💻 已恢復「${getCls().name} 教室小幫手」官方驗證連線`);
@@ -6220,6 +6467,15 @@
           return `${base}?mode=helper&t=${encodeURIComponent(runtime.teacherId)}&class=${encodeURIComponent(cls.id)}${fbPart}`;
         }
 
+        function getParentModeUrl(seatNo = null, clsIdOverride = '') {
+          const cls = clsIdOverride ? (state.classes.find(c => c.id === clsIdOverride) || getCls()) : getCls();
+          const base = location.href.split('?')[0];
+          const fbUrl = normalizeFirebaseUrl(runtime.firebaseDbUrl || resolveFirebaseUrl());
+          const fbPart = fbUrl ? `&fb=${encodeURIComponent(fbUrl)}` : '';
+          const seatPart = Number.isFinite(Number(seatNo)) && seatNo !== null ? `&seat=${encodeURIComponent(seatNo)}` : '';
+          return `${base}?mode=parent&t=${encodeURIComponent(runtime.teacherId)}&class=${encodeURIComponent(cls.id)}${seatPart}${fbPart}`;
+        }
+
         function playBroadcastChime() {
           try {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -6352,6 +6608,8 @@
         }
 
         function applyRemoteTvControl() {
+          // 家長模式不受教室電視遙控影響
+          if (runtime.isParentMode) return;
           // 教室電視純顯示模式 或 教室小幫手模式 皆可接收老師辦公室的遠端遙控
           if (!runtime.isTvMode && !runtime.isHelper) return;
           const cls = getCls();
@@ -6389,6 +6647,7 @@
         }
 
         function renderRemoteBroadcast() {
+          if (runtime.isParentMode) return;
           const cls = getCls();
           const bc = (runtime.liveBroadcasts && runtime.liveBroadcasts[cls.id]) || null;
           const isActive = !!(bc && bc.active && String(bc.content || '').trim());
@@ -6532,7 +6791,20 @@
           if (resolvedFb) {
             runtime.firebaseDbUrl = resolvedFb;
           }
-          if (sp.get('mode') === 'tv') {
+          if (sp.get('mode') === 'parent') {
+            runtime.isParentMode = true;
+            runtime.parentPreviewFromTeacher = false;
+            runtime.isTvMode = false;
+            runtime.isTeacher = false;
+            runtime.isHelper = false;
+            document.body.classList.add('is-parent-mode');
+            document.body.classList.remove('is-tv-mode');
+            const preSeat = parseInt(sp.get('seat'), 10);
+            if (Number.isFinite(preSeat) && $('pp-login-seat')) {
+              $('pp-login-seat').value = String(preSeat);
+            }
+            tryRestoreParentSession();
+          } else if (sp.get('mode') === 'tv') {
             runtime.isTvMode = true;
             runtime.isTeacher = false;
             runtime.isHelper = false;
@@ -7825,6 +8097,7 @@
                 s.photoData = '';
                 s.animal = CUTE_ANIMALS[idx % CUTE_ANIMALS.length].id;
                 s.pin = getDefaultStudentPin(s.no);
+                s.parentPin = getDefaultStudentPin(s.no);
                 s.profileUpdatedAt = Date.now();
               }
             });
@@ -10867,17 +11140,26 @@
           if (!grid) return;
           grid.innerHTML = cls.students.map(s => {
             const defPin = getDefaultStudentPin(s.no);
+            const curParentPin = getParentExpectedPin(s);
             return `
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-1.5">
-                <div class="min-w-0">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-1.5">
+                <div class="min-w-[82px]">
                   <div class="text-xs font-black text-[#234736] truncate">${s.no}號 ${escapeHTML(s.name)}</div>
                   <div class="text-[10px] text-slate-400 font-bold">預設：${defPin}</div>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <input data-pin-no="${s.no}" type="text" value="${escapeHTML(s.pin || defPin)}" maxlength="12"
-                    class="stu-pin-input w-16 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-mono font-black text-xs text-center focus:outline-none focus:border-emerald-600" />
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <label class="flex flex-col items-center">
+                    <span class="text-[9px] font-black text-slate-500">學生密碼</span>
+                    <input data-pin-no="${s.no}" type="text" value="${escapeHTML(s.pin || defPin)}" maxlength="12"
+                      class="stu-pin-input w-16 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-mono font-black text-xs text-center focus:outline-none focus:border-emerald-600" />
+                  </label>
+                  <label class="flex flex-col items-center">
+                    <span class="text-[9px] font-black text-amber-800">家長密碼</span>
+                    <input data-ppin-no="${s.no}" type="text" value="${escapeHTML(curParentPin)}" maxlength="16"
+                      class="stu-parent-pin-input w-20 px-1.5 py-1 rounded-lg border border-amber-300 bg-amber-50/50 font-mono font-black text-xs text-center text-amber-950 focus:outline-none focus:border-amber-600" />
+                  </label>
                   <button type="button" data-reset-pin-no="${s.no}" title="還原此生預設密碼（${defPin}）"
-                    class="stu-reset-pin-btn px-1.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-[11px] transition active:scale-95">↺ 還原</button>
+                    class="stu-reset-pin-btn self-end px-1.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-[11px] transition active:scale-95">↺</button>
                 </div>
               </div>`;
           }).join('');
@@ -11423,6 +11705,7 @@
           if ($('tv-share-url')) $('tv-share-url').value = tvUrl;
           if ($('bc-tv-url-input')) $('bc-tv-url-input').value = tvUrl;
           if ($('helper-share-url')) $('helper-share-url').value = getHelperModeUrl();
+          if ($('parent-share-url')) $('parent-share-url').value = getParentModeUrl();
         }
 
         // ==================== 缺席編輯彈窗 ====================
@@ -11728,12 +12011,695 @@
           }
         }
 
+        // ==================== 模組 13：家長專屬查詢系統（完全隔離他生資料） ====================
+        function getParentExpectedPin(stu) {
+          if (!stu) return '';
+          return String(stu.parentPin || stu.pin || getDefaultStudentPin(stu.no)).trim();
+        }
+
+        function getParentActiveClass() {
+          if (runtime.parentAuthedClsId && state.classes.some(c => c.id === runtime.parentAuthedClsId)) {
+            return state.classes.find(c => c.id === runtime.parentAuthedClsId);
+          }
+          if (runtime.lockedUrlClassParam) {
+            const pinned = state.classes.find(c => c.id === runtime.lockedUrlClassParam || c.name === runtime.lockedUrlClassParam);
+            if (pinned) return pinned;
+          }
+          const selCid = $('pp-login-class-select')?.value;
+          if (selCid && state.classes.some(c => c.id === selCid)) {
+            return state.classes.find(c => c.id === selCid);
+          }
+          return getCls();
+        }
+
+        function tryRestoreParentSession() {
+          try {
+            const raw = localStorage.getItem(getParentAuthKey());
+            if (!raw) return false;
+            const saved = JSON.parse(raw);
+            if (!saved || !saved.seatNo || !saved.pin) return false;
+            const targetCid = runtime.lockedUrlClassParam
+              ? (state.classes.find(c => c.id === runtime.lockedUrlClassParam || c.name === runtime.lockedUrlClassParam)?.id || saved.clsId)
+              : saved.clsId;
+            const cls = state.classes.find(c => c.id === targetCid);
+            if (!cls) return false;
+            const stu = cls.students.find(s => s.no === Number(saved.seatNo));
+            if (!stu) return false;
+            if (String(saved.pin).trim() === getParentExpectedPin(stu)) {
+              runtime.parentAuthedClsId = cls.id;
+              runtime.parentAuthedSeatNo = stu.no;
+              return true;
+            }
+          } catch (_) {}
+          return false;
+        }
+
+        function verifyAndLoginParent() {
+          const errEl = $('pp-login-error');
+          const showErr = (msg) => {
+            if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+          };
+          if (errEl) errEl.classList.add('hidden');
+
+          const cls = getParentActiveClass();
+          if (!cls || cls.id === '__empty__' || !cls.students.length) {
+            return showErr('班級資料仍在雲端同步中，請稍候 2 秒再點擊登入！');
+          }
+          const seatNo = parseInt($('pp-login-seat')?.value, 10);
+          const pin = ($('pp-login-pin')?.value || '').trim();
+          if (!Number.isFinite(seatNo) || seatNo <= 0) {
+            return showErr('請輸入正確的孩子座號（純數字）');
+          }
+          if (!pin) {
+            return showErr('請輸入家長查詢密碼');
+          }
+          const stu = cls.students.find(s => s.no === seatNo);
+          if (!stu || pin !== getParentExpectedPin(stu)) {
+            return showErr('❌ 座號或家長查詢密碼不正確，請向班級導師確認！');
+          }
+          runtime.parentAuthedClsId = cls.id;
+          runtime.parentAuthedSeatNo = stu.no;
+          if ($('pp-login-pin')) $('pp-login-pin').value = '';
+          if ($('pp-login-remember')?.checked) {
+            safeSetStorage(getParentAuthKey(), JSON.stringify({ clsId: cls.id, seatNo: stu.no, pin }));
+          } else {
+            safeRemoveStorage(getParentAuthKey());
+          }
+          playSound('chime');
+          renderParentPortal();
+        }
+
+        function logoutParentPortal(clearSaved = true) {
+          runtime.parentAuthedSeatNo = null;
+          runtime.parentAuthedClsId = '';
+          if (clearSaved) safeRemoveStorage(getParentAuthKey());
+          if ($('pp-login-pin')) $('pp-login-pin').value = '';
+          if ($('pp-login-error')) $('pp-login-error').classList.add('hidden');
+          renderParentPortal();
+        }
+
+        function openParentPreviewFromTeacher() {
+          if (!runtime.isTeacher) return;
+          if ($('modal-tablet-sync')) $('modal-tablet-sync').classList.add('hidden');
+          runtime.isParentMode = true;
+          runtime.parentPreviewFromTeacher = true;
+          runtime.parentAuthedSeatNo = null;
+          runtime.parentAuthedClsId = state.currentClassId;
+          document.body.classList.add('is-parent-mode');
+          renderParentPortal();
+        }
+
+        function exitParentPreviewToTeacher() {
+          if (!runtime.parentPreviewFromTeacher) return;
+          runtime.isParentMode = false;
+          runtime.parentPreviewFromTeacher = false;
+          runtime.parentAuthedSeatNo = null;
+          document.body.classList.remove('is-parent-mode');
+          renderAll();
+        }
+
+        function getParentChildHomeworkStats(cls, stu, rangeKey = 'all') {
+          const allItems = (cls.hwZone && Array.isArray(cls.hwZone.items)) ? [...cls.hwZone.items] : [];
+          const today = todayISO();
+          const cutoff7 = shiftISO(today, -6);
+          const cutoff30 = shiftISO(today, -29);
+          const filtered = allItems.filter(it => {
+            if (rangeKey === '7d') return it.date >= cutoff7;
+            if (rangeKey === '30d') return it.date >= cutoff30;
+            return true;
+          }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+          const skipAbsent = cls.hwZone?.skipAbsent !== false;
+          const isAbsentToday = (cls.absentNos || []).includes(stu.no);
+          let ontimeCnt = 0, lateCnt = 0, missingCnt = 0, absentSkipCnt = 0;
+          const rows = filtered.map(it => {
+            const key = String(stu.no);
+            const st = it.statuses?.[key];
+            const isDone = st === 'done';
+            const doneDate = it.doneDates?.[key] || '';
+            const tm = it.timeliness?.[key] || (doneDate && doneDate > it.date ? 'late' : 'ontime');
+            let statusType = 'missing';
+            if (isDone) {
+              statusType = tm === 'late' ? 'late' : 'ontime';
+              if (statusType === 'late') lateCnt++;
+              else ontimeCnt++;
+            } else if (skipAbsent && isAbsentToday && it.date === today) {
+              statusType = 'absent';
+              absentSkipCnt++;
+            } else {
+              statusType = 'missing';
+              missingCnt++;
+            }
+            return { id: it.id, date: it.date, title: it.title, statusType, doneDate };
+          });
+          const effectiveTotal = Math.max(0, rows.length - absentSkipCnt);
+          const doneTotal = ontimeCnt + lateCnt;
+          const pct = effectiveTotal > 0 ? Math.round((doneTotal / effectiveTotal) * 100) : 100;
+          return { rows, total: effectiveTotal, ontimeCnt, lateCnt, missingCnt, absentSkipCnt, doneTotal, pct };
+        }
+
+        function renderParentPortal() {
+          if (!runtime.isParentMode) return;
+          document.body.classList.add('is-parent-mode');
+
+          if ($('btn-pp-exit-preview')) {
+            $('btn-pp-exit-preview').classList.toggle('hidden', !runtime.parentPreviewFromTeacher);
+          }
+          if ($('pp-sync-pill')) {
+            $('pp-sync-pill').textContent = runtime.firebaseRef ? '☁️ 雲端即時同步' : '📱 本機檢視';
+          }
+
+          // 若尚未驗證，先嘗試恢復已記住的登入（可能剛從 Firebase 載入完班級資料）
+          if (runtime.parentAuthedSeatNo == null && !runtime.parentPreviewFromTeacher) {
+            tryRestoreParentSession();
+          }
+
+          // 驗證目前登入的學生與密碼是否仍有效（若老師改密碼則自動登出）
+          let activeCls = null;
+          let activeStu = null;
+          if (runtime.parentAuthedSeatNo != null) {
+            activeCls = state.classes.find(c => c.id === runtime.parentAuthedClsId) || getParentActiveClass();
+            if (activeCls && activeCls.id !== '__empty__') {
+              activeStu = activeCls.students.find(s => s.no === Number(runtime.parentAuthedSeatNo)) || null;
+              if (activeStu && !runtime.parentPreviewFromTeacher) {
+                try {
+                  const saved = JSON.parse(localStorage.getItem(getParentAuthKey()) || 'null');
+                  if (saved && saved.pin && String(saved.pin).trim() !== getParentExpectedPin(activeStu)) {
+                    runtime.parentAuthedSeatNo = null;
+                    activeStu = null;
+                    safeRemoveStorage(getParentAuthKey());
+                  }
+                } catch (_) {}
+              }
+            }
+          }
+
+          const isLoggedIn = !!(activeCls && activeStu);
+          if ($('pp-login-screen')) $('pp-login-screen').classList.toggle('hidden', isLoggedIn);
+          if ($('pp-dashboard')) $('pp-dashboard').classList.toggle('hidden', !isLoggedIn);
+          if ($('btn-pp-logout')) $('btn-pp-logout').classList.toggle('hidden', !isLoggedIn);
+
+          const wsLabel = state.workspaceName || runtime.teacherId;
+          const displayCls = activeCls || getParentActiveClass();
+          if ($('pp-header-sub')) {
+            $('pp-header-sub').textContent = `${wsLabel} ｜ ${displayCls && displayCls.id !== '__empty__' ? displayCls.name : '讀取中...'}`;
+          }
+
+          // 未登入：更新登入畫面班級欄位
+          if (!isLoggedIn) {
+            const pinnedCls = runtime.lockedUrlClassParam
+              ? state.classes.find(c => c.id === runtime.lockedUrlClassParam || c.name === runtime.lockedUrlClassParam)
+              : null;
+            const lockedBox = $('pp-login-class-locked');
+            const clsSel = $('pp-login-class-select');
+            if (pinnedCls && !runtime.parentPreviewFromTeacher) {
+              if (lockedBox) { lockedBox.textContent = `🏫 ${pinnedCls.name}`; lockedBox.classList.remove('hidden'); }
+              if (clsSel) clsSel.classList.add('hidden');
+            } else {
+              if (lockedBox) lockedBox.classList.add('hidden');
+              if (clsSel) {
+                clsSel.classList.remove('hidden');
+                const prev = clsSel.value || runtime.parentAuthedClsId || state.currentClassId;
+                clsSel.innerHTML = state.classes.map(c => `<option value="${c.id}">🏫 ${escapeHTML(c.name)}</option>`).join('')
+                  || '<option value="">正在載入班級...</option>';
+                if (prev && state.classes.some(c => c.id === prev)) clsSel.value = prev;
+              }
+            }
+            return;
+          }
+
+          // ==================== 已驗證：只渲染此單一學生資料 ====================
+          const cls = activeCls;
+          const stu = activeStu;
+          const ani = getStudentAnimal(stu);
+          const grpInfo = getStudentGroupInfo(cls, stu.no);
+          const gb = ensureClsGradeBook(cls);
+          const today = todayISO();
+
+          // 1. 孩子頭像、姓名、組別、今日出缺席／打卡狀態
+          if ($('pp-stu-avatar')) {
+            $('pp-stu-avatar').innerHTML = stu.photoData
+              ? `<img src="${stu.photoData}" alt="${escapeHTML(stu.name)}" class="w-full h-full object-cover" />`
+              : `<span>${ani.emoji}</span>`;
+          }
+          if ($('pp-stu-name')) $('pp-stu-name').textContent = `${pad2(stu.no)}號 ${stu.name}`;
+          if ($('pp-stu-class')) $('pp-stu-class').textContent = `🏫 ${cls.name}`;
+          if ($('pp-stu-group')) {
+            if (grpInfo) {
+              $('pp-stu-group').textContent = grpInfo.name;
+              $('pp-stu-group').style.background = grpInfo.color;
+              $('pp-stu-group').classList.remove('hidden');
+            } else {
+              $('pp-stu-group').classList.add('hidden');
+            }
+          }
+          if ($('pp-stu-today-status')) {
+            const isAbs = (cls.absentNos || []).includes(stu.no);
+            const ciRec = (cls.checkin && cls.checkin.date === today && cls.checkin.records) ? cls.checkin.records[String(stu.no)] : null;
+            if (isAbs) {
+              $('pp-stu-today-status').textContent = '🏥 今日請假';
+              $('pp-stu-today-status').className = 'px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 font-black text-[11px]';
+            } else if (ciRec && ciRec.time) {
+              const late = ciRec.status === 'late';
+              $('pp-stu-today-status').textContent = late ? `🟡 今日 ${ciRec.time} 遲到打卡` : `🟢 今日 ${ciRec.time} 準時到校`;
+              $('pp-stu-today-status').className = late
+                ? 'px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-black text-[11px]'
+                : 'px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 font-black text-[11px]';
+            } else {
+              $('pp-stu-today-status').textContent = '🏫 今日在校';
+              $('pp-stu-today-status').className = 'px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-[11px]';
+            }
+          }
+
+          // 2. 四大 KPI 速覽
+          const logs = Array.isArray(stu.scoreLogs) ? stu.scoreLogs : [];
+          let plusSum = 0, plusCnt = 0, minusSum = 0, minusCnt = 0;
+          logs.forEach(item => {
+            const d = Number(item.delta) || 0;
+            if (d > 0) { plusSum += d; plusCnt++; }
+            else if (d < 0) { minusSum += Math.abs(d); minusCnt++; }
+          });
+          const raceTotal = Number(gb.raceTotals?.[String(stu.no)] ?? 0);
+          const hwAllStats = getParentChildHomeworkStats(cls, stu, 'all');
+          const stuAvg = calcStudentGradeAvg(gb, stu.no);
+          const todayCb = getContactDay(cls, today);
+
+          if ($('pp-kpi-score')) $('pp-kpi-score').textContent = `★${stu.score || 0}`;
+          if ($('pp-kpi-score-sub')) $('pp-kpi-score-sub').textContent = `加 +${plusSum}・扣 -${minusSum}`;
+          if ($('pp-kpi-hw')) $('pp-kpi-hw').textContent = `${hwAllStats.pct}%`;
+          if ($('pp-kpi-hw-sub')) {
+            $('pp-kpi-hw-sub').textContent = hwAllStats.missingCnt > 0 ? `🔴 待補交 ${hwAllStats.missingCnt} 項` : '✅ 目前無缺交';
+            $('pp-kpi-hw-sub').className = hwAllStats.missingCnt > 0 ? 'text-[10px] font-black text-rose-600 truncate' : 'text-[10px] font-bold text-emerald-700 truncate';
+          }
+          if ($('pp-kpi-grade')) $('pp-kpi-grade').textContent = stuAvg === null ? '—' : stuAvg.toFixed(1);
+          if ($('pp-kpi-grade-sub')) $('pp-kpi-grade-sub').textContent = `競賽總分 ${Number.isFinite(raceTotal) ? raceTotal : 0}`;
+          if ($('pp-kpi-cb')) $('pp-kpi-cb').textContent = `${(todayCb.items || []).length} 項`;
+          if ($('pp-kpi-cb-sub')) $('pp-kpi-cb-sub').textContent = formatShortTWDate(today);
+
+          // 3. 分頁高亮與切換顯示
+          const curTab = runtime.parentTab || 'scores';
+          document.querySelectorAll('.pp-tab-btn').forEach(btn => {
+            const on = btn.dataset.pptab === curTab;
+            btn.className = `pp-tab-btn py-2 px-1 rounded-xl text-xs md:text-sm font-black transition text-center ${
+              on ? 'bg-[#234736] text-white shadow-sm' : 'text-slate-600 hover:bg-white/60'
+            }`;
+          });
+          ['scores', 'homework', 'grades', 'contact'].forEach(t => {
+            const panel = $('pp-panel-' + t);
+            if (panel) panel.classList.toggle('hidden', t !== curTab);
+          });
+
+          // 4. 渲染各分頁詳細內容
+          if (curTab === 'scores') renderParentScoresTab(stu, logs, plusSum, plusCnt, minusSum, minusCnt, raceTotal);
+          else if (curTab === 'homework') renderParentHomeworkTab(cls, stu);
+          else if (curTab === 'grades') renderParentGradesTab(cls, stu, gb, grpInfo, stuAvg, raceTotal);
+          else if (curTab === 'contact') renderParentContactTab(cls, stu);
+        }
+
+        function renderParentScoresTab(stu, logs, plusSum, plusCnt, minusSum, minusCnt, raceTotal) {
+          const filter = runtime.parentScoreFilter || 'all';
+          document.querySelectorAll('.pp-score-filter').forEach(b => {
+            const on = b.dataset.ppfilter === filter;
+            b.className = `pp-score-filter px-2.5 py-1 rounded-lg transition ${on ? 'bg-[#234736] text-white shadow-2xs' : 'text-slate-600 hover:bg-white/60'}`;
+          });
+
+          if ($('pp-score-stats')) {
+            $('pp-score-stats').innerHTML = `
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-emerald-800">🪑 目前總分</div>
+                <div class="text-2xl font-black text-[#234736] tabular-nums mt-0.5">★${stu.score || 0}</div>
+              </div>
+              <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-teal-800">➕ 累計加分</div>
+                <div class="text-2xl font-black text-emerald-700 tabular-nums mt-0.5">+${plusSum}</div>
+                <div class="text-[10px] font-bold text-teal-700">共 ${plusCnt} 次</div>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-rose-800">➖ 累計扣分</div>
+                <div class="text-2xl font-black text-rose-600 tabular-nums mt-0.5">-${minusSum}</div>
+                <div class="text-[10px] font-bold text-rose-700">共 ${minusCnt} 次</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-amber-900">🏆 競賽累計</div>
+                <div class="text-2xl font-black text-amber-700 tabular-nums mt-0.5">${Number.isFinite(raceTotal) ? raceTotal : 0}</div>
+                <div class="text-[10px] font-bold text-amber-800">第1/2/3名給3/2/1分</div>
+              </div>`;
+          }
+
+          const logNet = logs.reduce((acc, item) => acc + (Number(item.delta) || 0), 0);
+          const legacyBase = (Number(stu.score) || 0) - logNet;
+          const filteredLogs = logs.filter(item => {
+            const d = Number(item.delta) || 0;
+            if (filter === 'plus') return d > 0;
+            if (filter === 'minus') return d < 0;
+            return true;
+          });
+
+          const listEl = $('pp-score-logs');
+          if (!listEl) return;
+          const cards = filteredLogs.map(item => {
+            const d = Number(item.delta) || 0;
+            const isPos = d > 0;
+            const badgeCls = isPos
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : 'bg-rose-100 text-rose-700 border-rose-300';
+            return `
+              <div class="bg-[#FBF9F4] border border-[#E8DEC8] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-black text-sm text-[#234736]">${escapeHTML(item.source || '加扣分調整')}</span>
+                    <span class="text-[11px] font-mono font-bold text-slate-400">${escapeHTML(item.date || '')} ${escapeHTML(item.time || '')}</span>
+                  </div>
+                  ${item.note ? `<div class="text-xs font-bold text-slate-600 mt-0.5 break-words">${escapeHTML(item.note)}</div>` : ''}
+                </div>
+                <div class="flex flex-col items-end shrink-0">
+                  <span class="px-2.5 py-0.5 rounded-full border font-black text-sm tabular-nums ${badgeCls}">${isPos ? '+' : ''}${d} 分</span>
+                  ${item.after !== undefined ? `<span class="text-[10px] font-bold text-slate-400 mt-0.5 tabular-nums">累計 ★${item.after}</span>` : ''}
+                </div>
+              </div>`;
+          });
+
+          if (filter === 'all' && legacyBase !== 0) {
+            cards.push(`
+              <div class="bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-amber-900">
+                <span>📌 先前累計基礎分數（啟用明細紀錄前之原有分數）</span>
+                <span class="font-black tabular-nums">${legacyBase > 0 ? '+' : ''}${legacyBase} 分</span>
+              </div>`);
+          }
+
+          listEl.innerHTML = cards.length
+            ? cards.join('')
+            : '<div class="text-center py-8 text-slate-400 font-bold text-sm">目前此分類尚無加扣分明細紀錄</div>';
+        }
+
+        function renderParentHomeworkTab(cls, stu) {
+          const range = runtime.parentHwRange || 'all';
+          const filter = runtime.parentHwFilter || 'all';
+          if ($('pp-hw-range')) $('pp-hw-range').value = range;
+          document.querySelectorAll('.pp-hw-filter').forEach(b => {
+            const on = b.dataset.pphwfilter === filter;
+            const k = b.dataset.pphwfilter;
+            const baseMap = {
+              all: 'bg-slate-100 text-slate-700',
+              missing: 'bg-rose-100 text-rose-800',
+              late: 'bg-amber-100 text-amber-900',
+              ontime: 'bg-emerald-100 text-emerald-800'
+            };
+            b.className = `pp-hw-filter px-2.5 py-1 rounded-xl transition ${on ? 'bg-[#234736] text-white shadow-2xs ring-2 ring-emerald-300' : (baseMap[k] || 'bg-slate-100 text-slate-700')}`;
+          });
+
+          const stats = getParentChildHomeworkStats(cls, stu, range);
+          if ($('pp-hw-summary')) {
+            $('pp-hw-summary').innerHTML = `
+              <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2">
+                  <div class="text-[10px] font-black text-slate-500">總作業數</div>
+                  <div class="text-lg md:text-xl font-black text-slate-800 tabular-nums">${stats.total}</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2">
+                  <div class="text-[10px] font-black text-emerald-800">✅ 準時</div>
+                  <div class="text-lg md:text-xl font-black text-emerald-700 tabular-nums">${stats.ontimeCnt}</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2">
+                  <div class="text-[10px] font-black text-amber-900">🟠 遲交</div>
+                  <div class="text-lg md:text-xl font-black text-amber-700 tabular-nums">${stats.lateCnt}</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2">
+                  <div class="text-[10px] font-black text-rose-800">🔴 缺交</div>
+                  <div class="text-lg md:text-xl font-black text-rose-600 tabular-nums">${stats.missingCnt}</div>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-black text-slate-600">
+                  <span>整體繳交完成率</span>
+                  <span class="tabular-nums text-[#234736]">${stats.doneTotal} / ${stats.total} 項（${stats.pct}%）</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+                  <div class="h-full rounded-full ${stats.missingCnt > 0 ? 'bg-amber-500' : 'bg-emerald-600'} transition-all" style="width:${stats.pct}%"></div>
+                </div>
+              </div>`;
+          }
+
+          // 待補交置頂提醒
+          const missingRows = stats.rows.filter(r => r.statusType === 'missing');
+          const alertBox = $('pp-hw-missing-alert');
+          if (alertBox) {
+            if (missingRows.length) {
+              alertBox.classList.remove('hidden');
+              alertBox.innerHTML = `
+                <div class="text-xs md:text-sm font-black text-rose-800 flex items-center justify-between">
+                  <span>⚠️ 目前尚有 ${missingRows.length} 項待補交作業，請協助提醒孩子完成：</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${missingRows.map(r => `<span class="px-2.5 py-1 rounded-xl bg-white border border-rose-300 text-rose-800 font-black text-xs">🔴 ${escapeHTML(formatShortTWDate(r.date))} ${escapeHTML(r.title)}</span>`).join('')}
+                </div>`;
+            } else {
+              alertBox.classList.add('hidden');
+            }
+          }
+
+          const displayRows = stats.rows.filter(r => filter === 'all' || r.statusType === filter);
+          const listEl = $('pp-hw-list');
+          if (!listEl) return;
+          listEl.innerHTML = displayRows.map(r => {
+            let badge = '';
+            let sub = '';
+            let cardCls = 'bg-[#FBF9F4] border-[#E8DEC8]';
+            if (r.statusType === 'ontime') {
+              badge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-black text-xs shrink-0">✅ 準時完成</span>';
+              sub = r.doneDate ? `於 ${r.doneDate} 準時繳交` : '已準時繳交';
+            } else if (r.statusType === 'late') {
+              badge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-black text-xs shrink-0">🟠 遲交完成</span>';
+              sub = r.doneDate ? `於 ${r.doneDate} 補交完成` : '已補交（遲交）';
+              cardCls = 'bg-amber-50/45 border-amber-200';
+            } else if (r.statusType === 'absent') {
+              badge = '<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-black text-xs shrink-0">🏥 請假略過</span>';
+              sub = '今日請假不計入缺交';
+            } else {
+              badge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-black text-xs shrink-0">🔴 缺交未繳</span>';
+              sub = '尚未繳交，請記得補交給老師或小老師';
+              cardCls = 'bg-rose-50/65 border-rose-300';
+            }
+            return `
+              <div class="border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 ${cardCls}">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] font-mono font-bold text-slate-500">${escapeHTML(formatShortTWDate(r.date))}</div>
+                  <div class="font-black text-sm md:text-base text-slate-900 break-words">${escapeHTML(r.title)}</div>
+                  <div class="text-[11px] font-bold text-slate-500 mt-0.5">${escapeHTML(sub)}</div>
+                </div>
+                ${badge}
+              </div>`;
+          }).join('') || '<div class="text-center py-8 text-slate-400 font-bold text-sm">目前此篩選條件下沒有作業紀錄</div>';
+        }
+
+        function renderParentGradesTab(cls, stu, gb, grpInfo, stuAvg, raceTotal) {
+          const stuRow = gb.scores?.[String(stu.no)] || {};
+          const cols = gb.columns || [];
+          let enteredCnt = 0;
+          let maxScore = null;
+          cols.forEach(col => {
+            const raw = stuRow[col.id];
+            if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+              const n = Number(raw);
+              if (Number.isFinite(n)) {
+                enteredCnt++;
+                if (maxScore === null || n > maxScore) maxScore = n;
+              }
+            }
+          });
+
+          // 計算全班總平均（僅顯示班級平均數字供參考，絕不透露任何其他同學分數）
+          let gSum = 0, gCnt = 0;
+          cls.students.forEach(s => {
+            const a = calcStudentGradeAvg(gb, s.no);
+            if (a !== null) { gSum += a; gCnt++; }
+          });
+          const classGrandAvg = gCnt > 0 ? (gSum / gCnt) : null;
+
+          if ($('pp-grades-summary')) {
+            const avgColor = stuAvg === null ? 'text-slate-400' : stuAvg < 60 ? 'text-rose-600' : stuAvg >= 90 ? 'text-emerald-700' : 'text-indigo-900';
+            $('pp-grades-summary').innerHTML = `
+              <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-indigo-800">⭐ 個人平時平均</div>
+                <div class="text-2xl font-black tabular-nums mt-0.5 ${avgColor}">${stuAvg === null ? '—' : stuAvg.toFixed(1)}</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-slate-600">📊 班級平均參考</div>
+                <div class="text-2xl font-black text-slate-700 tabular-nums mt-0.5">${classGrandAvg === null ? '—' : classGrandAvg.toFixed(1)}</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-amber-900">🏆 競賽總分</div>
+                <div class="text-2xl font-black text-amber-700 tabular-nums mt-0.5">${Number.isFinite(raceTotal) ? raceTotal : 0}</div>
+                <div class="text-[10px] font-bold text-amber-800">不計入平均</div>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+                <div class="text-[11px] font-black text-emerald-800">📝 已登錄項目</div>
+                <div class="text-2xl font-black text-emerald-800 tabular-nums mt-0.5">${enteredCnt}<span class="text-xs text-slate-400">/${cols.length}</span></div>
+                ${maxScore !== null ? `<div class="text-[10px] font-bold text-emerald-700">最高 ${maxScore} 分</div>` : ''}
+              </div>`;
+          }
+
+          const tableEl = $('pp-grades-table');
+          if (!tableEl) return;
+          const rowsHTML = cols.map((col, idx) => {
+            const raw = stuRow[col.id];
+            const hasVal = raw !== undefined && raw !== null && String(raw).trim() !== '';
+            const num = hasVal ? Number(raw) : NaN;
+            const cAvg = calcColumnClassAvg(cls, gb, col.id);
+            const scoreCls = !hasVal
+              ? 'text-slate-400'
+              : (Number.isFinite(num) && num < 60)
+                ? 'text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-lg'
+                : (Number.isFinite(num) && num >= 90)
+                  ? 'text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg'
+                  : 'text-slate-900';
+            const barPct = Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 0;
+            const barColor = Number.isFinite(num) ? (num < 60 ? 'bg-rose-500' : num >= 90 ? 'bg-emerald-500' : 'bg-indigo-500') : 'bg-slate-200';
+            return `
+              <tr class="border-t border-slate-200">
+                <td class="px-3 py-2.5 font-black text-xs md:text-sm text-slate-800">${idx + 1}. ${escapeHTML(col.name)}</td>
+                <td class="px-3 py-2.5 text-center font-black text-base tabular-nums"><span class="${scoreCls}">${hasVal ? escapeHTML(raw) : '—'}</span></td>
+                <td class="px-3 py-2.5 text-center font-bold text-xs md:text-sm text-slate-500 tabular-nums">${cAvg === null ? '—' : cAvg.toFixed(1)}</td>
+                <td class="px-3 py-2.5 w-28 sm:w-36">
+                  <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full ${barColor}" style="width:${barPct}%"></div>
+                  </div>
+                </td>
+              </tr>`;
+          }).join('');
+
+          tableEl.innerHTML = `
+            <table class="w-full border-collapse bg-white rounded-2xl overflow-hidden border border-slate-200">
+              <thead>
+                <tr class="bg-[#234736] text-white text-xs font-black">
+                  <th class="px-3 py-2.5 text-left">平時成績項目</th>
+                  <th class="px-3 py-2.5 text-center">孩子分數</th>
+                  <th class="px-3 py-2.5 text-center">班級平均</th>
+                  <th class="px-3 py-2.5 text-left">達標條</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHTML}</tbody>
+              <tfoot>
+                <tr class="border-t-2 border-indigo-200 bg-indigo-50/85 font-black text-xs md:text-sm">
+                  <td class="px-3 py-2.5 text-indigo-950">⭐ 個人平時成績平均（不含組別與競賽總分）</td>
+                  <td class="px-3 py-2.5 text-center text-base tabular-nums text-indigo-950">${stuAvg === null ? '—' : stuAvg.toFixed(1)}</td>
+                  <td class="px-3 py-2.5 text-center tabular-nums text-slate-600">${classGrandAvg === null ? '—' : classGrandAvg.toFixed(1)}</td>
+                  <td class="px-3 py-2.5 text-[11px] text-indigo-800">${grpInfo ? `👥 ${escapeHTML(grpInfo.name)}・` : ''}🏆 競賽 ${Number.isFinite(raceTotal) ? raceTotal : 0} 分</td>
+                </tr>
+              </tfoot>
+            </table>`;
+        }
+
+        function renderParentContactTab(cls, stu) {
+          const iso = runtime.parentCbDate || todayISO();
+          if ($('pp-cb-date')) $('pp-cb-date').value = iso;
+          const day = getContactDay(cls, iso);
+          const dObj = new Date(iso + 'T00:00:00');
+
+          // 判斷今日值日生是否包含自己孩子（絕不揭露其他同學姓名）
+          const dutyStr = String(day.duty || '');
+          const myNoRegex = new RegExp(`(^|[^0-9])0?${stu.no}([^0-9]|$)`);
+          const isChildOnDuty = !!(day.showDuty && dutyStr && (myNoRegex.test(dutyStr) || (stu.name && dutyStr.includes(stu.name))));
+
+          let cdBadge = '';
+          if (day.showCountdown && day.cdDate) {
+            const diff = Math.ceil((new Date(day.cdDate + 'T00:00:00') - new Date(iso + 'T00:00:00')) / 86400000);
+            cdBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-200 font-black text-xs">⏳ 距離${escapeHTML(day.cdTitle || '目標')} ${diff >= 0 ? diff : 0} 天</span>`;
+          }
+
+          const items = Array.isArray(day.items) ? day.items.filter(it => String(it.text || '').trim()) : [];
+          const itemsHTML = items.length
+            ? items.map((it, idx) => {
+                const stickerHTML = renderCbStickerBadge(it.tag, 20, true);
+                return `
+                  <div class="flex items-start gap-2.5 py-1.5 border-b border-white/10 last:border-b-0 text-base md:text-lg font-black leading-snug">
+                    <span class="text-amber-300 tabular-nums shrink-0">${idx + 1}.</span>
+                    ${stickerHTML}
+                    <span class="min-w-0 break-words text-white">${escapeHTML(it.text)}</span>
+                  </div>`;
+              }).join('')
+            : '<div class="py-8 text-center text-emerald-100/70 font-bold text-sm">此日期尚未登錄聯絡簿項目，可按上方「◀」查看前一天。</div>';
+
+          if ($('pp-cb-board')) {
+            $('pp-cb-board').innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/20">
+                <div class="font-black text-lg md:text-xl text-amber-300">📅 ${formatTWDate(dObj)}・${escapeHTML(cls.name)} 聯絡簿</div>
+                <div class="flex flex-wrap items-center gap-1.5">${cdBadge}</div>
+              </div>
+              ${isChildOnDuty ? '<div class="px-3 py-1.5 rounded-xl bg-amber-300/20 border border-amber-300/50 text-amber-200 font-black text-xs">🧹 提醒：這一天輪到您的孩子擔任值日生喔！</div>' : ''}
+              <div class="space-y-1 pt-1">${itemsHTML}</div>`;
+          }
+
+          // 次日／下週一學校行事曆提醒
+          const nextInfo = getNextSchoolDayInfo(iso);
+          const nextEvs = getCalendarEventsForDate(nextInfo.iso);
+          const calBox = $('pp-cb-next-cal');
+          if (calBox) {
+            if (nextEvs.length) {
+              calBox.classList.remove('hidden');
+              calBox.innerHTML = `<div class="font-black text-sky-900 mb-1">📆 ${nextInfo.label}行事曆提醒（${escapeHTML(nextInfo.shortDate)}）</div>
+                <div>${nextEvs.map(e => `• ${escapeHTML(e.title)}`).join('<br/>')}</div>`;
+            } else {
+              calBox.classList.add('hidden');
+            }
+          }
+
+          // 班級重要公告（自由書寫黑板）
+          const fbBox = $('pp-cb-freeboard');
+          if (fbBox) {
+            const fbContent = String(cls.freeBoard?.content || '').trim();
+            if (fbContent) {
+              fbBox.classList.remove('hidden');
+              fbBox.innerHTML = `
+                <div class="font-black text-sm text-amber-950">${escapeHTML(cls.freeBoard?.title || '📢 班級重要公告')}</div>
+                <div class="text-xs md:text-sm font-bold text-slate-700 whitespace-pre-line leading-relaxed">${escapeHTML(fbContent)}</div>`;
+            } else {
+              fbBox.classList.add('hidden');
+            }
+          }
+        }
+
+        function exportParentSlipsToExcel() {
+          const cls = getCls();
+          const sortedStu = [...cls.students].sort((a, b) => a.no - b.no);
+          const rows = [['座號', '姓名', '家長查詢密碼', '專屬查詢網址（點開僅需輸入密碼）', '班級共用網址']];
+          const sharedUrl = getParentModeUrl();
+          sortedStu.forEach(s => {
+            rows.push([
+              s.no,
+              s.name,
+              getParentExpectedPin(s),
+              getParentModeUrl(s.no, cls.id),
+              sharedUrl
+            ]);
+          });
+          const fileBase = `${cls.name}_家長查詢密碼通知表_${todayISO()}`;
+          if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!cols'] = [{ wch: 6 }, { wch: 10 }, { wch: 14 }, { wch: 52 }, { wch: 46 }];
+            XLSX.utils.book_append_sheet(wb, ws, '家長查詢密碼表');
+            XLSX.writeFile(wb, `${fileBase}.xlsx`);
+            playSound('chime');
+            toast(`📥 已下載「${fileBase}.xlsx」！`);
+          } else {
+            const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v ?? '').split('"').join('""') + '"').join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${fileBase}.csv`;
+            a.click();
+            playSound('chime');
+            toast(`📥 已下載「${fileBase}.csv」！`);
+          }
+        }
+
         // ==================== 全部畫面重繪 ====================
         function renderAll() {
           const steps = [
             renderHeader, renderClockTimer, renderTasks, renderHomeworks,
             renderContact, renderExam, renderSeats, renderPoints,
-            renderHwZone, renderGroupRace, renderGacha, renderCheckin, renderPomodoro, renderGradeBook, renderRemoteBroadcast
+            renderHwZone, renderGroupRace, renderGacha, renderCheckin, renderPomodoro, renderGradeBook, renderRemoteBroadcast, renderParentPortal
           ];
           steps.forEach(fn => {
             try { fn(); } catch (err) { console.error('Render error in', fn.name, err); }
@@ -11967,6 +12933,103 @@
             if (val) navigator.clipboard?.writeText(val);
             toast('🧑‍💻 已複製「教室小幫手專用」連結！');
           });
+          on('btn-copy-parent-url', 'click', () => {
+            updateTabletShareURL();
+            const val = getParentModeUrl();
+            if (val) navigator.clipboard?.writeText(val);
+            toast('👨‍👩‍👧 已複製「家長專區」連結！可直接貼至班級 LINE 群組');
+          });
+          on('btn-copy-parent-url-settings', 'click', () => {
+            const val = getParentModeUrl();
+            if (val) navigator.clipboard?.writeText(val);
+            toast('👨‍👩‍👧 已複製「家長專區」連結！');
+          });
+          on('btn-preview-parent-portal', 'click', openParentPreviewFromTeacher);
+          on('btn-pp-exit-preview', 'click', exitParentPreviewToTeacher);
+          on('btn-pp-login-submit', 'click', verifyAndLoginParent);
+          on('pp-login-pin', 'keydown', (e) => { if (e.key === 'Enter') verifyAndLoginParent(); });
+          on('pp-login-seat', 'keydown', (e) => { if (e.key === 'Enter') $('pp-login-pin')?.focus(); });
+          on('btn-pp-logout', 'click', () => {
+            logoutParentPortal(true);
+            toast('🚪 已登出，可改輸入其他孩子座號查詢');
+          });
+          on('btn-pp-refresh', 'click', () => {
+            renderParentPortal();
+            playSound('pop');
+            toast('🔄 已更新最新學習資料！');
+          });
+          document.querySelectorAll('.pp-tab-btn, .pp-kpi-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const t = btn.dataset.pptab;
+              if (!t) return;
+              runtime.parentTab = t;
+              playSound('pop');
+              renderParentPortal();
+            });
+          });
+          document.querySelectorAll('.pp-score-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+              runtime.parentScoreFilter = btn.dataset.ppfilter || 'all';
+              renderParentPortal();
+            });
+          });
+          on('pp-hw-range', 'change', (e) => {
+            runtime.parentHwRange = e.target.value || 'all';
+            renderParentPortal();
+          });
+          document.querySelectorAll('.pp-hw-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+              runtime.parentHwFilter = btn.dataset.pphwfilter || 'all';
+              renderParentPortal();
+            });
+          });
+          on('pp-cb-prev', 'click', () => {
+            runtime.parentCbDate = shiftISO(runtime.parentCbDate || todayISO(), -1);
+            renderParentPortal();
+          });
+          on('pp-cb-next', 'click', () => {
+            runtime.parentCbDate = shiftISO(runtime.parentCbDate || todayISO(), 1);
+            renderParentPortal();
+          });
+          on('pp-cb-today', 'click', () => {
+            runtime.parentCbDate = todayISO();
+            renderParentPortal();
+          });
+          on('pp-cb-date', 'change', (e) => {
+            if (e.target.value) {
+              runtime.parentCbDate = e.target.value;
+              renderParentPortal();
+            }
+          });
+          on('btn-gen-random-parent-pins', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const cls = getCls();
+            if (!confirm(`確定要為「${cls.name}」全班 ${cls.students.length} 位同學產生全新的 6 碼隨機家長查詢密碼嗎？\n（舊的家長密碼將立即失效，產生後建議點「下載家長查詢通知表」發給家長）`)) return;
+            cls.students.forEach(s => {
+              s.parentPin = String(Math.floor(100000 + Math.random() * 900000));
+            });
+            saveState(true);
+            renderStudentPinsEditor();
+            playSound('chime');
+            toast('🎲 已產生全班 6 碼防猜隨機家長密碼並同步雲端！');
+          });
+          on('btn-sync-parent-pins-student', 'click', () => {
+            if (!runtime.isTeacher) return;
+            const cls = getCls();
+            if (!confirm('確定要將本班所有學生的「家長查詢密碼」設為與目前「學生密碼」相同嗎？')) return;
+            cls.students.forEach(s => {
+              s.parentPin = s.pin || getDefaultStudentPin(s.no);
+            });
+            saveState(true);
+            renderStudentPinsEditor();
+            playSound('pop');
+            toast('🔄 已將全班家長查詢密碼同步為學生密碼！');
+          });
+          on('btn-export-parent-slips', 'click', () => {
+            if (!runtime.isTeacher) return;
+            exportParentSlipsToExcel();
+          });
+
 
           on('btn-student-change-pin', 'click', () => {
             const seatNo = parseInt($('tablet-student-seat')?.value || runtime.studentSeatNo, 10);
@@ -14020,6 +15083,12 @@
               const val = inp.value.trim();
               if (val) pinInputsMap.set(pNo, val);
             });
+            const parentPinMap = new Map();
+            document.querySelectorAll('.stu-parent-pin-input').forEach(inp => {
+              const pNo = Number(inp.dataset.ppinNo);
+              const val = inp.value.trim();
+              if (val) parentPinMap.set(pNo, val);
+            });
 
             const parsedRoster = parseRosterImportText($('set-roster-textarea')?.value || '');
             if (parsedRoster.length) {
@@ -14027,11 +15096,13 @@
               cls.students = parsedRoster.map((p, idx) => {
                 const prev = prevMap.get(p.no);
                 const nextPin = pinInputsMap.get(p.no) || (prev && prev.pin) || getDefaultStudentPin(p.no);
+                const nextParentPin = parentPinMap.get(p.no) || (prev && prev.parentPin) || nextPin;
                 return {
                   no: p.no,
                   name: p.name,
                   gender: p.gender || (prev && prev.gender) || '',
                   pin: nextPin,
+                  parentPin: nextParentPin,
                   score: prev ? prev.score : 0,
                   scoreLogs: prev ? (prev.scoreLogs || []) : [],
                   avatarSeed: prev ? prev.avatarSeed : idx,
@@ -15075,6 +16146,7 @@
               name: p.name,
               gender: p.gender || '',
               pin: getDefaultStudentPin(p.no),
+              parentPin: getDefaultStudentPin(p.no),
               score: 0,
               scoreLogs: [],
               avatarSeed: idx,
@@ -15259,7 +16331,7 @@
         syncFollowTvUI();
         if (runtime.firebaseDbUrl) {
           connectFirebase(runtime.firebaseDbUrl);
-        } else if (!runtime.isTvMode && !runtime.isTeacher && !runtime.studentAuthenticated) {
+        } else if (!runtime.isTvMode && !runtime.isParentMode && !runtime.isTeacher && !runtime.studentAuthenticated) {
           setTimeout(() => openTabletModal(runtime.preferHelperLogin ? 'helper' : undefined), 300);
         }
       })();
